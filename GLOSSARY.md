@@ -15,3 +15,7 @@ _Avoid_: Styling, appearance
 **Hero**:
 The full-viewport opening stage featuring the 3-layer masked display title, foreground portrait, and Shade switcher.
 _Avoid_: Banner, header, splash
+
+**Navbar**:
+The fixed, hairline-grid site navigation bar that auto-hides on downward scroll and reveals on upward scroll or focus.
+_Avoid_: Header, topbar, navigation bar

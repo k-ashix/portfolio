@@ -298,7 +298,7 @@ export function PageLoader({ children }: PageLoaderProps) {
 
       {phase !== "done" && (
         <div
-          className="fixed inset-0 z-50 touch-none overflow-hidden overscroll-contain select-none"
+          className="fixed inset-0 z-[100] touch-none overflow-hidden overscroll-contain select-none"
           role="progressbar"
           aria-label="Loading page"
           aria-valuemin={0}
@@ -316,7 +316,7 @@ export function PageLoader({ children }: PageLoaderProps) {
 
           {/* Top 50% curtain half */}
           <motion.div
-            className="absolute inset-x-0 top-0 h-[50dvh] will-change-transform"
+            className="absolute inset-x-0 top-0 z-10 h-[50dvh] will-change-transform"
             style={CURTAIN_PANEL_STYLE}
             initial={{ y: "0%", opacity: 1 }}
             animate={
@@ -340,7 +340,7 @@ export function PageLoader({ children }: PageLoaderProps) {
 
           {/* Bottom 50% curtain half */}
           <motion.div
-            className="absolute inset-x-0 bottom-0 h-[50dvh] will-change-transform"
+            className="absolute inset-x-0 bottom-0 z-10 h-[50dvh] will-change-transform"
             style={CURTAIN_PANEL_STYLE}
             initial={{ y: "0%", opacity: 1 }}
             animate={
@@ -364,7 +364,7 @@ export function PageLoader({ children }: PageLoaderProps) {
 
           {/* Left-to-right progress hairline (pre-split) & centered percentage */}
           {!isSplitting && (
-            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+            <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
               <div
                 data-loader-hairline
                 className="absolute inset-x-0 top-1/2 origin-left will-change-transform"
