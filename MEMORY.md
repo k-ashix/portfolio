@@ -2,19 +2,20 @@
 
 ## Architecture & Design Decisions
 
-### Theme Context (`app/context/ThemeContext.tsx`)
+### Theme Module (`app/context/ThemeContext.tsx`, `app/globals.css`, `app/layout.tsx`)
 - **Default Shade**: `"dark"` (`#000000` pure black background).
 - **Light Shade Placeholder**: `#F5F5F0` off-white placeholder. Comments mark where the final light tone should be substituted.
-- **Persistence**: Stored in `localStorage` under `portfolio-theme` and mirrored to `document.documentElement.dataset.theme` (`"dark"` | `"light"`).
-- **SSR Safety**: `<html>` initializes with `data-theme="dark"` so first paint has zero theme flash.
+- **Pre-paint FOUC Prevention & Persistence**: `ThemeScript` runs synchronously in `<head>` to read `localStorage` (`portfolio-theme`) and sync both `document.documentElement.dataset.theme` and `<meta name="color-scheme">` before first paint.
+- **CSS Color Tokens**: `app/globals.css` uses `light-dark()` tokens keyed off `color-scheme` (`dark` on `:root`, `light` on `:root[data-theme="light"]`), and disables WebKit scrollbars (`::-webkit-scrollbar { display: none; }`).
 
 ### Hero Module (`app/components/Hero/`)
+- **Server Shell + Internal Client Seams**: `Hero.tsx` renders the 3-layer masked `ASHISH KUMAR` display title, `public/ashix.png` portrait (`fetchPriority="high"`), and grain texture on the server, while delegating GSAP entrance motion (`HeroEntrance.tsx`) and theme switching (`ShadeSwitcher.tsx`) to internal client seams.
 - **3-Layer Text Masking**:
-  1. `z-index: 1`: Back `ASHISH KUMAR` layer with solid fill.
-  2. `z-index: 2`: Foreground portrait (`public/ashix.png`).
-  3. `z-index: 3`: Front `ASHISH KUMAR` layer with `color: transparent` and `-webkit-text-stroke` only (`pointer-events: none`, `aria-hidden="true"`).
+  1. `z-index: 10`: Back `ASHISH KUMAR` layer with solid fill (`.hero-name` + `.hero-name-solid`).
+  2. `z-index: 20`: Foreground portrait (`public/ashix.png`).
+  3. `z-index: 30`: Front `ASHISH KUMAR` layer with `color: transparent` and `-webkit-text-stroke` only (`pointer-events: none`, `aria-hidden="true"`).
 - **Texture Isolation**: Subtle SVG `feTurbulence` grain sits on `z-index: 0` (`pointer-events: none`) behind all text and portrait layers so neither text nor image receives texture.
-- **No Invented Strokes/Outlines**: Shade buttons (`The Dark`, `The Light`) use fill colors only—zero borders, strokes, or focus rings.
+- **Fill-Only Interactive States**: Shade buttons (`The Dark`, `The Light`) use fill colors only—zero borders, strokes, or focus rings; `:focus-visible` shifts background fill for keyboard navigation (see `docs/adr/0001-fill-only-focus-indicators.md`).
 - **Motion**: Entrance animation uses `gsap` with `gsap.context()` cleanup and `prefers-reduced-motion: reduce` guard.
 
 ### Typography (`app/fonts.ts`)

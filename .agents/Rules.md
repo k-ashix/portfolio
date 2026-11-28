@@ -53,18 +53,7 @@ Every component directory within `components/` operates as a deep module:
   - Ensure interactive stages feature semantic roles (`role="region"`, `role="application"`) and descriptive `aria-label` attributes.
 - **No Invented Strokes, Outlines, or Focus Rings**:
   - Never invent unrequested outlines, strokes, borders, or focus rings (e.g., `outline`, `border`, `box-shadow` rings) on buttons, cards, or interactive elements.
-  - Apply strokes only when explicitly specified by the design (such as the front stroke-only text layer in the Hero 3-layer stack).
-- **Color Token Discipline**:
-  - `#000000` is the sole pure black token.
-  - White/light surfaces currently use an off-white placeholder (`#F5F5F0`) with explicit comments marking it as a placeholder tone to be finalized later.
-- **Texture Separation**:
-  - Background layers may carry subtle texture; typography and foreground portrait/media assets must remain completely free of texture.
-- **Motion Libraries Only**:
-  - Use established motion libraries (`gsap`) for animations and transitions. Never write custom hand-rolled CSS keyframe loops or custom `requestAnimationFrame` animation engines.
-- **Typography**:
-  - Use the local `Jost` font family (`assets/fonts/jost/`), with weight `900` (`Jost-900-Black.ttf`) for Hero display typography.
-- **No Invented Strokes, Outlines, or Focus Rings**:
-  - Never invent unrequested outlines, strokes, borders, or focus rings (e.g., `outline`, `border`, `box-shadow` rings) on buttons, cards, or interactive elements.
+  - Keyboard focus (`:focus-visible`) must remain visually distinguishable using **fill color shifts only**—never rings, outlines, or borders.
   - Apply strokes only when explicitly specified by the design (such as the front stroke-only text layer in the Hero 3-layer stack).
 - **Color Token Discipline**:
   - `#000000` is the sole pure black token.
@@ -91,7 +80,7 @@ Every component directory within `components/` operates as a deep module:
   - Multi-line ASCII banners, boxed frames, or dividers (`====`, `****`, `####`, `____`).
   - Redundant comments that restate what the code or JSX element already communicates.
   - Comments detailing file migration histories or temporary revision counts.
-  - Relative Paths - ./ ../ and others
+  - Relative Paths - `./`, `../`, and others (except where framework APIs strictly require relative paths, such as `next/font/local`).
 
 ---
 

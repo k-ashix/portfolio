@@ -17,11 +17,14 @@ export type ThemeShade = "dark" | "light";
 export interface ThemeContextValue {
   theme: ThemeShade;
   setTheme: (shade: ThemeShade) => void;
-  toggleTheme: () => void;
 }
 
 export interface ThemeProviderProps {
   children: ReactNode;
+  defaultTheme?: ThemeShade;
+}
+
+export interface ThemeScriptProps {
   defaultTheme?: ThemeShade;
 }
 
@@ -31,6 +34,16 @@ const STORAGE_KEY = "portfolio-theme";
 const THEME_EVENT = "portfolio-theme-change";
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
+
+function syncDocumentTheme(shade: ThemeShade) {
+  if (document.documentElement.dataset.theme !== shade) {
+    document.documentElement.dataset.theme = shade;
+  }
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta && meta.getAttribute("content") !== shade) {
+    meta.setAttribute("content", shade);
+  }
+}
 
 function subscribeToTheme(callback: () => void): () => void {
   window.addEventListener("storage", callback);
@@ -53,18 +66,30 @@ function readStoredTheme(defaultTheme: ThemeShade): ThemeShade {
   return defaultTheme;
 }
 
+export function ThemeScript({ defaultTheme = "dark" }: ThemeScriptProps) {
+  const script = `(function(){try{var s=localStorage.getItem("${STORAGE_KEY}");var t=s==="dark"||s==="light"?s:"${defaultTheme}";document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",t);}catch(e){}})();`;
+
+  return <script dangerouslySetInnerHTML={{ __html: script }} />;
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = "dark",
 }: ThemeProviderProps) {
+  const getSnapshot = useCallback(
+    () => readStoredTheme(defaultTheme),
+    [defaultTheme],
+  );
+  const getServerSnapshot = useCallback(() => defaultTheme, [defaultTheme]);
+
   const theme = useSyncExternalStore(
     subscribeToTheme,
-    () => readStoredTheme(defaultTheme),
-    () => defaultTheme,
+    getSnapshot,
+    getServerSnapshot,
   );
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    syncDocumentTheme(theme);
   }, [theme]);
 
   const setTheme = useCallback((shade: ThemeShade) => {
@@ -73,17 +98,13 @@ export function ThemeProvider({
     } catch {
       // Ignore storage access errors in restricted environments
     }
-    document.documentElement.dataset.theme = shade;
+    syncDocumentTheme(shade);
     window.dispatchEvent(new Event(THEME_EVENT));
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme(theme === "dark" ? "light" : "dark");
-  }, [theme, setTheme]);
-
   const value = useMemo<ThemeContextValue>(
-    () => ({ theme, setTheme, toggleTheme }),
-    [theme, setTheme, toggleTheme],
+    () => ({ theme, setTheme }),
+    [theme, setTheme],
   );
 
   return (

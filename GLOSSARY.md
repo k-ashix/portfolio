@@ -1,0 +1,17 @@
+# Portfolio
+
+Personal portfolio application presenting Ashish Kumar's work, identity, and interactive visual themes.
+
+## Language
+
+**Shade**:
+A visual color mode for the site (`"dark"` or `"light"`).
+_Avoid_: Mode, skin, palette
+
+**Theme**:
+The active Shade together with its persisted user selection and document-level color-scheme state.
+_Avoid_: Styling, appearance
+
+**Hero**:
+The full-viewport opening stage featuring the 3-layer masked display title, foreground portrait, and Shade switcher.
+_Avoid_: Banner, header, splash

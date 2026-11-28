@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { jost } from "@/app/fonts";
-import { ThemeProvider } from "@/app/context";
+import { ThemeProvider, ThemeScript } from "@/app/context";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
@@ -17,6 +17,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${jost.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <meta name="color-scheme" content="dark light" />
+        <ThemeScript defaultTheme="dark" />
+      </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider defaultTheme="dark">{children}</ThemeProvider>
       </body>

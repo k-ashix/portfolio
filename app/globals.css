@@ -2,40 +2,34 @@
 
 /* --- THEME TOKENS --- */
 
-:root,
-[data-theme="dark"] {
+:root {
   color-scheme: dark;
   --color-black: #000000;
   /* Placeholder off-white tone — replace with final light tone later */
   --color-light-placeholder: #f5f5f0;
 
-  --theme-bg: var(--color-black);
-  --theme-fg: var(--color-light-placeholder);
-  --theme-muted: rgba(245, 245, 240, 0.72);
-  --theme-surface: #161616;
-  --theme-surface-hover: #222222;
-  --theme-btn-active-bg: var(--color-light-placeholder);
-  --theme-btn-active-fg: var(--color-black);
+  --theme-bg: light-dark(var(--color-light-placeholder), var(--color-black));
+  --theme-fg: light-dark(var(--color-black), var(--color-light-placeholder));
+  --theme-muted: light-dark(rgba(0, 0, 0, 0.72), rgba(245, 245, 240, 0.72));
+  --theme-surface: light-dark(#e4e4de, #161616);
+  --theme-surface-hover: light-dark(#d8d8d0, #222222);
+  --theme-btn-active-bg: light-dark(
+    var(--color-black),
+    var(--color-light-placeholder)
+  );
+  --theme-btn-active-fg: light-dark(
+    var(--color-light-placeholder),
+    var(--color-black)
+  );
+  --theme-btn-active-focus-bg: light-dark(#262626, #dcdcd4);
   --theme-btn-inactive-bg: var(--theme-surface);
-  --theme-btn-inactive-fg: var(--color-light-placeholder);
+  --theme-btn-inactive-fg: var(--theme-fg);
+  --theme-btn-focus-bg: light-dark(#c6c6bc, #2f2f2f);
   --theme-texture-opacity: 0.08;
 }
 
-[data-theme="light"] {
+:root[data-theme="light"] {
   color-scheme: light;
-  --color-black: #000000;
-  /* Placeholder off-white tone — replace with final light tone later */
-  --color-light-placeholder: #f5f5f0;
-
-  --theme-bg: var(--color-light-placeholder);
-  --theme-fg: var(--color-black);
-  --theme-muted: rgba(0, 0, 0, 0.72);
-  --theme-surface: #e4e4de;
-  --theme-surface-hover: #d8d8d0;
-  --theme-btn-active-bg: var(--color-black);
-  --theme-btn-active-fg: var(--color-light-placeholder);
-  --theme-btn-inactive-bg: var(--theme-surface);
-  --theme-btn-inactive-fg: var(--color-black);
   --theme-texture-opacity: 0.06;
 }
 
@@ -49,6 +43,10 @@ body {
   background-color: var(--theme-bg);
   color: var(--theme-fg);
   font-family: var(--font-jost), sans-serif;
+}
+
+::-webkit-scrollbar {
+  display: none;
 }
 
 /* --- BASE LAYOUT (END) --- */

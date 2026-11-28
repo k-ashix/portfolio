@@ -40,19 +40,18 @@
   );
 }
 
-.hero-name-solid {
+.hero-name {
   font-family: var(--font-jost), sans-serif;
   font-weight: 900;
   font-size: clamp(2.05rem, 0.65rem + 4.5cqi, 5.125rem);
   text-wrap: balance;
+}
+
+.hero-name-solid {
   color: var(--theme-fg);
 }
 
 .hero-name-stroke {
-  font-family: var(--font-jost), sans-serif;
-  font-weight: 900;
-  font-size: clamp(2.05rem, 0.65rem + 4.5cqi, 5.125rem);
-  text-wrap: balance;
   color: transparent;
   -webkit-text-stroke: clamp(0.75px, 0.08cqi, 1.15px) var(--theme-fg);
 }
@@ -75,16 +74,27 @@
   background-color: var(--theme-surface-hover);
 }
 
-.hero-shade-btn:focus,
+.hero-shade-btn:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 .hero-shade-btn:focus-visible {
   outline: none;
   box-shadow: none;
+  background-color: var(--theme-btn-focus-bg);
 }
 
 .hero-shade-btn-active,
 .hero-shade-btn-active:hover {
   background-color: var(--theme-btn-active-bg);
   color: var(--theme-btn-active-fg);
+}
+
+.hero-shade-btn-active:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background-color: var(--theme-btn-active-focus-bg);
 }
 
 /* --- HERO CUSTOM LAYER STYLES (END) --- */
