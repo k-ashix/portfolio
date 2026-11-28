@@ -50,9 +50,33 @@ Every component directory within `components/` operates as a deep module:
 - **Hardware Acceleration**: Use GPU-accelerated transforms (`translate3d`, `scale`) with `will-change` hints for high-frequency interactive elements (e.g., crosshairs, selection boxes) to prevent layout thrashing.
 - **Accessibility (a11y)**:
   - Always provide `@media (prefers-reduced-motion: reduce)` fallbacks that preserve essential content and status while disabling high-frequency animations.
-  - Maintain WCAG AAA compliance for high-contrast typographic strokes and background pairings.
   - Ensure interactive stages feature semantic roles (`role="region"`, `role="application"`) and descriptive `aria-label` attributes.
-
+- **No Invented Strokes, Outlines, or Focus Rings**:
+  - Never invent unrequested outlines, strokes, borders, or focus rings (e.g., `outline`, `border`, `box-shadow` rings) on buttons, cards, or interactive elements.
+  - Apply strokes only when explicitly specified by the design (such as the front stroke-only text layer in the Hero 3-layer stack).
+- **Color Token Discipline**:
+  - `#000000` is the sole pure black token.
+  - White/light surfaces currently use an off-white placeholder (`#F5F5F0`) with explicit comments marking it as a placeholder tone to be finalized later.
+- **Texture Separation**:
+  - Background layers may carry subtle texture; typography and foreground portrait/media assets must remain completely free of texture.
+- **Motion Libraries Only**:
+  - Use established motion libraries (`gsap`) for animations and transitions. Never write custom hand-rolled CSS keyframe loops or custom `requestAnimationFrame` animation engines.
+- **Typography**:
+  - Use the local `Jost` font family (`assets/fonts/jost/`), with weight `900` (`Jost-900-Black.ttf`) for Hero display typography.
+- **No Invented Strokes, Outlines, or Focus Rings**:
+  - Never invent unrequested outlines, strokes, borders, or focus rings (e.g., `outline`, `border`, `box-shadow` rings) on buttons, cards, or interactive elements.
+  - Apply strokes only when explicitly specified by the design (such as the front stroke-only text layer in the Hero 3-layer stack).
+- **Color Token Discipline**:
+  - `#000000` is the sole pure black token.
+  - White/light surfaces currently use an off-white placeholder (`#F5F5F0`) with explicit comments marking it as a placeholder tone to be finalized later.
+- **Texture Separation**:
+  - Background layers may carry subtle texture; typography and foreground portrait/media assets must remain completely free of texture.
+- **Motion Libraries Only**:
+  - Use established motion libraries (`gsap`) for animations and transitions. Never write custom hand-rolled CSS keyframe loops or custom `requestAnimationFrame` animation engines.
+- **Typography**:
+  - Use the local `Jost` font family (`assets/fonts/jost/`), with weight `900` (`Jost-900-Black.ttf`) for Hero display typography.
+- G:\8_VS\Portfolio\app\components\TextReveal - only use this moudle when - explecatly - told- 
+- webkit scrollbars - always dissabled
 ---
 
 ## 5. Comment Formatting Guidelines

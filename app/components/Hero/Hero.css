@@ -1,0 +1,99 @@
+/* --- HERO CUSTOM LAYER STYLES --- */
+
+.hero-root {
+  background-color: var(--theme-bg);
+  color: var(--theme-fg);
+}
+
+.hero-texture {
+  opacity: var(--theme-texture-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+.hero-stage {
+  container-type: inline-size;
+}
+
+.hero-portrait-wrap {
+  width: clamp(16rem, 36cqi, 31rem);
+  max-height: 64dvh;
+}
+
+.hero-portrait-feather {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 1) 95%,
+    rgba(0, 0, 0, 0.65) 97%,
+    rgba(0, 0, 0, 0.22) 99%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 1) 95%,
+    rgba(0, 0, 0, 0.65) 97%,
+    rgba(0, 0, 0, 0.22) 99%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.hero-name-solid {
+  font-family: var(--font-jost), sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.05rem, 0.65rem + 4.5cqi, 5.125rem);
+  text-wrap: balance;
+  color: var(--theme-fg);
+}
+
+.hero-name-stroke {
+  font-family: var(--font-jost), sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.05rem, 0.65rem + 4.5cqi, 5.125rem);
+  text-wrap: balance;
+  color: transparent;
+  -webkit-text-stroke: clamp(0.75px, 0.08cqi, 1.15px) var(--theme-fg);
+}
+
+.hero-prompt {
+  font-family: var(--font-jost), sans-serif;
+  color: var(--theme-muted);
+}
+
+.hero-shade-btn {
+  font-family: var(--font-jost), sans-serif;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background-color: var(--theme-btn-inactive-bg);
+  color: var(--theme-btn-inactive-fg);
+}
+
+.hero-shade-btn:hover {
+  background-color: var(--theme-surface-hover);
+}
+
+.hero-shade-btn:focus,
+.hero-shade-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.hero-shade-btn-active,
+.hero-shade-btn-active:hover {
+  background-color: var(--theme-btn-active-bg);
+  color: var(--theme-btn-active-fg);
+}
+
+/* --- HERO CUSTOM LAYER STYLES (END) --- */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-hero-portrait],
+  [data-hero-name],
+  [data-hero-controls] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
