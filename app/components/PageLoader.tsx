@@ -38,34 +38,101 @@ export function useLoader(): LoaderContextValue {
 }
 
 const CONTENT_PREP_THRESHOLD = 82;
-const CURTAIN_SPLIT_THRESHOLD = 98;
 const SAFETY_TIMEOUT_MS = 4500;
 const DEV_PREVIEW_DURATION_MS = 2200;
+const IGNITION_HOLD_MS = 150;
 const CURTAIN_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const CURTAIN_DURATION_S = 1.35;
 
 const HAIRLINE_MASK =
   "linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%)";
 
-const HAIRLINE_BASE_STYLE: CSSProperties = {
-  height: "2px",
-  backgroundColor: "var(--color-loader-accent)",
-  boxShadow: "0 0 8px rgba(250, 54, 0, 0.35)",
+const HORIZONTAL_MASK_STYLE: CSSProperties = {
   maskImage: HAIRLINE_MASK,
   WebkitMaskImage: HAIRLINE_MASK,
 };
 
-const SPLIT_SEAM_STYLE: CSSProperties = {
+const HAIRLINE_BASE_STYLE: CSSProperties = {
+  height: "2px",
+  backgroundColor: "var(--color-loader-accent)",
+  boxShadow:
+    "0 0 8px color-mix(in srgb, var(--color-loader-accent) 35%, transparent)",
+  ...HORIZONTAL_MASK_STYLE,
+};
+
+const CORE_FILAMENT_STYLE: CSSProperties = {
   height: "1px",
   backgroundColor: "var(--color-loader-accent)",
-  boxShadow: "0 0 8px rgba(250, 54, 0, 0.45)",
-  maskImage: HAIRLINE_MASK,
-  WebkitMaskImage: HAIRLINE_MASK,
+  boxShadow: [
+    "0 0 8px color-mix(in srgb, var(--color-loader-accent) 65%, transparent)",
+    "0 0 2px color-mix(in srgb, var(--color-loader-accent) 90%, transparent)",
+  ].join(", "),
 };
 
 const CURTAIN_PANEL_STYLE: CSSProperties = {
   backgroundColor: "var(--theme-bg)",
 };
+
+const BLOOM_GRADIENT_BY_LIP = {
+  bottom:
+    "linear-gradient(to top, color-mix(in srgb, var(--color-loader-accent) 22%, transparent), transparent)",
+  top: "linear-gradient(to bottom, color-mix(in srgb, var(--color-loader-accent) 22%, transparent), transparent)",
+} as const;
+
+const SHADOW_GRADIENT_BY_LIP = {
+  bottom: "linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent)",
+  top: "linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent)",
+} as const;
+
+/**
+ * 3-layer optical aperture seam attached to the inner lip of a curtain half.
+ * Layer 1 renders the glowing core filament inside a vertically padded mask
+ * wrapper so the outset box-shadow is not clipped to 1px by mask-clip.
+ */
+function ApertureSeam({ lip }: { lip: "top" | "bottom" }) {
+  const isBottomLip = lip === "bottom";
+
+  return (
+    <>
+      <div
+        className={`pointer-events-none absolute inset-x-0 z-20 py-3 ${isBottomLip ? "-bottom-3" : "-top-3"
+          }`}
+        style={HORIZONTAL_MASK_STYLE}
+        aria-hidden="true"
+      >
+        <div
+          data-loader-hairline
+          className="w-full"
+          style={CORE_FILAMENT_STYLE}
+        />
+      </div>
+
+      <div
+        className={`pointer-events-none absolute inset-x-0 z-10 ${isBottomLip ? "bottom-0" : "top-0"
+          }`}
+        style={{
+          height: "24px",
+          backgroundImage: BLOOM_GRADIENT_BY_LIP[lip],
+          ...HORIZONTAL_MASK_STYLE,
+        }}
+        aria-hidden="true"
+      />
+
+      <motion.div
+        className={`pointer-events-none absolute inset-x-0 z-10 ${isBottomLip ? "top-full" : "bottom-full"
+          }`}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.1, ease: "easeOut" }}
+        style={{
+          height: "48px",
+          backgroundImage: SHADOW_GRADIENT_BY_LIP[lip],
+        }}
+        aria-hidden="true"
+      />
+    </>
+  );
+}
 
 function waitForWindowLoad(): Promise<void> {
   if (document.readyState === "complete") {
@@ -83,17 +150,17 @@ function waitForCriticalImages(): Promise<void> {
   return Promise.all(
     images.map((img) => {
       if (img.complete) {
-        return img.decode().catch(() => {});
+        return img.decode().catch(() => { });
       }
       return new Promise<void>((resolve) => {
         const done = () => {
-          img.decode().catch(() => {}).finally(resolve);
+          img.decode().catch(() => { }).finally(resolve);
         };
         img.addEventListener("load", done, { once: true });
         img.addEventListener("error", () => resolve(), { once: true });
       });
     }),
-  ).then(() => {});
+  ).then(() => { });
 }
 
 function shouldPaceForPreview(): boolean {
@@ -139,8 +206,10 @@ export function PageLoader({ children }: PageLoaderProps) {
     });
 
     let current = 0;
+    let lastProgress = -1;
     let hasMarkedReady = false;
     let hasTriggeredSplit = false;
+    let fullReachedAt: number | null = null;
 
     const tick = (now: number) => {
       if (cancelled) return;
@@ -161,19 +230,27 @@ export function PageLoader({ children }: PageLoaderProps) {
       }
 
       const rounded = Math.min(100, Math.round(current));
-      setProgress(rounded);
+      if (rounded !== lastProgress) {
+        lastProgress = rounded;
+        setProgress(rounded);
+      }
 
       if (!hasMarkedReady && current >= CONTENT_PREP_THRESHOLD) {
         hasMarkedReady = true;
         setPhase((prev) => (prev === "loading" ? "ready" : prev));
       }
 
-      if (!hasTriggeredSplit && canFinish && current >= CURTAIN_SPLIT_THRESHOLD) {
-        hasTriggeredSplit = true;
-        setPhase("splitting");
+      if (!hasTriggeredSplit && canFinish && current >= 100) {
+        if (fullReachedAt === null) {
+          fullReachedAt = now;
+        }
+        if (now - fullReachedAt >= IGNITION_HOLD_MS) {
+          hasTriggeredSplit = true;
+          setPhase("splitting");
+        }
       }
 
-      if (current < 100 || !hasTriggeredSplit) {
+      if (!hasTriggeredSplit) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
@@ -258,14 +335,7 @@ export function PageLoader({ children }: PageLoaderProps) {
               className="paper-texture pointer-events-none absolute inset-0 z-0"
               aria-hidden="true"
             />
-            {isSplitting && !shouldReduceMotion && (
-              <div
-                data-loader-hairline
-                className="pointer-events-none absolute inset-x-0 bottom-0 z-20"
-                style={SPLIT_SEAM_STYLE}
-                aria-hidden="true"
-              />
-            )}
+            {isSplitting && !shouldReduceMotion && <ApertureSeam lip="bottom" />}
           </motion.div>
 
           {/* Bottom 50% curtain half */}
@@ -289,14 +359,7 @@ export function PageLoader({ children }: PageLoaderProps) {
               className="paper-texture pointer-events-none absolute inset-0 z-0"
               aria-hidden="true"
             />
-            {isSplitting && !shouldReduceMotion && (
-              <div
-                data-loader-hairline
-                className="pointer-events-none absolute inset-x-0 top-0 z-20"
-                style={SPLIT_SEAM_STYLE}
-                aria-hidden="true"
-              />
-            )}
+            {isSplitting && !shouldReduceMotion && <ApertureSeam lip="top" />}
           </motion.div>
 
           {/* Left-to-right progress hairline (pre-split) & centered percentage */}
