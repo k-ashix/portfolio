@@ -60,77 +60,30 @@ const HAIRLINE_BASE_STYLE: CSSProperties = {
   ...HORIZONTAL_MASK_STYLE,
 };
 
-const CORE_FILAMENT_STYLE: CSSProperties = {
-  height: "1px",
-  backgroundColor: "var(--color-loader-accent)",
-  boxShadow: [
-    "0 0 8px color-mix(in srgb, var(--color-loader-accent) 65%, transparent)",
-    "0 0 2px color-mix(in srgb, var(--color-loader-accent) 90%, transparent)",
-  ].join(", "),
-};
-
 const CURTAIN_PANEL_STYLE: CSSProperties = {
   backgroundColor: "var(--theme-bg)",
 };
 
-const BLOOM_GRADIENT_BY_LIP = {
-  bottom:
-    "linear-gradient(to top, color-mix(in srgb, var(--color-loader-accent) 22%, transparent), transparent)",
-  top: "linear-gradient(to bottom, color-mix(in srgb, var(--color-loader-accent) 22%, transparent), transparent)",
-} as const;
-
-const SHADOW_GRADIENT_BY_LIP = {
-  bottom: "linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent)",
-  top: "linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent)",
-} as const;
+const SEAM_BORDER_TONE = "light-dark(#b3b3af, rgba(246, 245, 240, 0.28))";
 
 /**
- * 3-layer optical aperture seam attached to the inner lip of a curtain half.
- * Layer 1 renders the glowing core filament inside a vertically padded mask
- * wrapper so the outset box-shadow is not clipped to 1px by mask-clip.
+ * Crisp 1px split seam attached to the inner lip of each curtain half.
+ * Transitions from the accent loading tone (#fa3600) into the structural
+ * border tone as the two shutter halves separate.
  */
 function ApertureSeam({ lip }: { lip: "top" | "bottom" }) {
   const isBottomLip = lip === "bottom";
 
   return (
-    <>
-      <div
-        className={`pointer-events-none absolute inset-x-0 z-20 py-3 ${isBottomLip ? "-bottom-3" : "-top-3"
-          }`}
-        style={HORIZONTAL_MASK_STYLE}
-        aria-hidden="true"
-      >
-        <div
-          data-loader-hairline
-          className="w-full"
-          style={CORE_FILAMENT_STYLE}
-        />
-      </div>
-
-      <div
-        className={`pointer-events-none absolute inset-x-0 z-10 ${isBottomLip ? "bottom-0" : "top-0"
-          }`}
-        style={{
-          height: "24px",
-          backgroundImage: BLOOM_GRADIENT_BY_LIP[lip],
-          ...HORIZONTAL_MASK_STYLE,
-        }}
-        aria-hidden="true"
-      />
-
-      <motion.div
-        className={`pointer-events-none absolute inset-x-0 z-10 ${isBottomLip ? "top-full" : "bottom-full"
-          }`}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.1, ease: "easeOut" }}
-        style={{
-          height: "48px",
-          backgroundImage: SHADOW_GRADIENT_BY_LIP[lip],
-        }}
-        aria-hidden="true"
-      />
-    </>
+    <motion.div
+      data-loader-hairline
+      className={`pointer-events-none absolute inset-x-0 z-20 h-[1px] ${isBottomLip ? "bottom-0" : "top-0"
+        }`}
+      initial={{ backgroundColor: "var(--color-loader-accent)" }}
+      animate={{ backgroundColor: SEAM_BORDER_TONE }}
+      transition={{ duration: 0.8, ease: CURTAIN_EASE }}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -298,7 +251,7 @@ export function PageLoader({ children }: PageLoaderProps) {
 
       {phase !== "done" && (
         <div
-          className="fixed inset-0 z-[100] touch-none overflow-hidden overscroll-contain select-none"
+          className="fixed inset-0 z-[2147483647] touch-none overflow-hidden overscroll-contain select-none"
           role="progressbar"
           aria-label="Loading page"
           aria-valuemin={0}

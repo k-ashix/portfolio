@@ -3,6 +3,7 @@
 import { useId } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useLoader } from "@/app/components/PageLoader";
 import {
   BRAND_NAME,
   HERO_STATUS_LABEL,
@@ -28,12 +29,67 @@ function BoxFlipLabel({ label }: { label: string }) {
   return (
     <span className="navbar-box-flip">
       <span className="navbar-box-track">
-        <span className="navbar-box-face navbar-box-front">{label}</span>
-        <span className="navbar-box-face navbar-box-bottom" aria-hidden="true">
+        <span className="navbar-box-face">{label}</span>
+        <span className="navbar-box-face" aria-hidden="true">
           {label}
         </span>
       </span>
     </span>
+  );
+}
+
+function MenuToggleIcon({ isOpen }: { isOpen: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="12"
+      viewBox="0 0 16 12"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      {isOpen ? (
+        <line
+          x1="1"
+          y1="6"
+          x2="15"
+          y2="6"
+          stroke="currentColor"
+          strokeWidth="1.25"
+          strokeLinecap="square"
+        />
+      ) : (
+        <>
+          <line
+            x1="1"
+            y1="2"
+            x2="15"
+            y2="2"
+            stroke="currentColor"
+            strokeWidth="1.25"
+            strokeLinecap="square"
+          />
+          <line
+            x1="1"
+            y1="6"
+            x2="15"
+            y2="6"
+            stroke="currentColor"
+            strokeWidth="1.25"
+            strokeLinecap="square"
+          />
+          <line
+            x1="1"
+            y1="10"
+            x2="15"
+            y2="10"
+            stroke="currentColor"
+            strokeWidth="1.25"
+            strokeLinecap="square"
+          />
+        </>
+      )}
+    </svg>
   );
 }
 
@@ -91,7 +147,9 @@ function NavDirectAction({
     }`;
 
   const arrow = isAccent ? (
-    <ArrowIndicator className={layout === "desktop" ? "self-start" : ""} />
+    <ArrowIndicator
+      className={`navbar-arrow-indicator ${layout === "desktop" ? "self-end" : ""}`}
+    />
   ) : null;
 
   if (item.href) {
@@ -179,6 +237,8 @@ export function Navbar() {
     toggleMobileSubmenu,
   } = useNavbarState();
 
+  const { phase } = useLoader();
+  const isLoaderDone = phase === "done";
   const shouldReduceMotion = Boolean(useReducedMotion());
   const baseId = useId();
   const mobileMenuId = `${baseId}-mobile-menu`;
@@ -217,7 +277,8 @@ export function Navbar() {
           closeAllMenus();
         }
       }}
-      className="navbar-shell fixed inset-x-0 top-0 z-40 px-3 pt-2.5 sm:px-5 sm:pt-3.5"
+      className={`navbar-shell fixed inset-x-0 top-0 z-40 px-3 pt-2.5 sm:px-5 sm:pt-3.5 ${isLoaderDone ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
     >
       <div className="navbar-frame relative w-full">
         <PaperTexture />
@@ -336,12 +397,10 @@ export function Navbar() {
               aria-expanded={isMobileMenuOpen}
               aria-controls={mobileMenuId}
               onClick={toggleMobileMenu}
-              className="navbar-cell-btn flex h-full min-h-[3.5rem] w-full cursor-pointer items-start justify-between px-3.5 py-2.5 text-xs font-medium uppercase tracking-[0.06em]"
+              className="navbar-cell-btn flex h-full min-h-[3.5rem] w-full cursor-pointer items-center justify-between px-3.5 py-2.5 text-xs font-medium uppercase tracking-[0.06em]"
             >
               <BoxFlipLabel label="MENU" />
-              <span aria-hidden="true" className="text-sm leading-none">
-                {isMobileMenuOpen ? "—" : "+"}
-              </span>
+              <MenuToggleIcon isOpen={isMobileMenuOpen} />
             </button>
           </div>
         </nav>
@@ -372,7 +431,10 @@ export function Navbar() {
                             className="navbar-cell-btn flex min-h-[3rem] w-full cursor-pointer items-center justify-between px-3.5 py-2.5 text-left text-xs font-medium uppercase tracking-[0.06em]"
                           >
                             <BoxFlipLabel label={item.label} />
-                            <CornerIndicator className="self-end" />
+                            <CornerIndicator
+                              className={`self-end transition-transform duration-200 ${isSubOpen ? "-scale-y-100" : ""
+                                }`}
+                            />
                           </button>
                           {isSubOpen && (
                             <ul
