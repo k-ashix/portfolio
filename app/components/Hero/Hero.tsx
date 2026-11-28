@@ -28,7 +28,7 @@ export function Hero({
       className={`hero-root relative isolate flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-5 py-10 sm:px-8 ${className ?? ""}`}
     >
       <div
-        className="hero-texture pointer-events-none absolute inset-0 z-0"
+        className="paper-texture pointer-events-none absolute inset-0 z-0"
         aria-hidden="true"
       />
 

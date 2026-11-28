@@ -2,60 +2,63 @@
 
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import gsap from "gsap";
+import { motion, useAnimate, useReducedMotion } from "motion/react";
+import { useLoader } from "@/app/components/PageLoader";
 
 interface HeroEntranceProps {
   children: ReactNode;
   className?: string;
 }
 
+const CALM_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 export function HeroEntrance({ children, className }: HeroEntranceProps) {
-  const rootRef = useRef<HTMLElement>(null);
+  const { isRevealing } = useLoader();
+  const reducedMotionPreference = useReducedMotion();
+  const shouldReduceMotion = isRevealing && Boolean(reducedMotionPreference);
+  const [scope, animate] = useAnimate<HTMLElement>();
+  const hasPlayedRef = useRef(false);
 
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
+    if (!isRevealing || hasPlayedRef.current) return;
+    hasPlayedRef.current = true;
 
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (prefersReducedMotion) return;
+    if (shouldReduceMotion) return;
 
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from("[data-hero-portrait]", {
-        y: 28,
-        opacity: 0,
-        duration: 0.85,
-      })
-        .from(
-          "[data-hero-name]",
-          {
-            y: 18,
-            opacity: 0,
-            duration: 0.7,
-          },
-          "-=0.55",
-        )
-        .from(
-          "[data-hero-controls]",
-          {
-            y: 14,
-            opacity: 0,
-            duration: 0.55,
-          },
-          "-=0.4",
-        );
-    }, root);
-
-    return () => {
-      ctx.revert();
-    };
-  }, []);
+    animate(
+      "[data-hero-portrait]",
+      { scale: [1.025, 1], opacity: [0.6, 1] },
+      { duration: 1.45, ease: CALM_EASE },
+    );
+    animate(
+      "[data-hero-name]",
+      { y: [6, 0], opacity: [0, 1] },
+      { duration: 1.1, delay: 0.18, ease: CALM_EASE },
+    );
+    animate(
+      "[data-hero-controls]",
+      { y: [6, 0], opacity: [0, 1] },
+      { duration: 0.9, delay: 0.42, ease: CALM_EASE },
+    );
+  }, [animate, isRevealing, shouldReduceMotion]);
 
   return (
-    <section ref={rootRef} className={className}>
+    <motion.section
+      ref={scope}
+      className={className}
+      initial={{ clipPath: "inset(50% 0% 50% 0%)" }}
+      animate={
+        isRevealing
+          ? { clipPath: "inset(0% 0% 0% 0%)" }
+          : { clipPath: "inset(50% 0% 50% 0%)" }
+      }
+      transition={
+        shouldReduceMotion
+          ? { duration: 0.3, ease: "easeOut" }
+          : { duration: 1.35, ease: CALM_EASE }
+      }
+    >
       {children}
-    </section>
+    </motion.section>
   );
 }

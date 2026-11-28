@@ -24,10 +24,6 @@ export interface ThemeProviderProps {
   defaultTheme?: ThemeShade;
 }
 
-export interface ThemeScriptProps {
-  defaultTheme?: ThemeShade;
-}
-
 // --- PUBLIC TYPES (END) ---
 
 const STORAGE_KEY = "portfolio-theme";
@@ -64,12 +60,6 @@ function readStoredTheme(defaultTheme: ThemeShade): ThemeShade {
     // Ignore storage access errors in restricted environments
   }
   return defaultTheme;
-}
-
-export function ThemeScript({ defaultTheme = "dark" }: ThemeScriptProps) {
-  const script = `(function(){try{var s=localStorage.getItem("${STORAGE_KEY}");var t=s==="dark"||s==="light"?s:"${defaultTheme}";document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",t);}catch(e){}})();`;
-
-  return <script dangerouslySetInnerHTML={{ __html: script }} />;
 }
 
 export function ThemeProvider({

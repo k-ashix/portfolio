@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { jost } from "@/app/fonts";
 import { ThemeProvider, ThemeScript } from "@/app/context";
+import { PageLoader } from "@/app/components/PageLoader";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
@@ -22,7 +23,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeScript defaultTheme="dark" />
       </head>
       <body className="min-h-full flex flex-col">
-        <ThemeProvider defaultTheme="dark">{children}</ThemeProvider>
+        <ThemeProvider defaultTheme="dark">
+          <PageLoader>{children}</PageLoader>
+        </ThemeProvider>
       </body>
     </html>
   );

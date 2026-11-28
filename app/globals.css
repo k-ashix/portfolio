@@ -5,35 +5,47 @@
 :root {
   color-scheme: dark;
   --color-black: #000000;
-  /* Placeholder off-white tone — replace with final light tone later */
-  --color-light-placeholder: #f5f5f0;
+  --color-light-tone: #f6f5f0;
+  --color-loader-accent: #fa3600;
+  --color-loader-tan: #e5bfa8;
 
-  --theme-bg: light-dark(var(--color-light-placeholder), var(--color-black));
-  --theme-fg: light-dark(var(--color-black), var(--color-light-placeholder));
-  --theme-muted: light-dark(rgba(0, 0, 0, 0.72), rgba(245, 245, 240, 0.72));
-  --theme-surface: light-dark(#e4e4de, #161616);
-  --theme-surface-hover: light-dark(#d8d8d0, #222222);
+  --theme-bg: light-dark(var(--color-light-tone), var(--color-black));
+  --theme-fg: light-dark(var(--color-black), var(--color-light-tone));
+  --theme-muted: light-dark(rgba(0, 0, 0, 0.72), rgba(246, 245, 240, 0.72));
+  --theme-surface: light-dark(#e6e4dc, #161616);
+  --theme-surface-hover: light-dark(#dad7cd, #222222);
   --theme-btn-active-bg: light-dark(
     var(--color-black),
-    var(--color-light-placeholder)
+    var(--color-light-tone)
   );
   --theme-btn-active-fg: light-dark(
-    var(--color-light-placeholder),
+    var(--color-light-tone),
     var(--color-black)
   );
   --theme-btn-active-focus-bg: light-dark(#262626, #dcdcd4);
   --theme-btn-inactive-bg: var(--theme-surface);
   --theme-btn-inactive-fg: var(--theme-fg);
-  --theme-btn-focus-bg: light-dark(#c6c6bc, #2f2f2f);
-  --theme-texture-opacity: 0.08;
+  --theme-btn-focus-bg: light-dark(#c8c5ba, #2f2f2f);
+  --theme-texture-opacity: 0.07;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --theme-texture-opacity: 0.06;
+  --theme-texture-opacity: 0.07;
 }
 
 /* --- THEME TOKENS (END) --- */
+
+/* --- SHARED SURFACE TEXTURE --- */
+
+.paper-texture {
+  opacity: var(--theme-texture-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+/* --- SHARED SURFACE TEXTURE (END) --- */
 
 /* --- BASE LAYOUT --- */
 
