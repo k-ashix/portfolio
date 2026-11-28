@@ -1,0 +1,326 @@
+/* --- IMMERSION TRACK & STICKY VIEWPORT --- */
+.ss-immersion-track {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  scrollbar-width: none;
+  background-color: #ffffff;
+  font-family: var(--ss-font-body, var(--ss-default-font-body, system-ui, -apple-system, sans-serif));
+}
+
+.ss-sticky-viewport {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  height: 100lvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ss-sticky-viewport--fixed {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.ss-backdrop-light {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(ellipse 85% 75% at 50% 42%,
+      var(--ss-light-top, #ffffff) 0%,
+      var(--ss-light-bottom, #ededed) 100%);
+  pointer-events: none;
+}
+
+.ss-backdrop-dark {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--ss-dark-bg, #080808);
+  opacity: 0;
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.ss-webgl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ss-webgl-fallback {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, #190c3f 0%, #080808 70%);
+  z-index: 0;
+}
+
+/* --- IMMERSION TRACK & STICKY VIEWPORT (END) --- */
+
+/* --- OVERLAY STAGE & TYPOGRAPHY --- */
+.ss-intro-title {
+  position: absolute;
+  top: clamp(44px, 7vh, 76px);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin-inline: auto;
+  margin-block: 0;
+  width: min(650px, 92%);
+  text-align: center;
+  font-family: var(--ss-font-display, var(--ss-default-font-display, Impact, Haettenschweiler, sans-serif));
+  font-size: clamp(3rem, 7.2vw, 7.2rem);
+  font-weight: 700;
+  line-height: 0.84;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.ss-intro-primary {
+  color: var(--ss-ink-dark, #120042);
+}
+
+.ss-intro-accent {
+  color: var(--ss-accent-violet, #6630ff);
+}
+
+.ss-reveal-block {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  transform: translate3d(0, -50%, 0);
+  width: min(620px, 44%);
+  max-width: 90%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ss-reveal-statement {
+  margin: 0 0 clamp(20px, 3vw, 34px) 0;
+  font-family: var(--ss-font-body, var(--ss-default-font-body, system-ui, -apple-system, sans-serif));
+  font-size: clamp(1.75rem, 3.2vw, 3.35rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  color: var(--ss-muted-ink, #5f5f5f);
+}
+
+.ss-reveal-word {
+  display: inline-block;
+  transition: color 180ms ease-out;
+}
+
+.ss-reveal-block.is-active .ss-reveal-word {
+  will-change: transform, opacity;
+}
+
+/* --- OVERLAY STAGE & TYPOGRAPHY (END) --- */
+
+/* --- DUAL-PILL CURVED WIPE CTA --- */
+.ss-cta-wrap {
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.ss-cta-group {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  text-decoration: none;
+  border-radius: 24px;
+  outline: none;
+}
+
+.ss-cta-group:focus-visible {
+  outline: none;
+}
+
+.ss-cta-btn {
+  --ss-wipe-pos: 0%;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  height: clamp(46px, 5vw, 56px);
+  border-radius: 24px;
+  background-color: #ffffff;
+  color: var(--ss-ink-dark, #120042);
+  font-family: var(--ss-font-body, var(--ss-default-font-body, system-ui, -apple-system, sans-serif));
+  font-size: clamp(14px, 1.05vw, 15.5px);
+  font-weight: 500;
+  line-height: 1.4;
+  transition: color 250ms ease-out;
+}
+
+.ss-cta-btn--round {
+  flex-shrink: 0;
+  width: clamp(46px, 5vw, 56px);
+  min-width: 54px;
+}
+
+.ss-cta-btn--pill {
+  padding-inline: clamp(22px, 2.2vw, 32px);
+  white-space: nowrap;
+}
+
+.ss-cta-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 24px;
+  background-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in, xor;
+  mask-composite: intersect;
+  transition:
+    background-position 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-mask-position 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    mask-position 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ss-cta-btn--round::before {
+  background-image:
+    radial-gradient(ellipse 12.5% 50% at 37.5% 50%, var(--ss-accent-violet, #6630ff) 100%, transparent),
+    linear-gradient(90deg, transparent 37.5%, var(--ss-accent-violet, #6630ff) 0);
+  background-position: var(--ss-wipe-pos) 50%;
+  background-size: 400% 100%;
+  -webkit-mask-image:
+    linear-gradient(90deg, #ff0000 75%, transparent 0),
+    radial-gradient(ellipse 12.5% 50% at 75% 50%, transparent 100%, #ff0000);
+  mask-image:
+    linear-gradient(90deg, #ff0000 75%, transparent 0),
+    radial-gradient(ellipse 12.5% 50% at 75% 50%, transparent 100%, #ff0000);
+  -webkit-mask-position: var(--ss-wipe-pos) 50%;
+  mask-position: var(--ss-wipe-pos) 50%;
+  -webkit-mask-size: 400% 100%;
+  mask-size: 400% 100%;
+  transform: translate3d(-0.5px, -0.5px, 0) rotate(180deg);
+}
+
+.ss-cta-btn--pill::before {
+  background-image:
+    radial-gradient(ellipse 50% 12.5% at 50% 37.5%, var(--ss-accent-violet, #6630ff) 100%, transparent),
+    linear-gradient(180deg, transparent 37.5%, var(--ss-accent-violet, #6630ff) 0);
+  background-position: 50% var(--ss-wipe-pos);
+  background-size: 100% 400%;
+  -webkit-mask-image:
+    linear-gradient(180deg, #ff0000 75%, transparent 0),
+    radial-gradient(ellipse 50% 12.5% at 50% 75%, transparent 100%, #ff0000);
+  mask-image:
+    linear-gradient(180deg, #ff0000 75%, transparent 0),
+    radial-gradient(ellipse 50% 12.5% at 50% 75%, transparent 100%, #ff0000);
+  -webkit-mask-position: 50% var(--ss-wipe-pos);
+  mask-position: 50% var(--ss-wipe-pos);
+  -webkit-mask-size: 100% 400%;
+  mask-size: 100% 400%;
+}
+
+.ss-cta-group:hover .ss-cta-btn,
+.ss-cta-group:focus-visible .ss-cta-btn {
+  --ss-wipe-pos: 50%;
+  color: #ffffff;
+}
+
+/* --- DUAL-PILL CURVED WIPE CTA (END) --- */
+
+/* --- OPTIONAL REFERENCE HEADER --- */
+.ss-demo-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(16px, 2.5vw, 32px) clamp(20px, 4vw, 56px);
+  pointer-events: none;
+}
+
+.ss-demo-header>* {
+  pointer-events: auto;
+}
+
+.ss-demo-logo {
+  color: var(--ss-ink-dark, #120042);
+  font-weight: 700;
+  font-size: clamp(14px, 1.3vw, 18px);
+  line-height: 1;
+  text-decoration: none;
+}
+
+.ss-demo-menu-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 24px;
+  background-color: rgba(18, 0, 66, 0.08);
+  backdrop-filter: blur(20px);
+  color: var(--ss-ink-dark, #120042);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ss-demo-header-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 24px;
+  border-radius: 24px;
+  background-color: var(--ss-ink-dark, #120042);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* --- OPTIONAL REFERENCE HEADER (END) --- */
+
+/* --- RESPONSIVE & REDUCED MOTION --- */
+@media (max-width: 767px) {
+  .ss-intro-title {
+    top: clamp(52px, 10vh, 92px);
+    width: min(92%, 420px);
+    font-size: clamp(2.4rem, 11vw, 3.6rem);
+    line-height: 0.88;
+  }
+
+  .ss-reveal-block {
+    left: 50%;
+    transform: translate3d(-50%, -50%, 0);
+    width: min(88%, 420px);
+  }
+
+  .ss-reveal-statement {
+    font-size: clamp(1.45rem, 6vw, 2rem);
+  }
+
+  .ss-demo-menu-pill {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .ss-reveal-word,
+  .ss-cta-btn,
+  .ss-cta-btn::before {
+    transition: color 150ms ease-out;
+  }
+}
+
+/* --- RESPONSIVE & REDUCED MOTION (END) --- */

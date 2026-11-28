@@ -1,0 +1,49 @@
+/*
+ * TextReveal.module.css — Scoped styles & CSS custom-property API for TextReveal.
+ *
+ * Font inheritance & reference:
+ * - Defaults to `inherit` so the host Next.js app's `next/font` applies automatically.
+ * - Override per instance or section via `--text-reveal-font-family`.
+ * - Reference design originally used commercial `'Mdnichrometest Dark'` (Webflow CDN);
+ *   hotlinked third-party `@font-face` rules are omitted for CSP safety (`font-src 'self'`),
+ *   zero third-party CDN outage risk, and no commercial font redistribution.
+ * - Free Google Fonts display pairing reference (load via `next/font/google` in host app):
+ *   `Space Grotesk` (weights 400–700) or `Syne` for bold geometric display statements.
+ */
+
+.root {
+  /* Fluid type scale (41.44px @ 404px → 106.67px @ 1920px). Override via --text-reveal-font-size. */
+  font-size: var(
+    --text-reveal-font-size,
+    clamp(2.59rem, 1.5rem + 4.31vw, 6.667rem)
+  );
+
+  /* Inherit host Next.js font by default; callers can override with --text-reveal-font-family. */
+  font-family: var(--text-reveal-font-family, inherit);
+  font-weight: var(--text-reveal-font-weight, 400);
+  line-height: var(--text-reveal-line-height, 1.05);
+  letter-spacing: var(--text-reveal-letter-spacing, -1px);
+  max-width: var(--text-reveal-measure, 13em);
+  margin: 0;
+
+  /*
+   * Color tokens — exact original palette as defaults.
+   * Override on any ancestor (e.g. dark mode) to re-theme without touching component code.
+   */
+  --_ink: var(--text-reveal-ink, #000000);
+  --_accent: var(--text-reveal-accent, #ff5400);
+  --_muted: var(--text-reveal-muted, rgba(255, 84, 0, 0.45));
+
+  /*
+   * Frame zero painted in static CSS so SSR first paint matches frame zero
+   * with zero flash while fonts and GSAP initialize.
+   */
+  color: var(--_muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Reduced motion: paint settled ink immediately — no splitting, no animation. */
+  .root {
+    color: var(--_ink);
+  }
+}
