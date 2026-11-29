@@ -7,6 +7,7 @@
  */
 
 import Link from "next/link";
+import { usePixelFill } from "@/app/components/Button";
 import type { NavItem, NavSubItem } from "./navConfig";
 import { BoxFlipLabel } from "./BoxFlipLabel";
 import { ArrowIndicator } from "./NavIcons";
@@ -21,24 +22,40 @@ export function NavDirectAction({
   onNavigate: () => void;
 }) {
   const isAccent = item.variant === "accent";
+  const { setHostRef, bgRef } = usePixelFill();
+
   const layoutClasses =
     layout === "desktop"
       ? "h-full min-h-[3.75rem] flex-col justify-between"
       : "min-h-[3rem] items-center justify-between";
 
-  const sharedClasses = `navbar-cell-btn flex w-full px-3.5 py-2.5 text-left text-xs font-medium uppercase tracking-[0.06em] ${layoutClasses} ${isAccent ? "navbar-cell-accent" : ""
-    }`;
+  const sharedClasses = `pixel-fill-host navbar-cell-btn flex w-full px-3.5 py-2.5 text-left text-xs font-medium uppercase tracking-[0.06em] ${layoutClasses} ${
+    isAccent ? "navbar-cell-accent" : ""
+  }`;
 
   const arrow = isAccent ? (
     <ArrowIndicator
-      className={`navbar-arrow-indicator ${layout === "desktop" ? "self-end" : ""}`}
+      className={`navbar-arrow-indicator relative z-10 ${
+        layout === "desktop" ? "self-end" : ""
+      }`}
     />
   ) : null;
 
+  const bg =
+    layout === "desktop" ? (
+      <span ref={bgRef} className="pixel-fill-bg" aria-hidden="true" />
+    ) : null;
+
   if (item.href) {
     return (
-      <Link href={item.href} onClick={onNavigate} className={sharedClasses}>
-        <BoxFlipLabel label={item.label} />
+      <Link
+        ref={layout === "desktop" ? setHostRef : undefined}
+        href={item.href}
+        onClick={onNavigate}
+        className={sharedClasses}
+      >
+        {bg}
+        <BoxFlipLabel label={item.label} className="relative z-10" />
         {arrow}
       </Link>
     );
@@ -46,11 +63,13 @@ export function NavDirectAction({
 
   return (
     <button
+      ref={layout === "desktop" ? setHostRef : undefined}
       type="button"
       aria-disabled="true"
       className={`${sharedClasses} cursor-pointer`}
     >
-      <BoxFlipLabel label={item.label} />
+      {bg}
+      <BoxFlipLabel label={item.label} className="relative z-10" />
       {arrow}
     </button>
   );

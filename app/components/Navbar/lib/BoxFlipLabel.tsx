@@ -5,9 +5,15 @@
  *
  * See Navbar.css for the animation rules.
  */
-export function BoxFlipLabel({ label }: { label: string }) {
+export function BoxFlipLabel({
+  label,
+  className = "",
+}: {
+  label: string;
+  className?: string;
+}) {
   return (
-    <span className="navbar-box-flip">
+    <span className={`navbar-box-flip ${className}`.trim()}>
       <span className="navbar-box-track">
         <span className="navbar-box-face">{label}</span>
         <span className="navbar-box-face" aria-hidden="true">

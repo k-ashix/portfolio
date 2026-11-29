@@ -1,0 +1,215 @@
+/* --- PIXEL FILL LAYER & BUTTON STYLES --- */
+
+.pixel-fill-host {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.pixel-fill-bg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background-color: var(--pixel-fill-color, var(--theme-btn-active-bg));
+  -webkit-mask-image: url("/pixel-mask.svg");
+  mask-image: url("/pixel-mask.svg");
+  -webkit-mask-size: 2000% 100%;
+  mask-size: 2000% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0% 0;
+  mask-position: 0% 0;
+}
+
+.pixel-fill-host.is-fill-active .pixel-fill-bg,
+.pixel-fill-host.is-fill-exiting .pixel-fill-bg {
+  opacity: 1;
+}
+
+.pixel-fill-host.is-fill-entered .pixel-fill-bg {
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* --- PIXEL BUTTON CTA --- */
+
+.pixel-btn {
+  --pixel-btn-border: light-dark(rgba(0, 0, 0, 0.22), rgba(246, 245, 240, 0.22));
+  --pixel-btn-fg: var(--theme-fg);
+  --pixel-btn-hover-fg: var(--theme-btn-active-fg);
+  --pixel-fill-color: var(--theme-btn-active-bg);
+
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--pixel-btn-border);
+  background-color: transparent;
+  color: var(--pixel-btn-fg);
+  font-family: var(--font-jost), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.pixel-btn.is-fill-active,
+.pixel-btn.is-fill-entered {
+  color: var(--pixel-btn-hover-fg);
+}
+
+.pixel-btn.is-fill-exiting {
+  color: var(--pixel-btn-fg);
+}
+
+.pixel-btn:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.pixel-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background-color: var(--theme-btn-focus-bg);
+}
+
+.pixel-btn-label-cell {
+  position: relative;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.95rem 1.25rem;
+}
+
+.pixel-btn-flip {
+  display: inline-block;
+  overflow: hidden;
+  height: 1.25em;
+  line-height: 1.25;
+}
+
+.pixel-btn-track {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+  transition: transform 380ms var(--ease-calm);
+  will-change: transform;
+}
+
+.pixel-btn-face {
+  display: block;
+  height: 1.25em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.pixel-btn:hover .pixel-btn-track,
+.pixel-btn:focus-visible .pixel-btn-track {
+  transform: translateY(-1.25em);
+}
+
+.pixel-btn-divider {
+  position: relative;
+  z-index: 10;
+  width: 1px;
+  align-self: stretch;
+  border-left: 1px dashed currentColor;
+  opacity: 0.45;
+  transition: opacity 150ms ease-out;
+}
+
+.pixel-btn:hover .pixel-btn-divider,
+.pixel-btn:focus-visible .pixel-btn-divider {
+  opacity: 0.7;
+}
+
+.pixel-btn-arrow-cell {
+  position: relative;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.95rem 1rem;
+}
+
+.pixel-btn-arrow-viewport {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+}
+
+.pixel-btn-arrow-track {
+  display: flex;
+  width: 2em;
+  transform: translateX(-1em);
+  transition: transform 380ms var(--ease-calm);
+  will-change: transform;
+}
+
+.pixel-btn-arrow-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+.pixel-btn:hover .pixel-btn-arrow-track,
+.pixel-btn:focus-visible .pixel-btn-arrow-track {
+  transform: translateX(0);
+}
+
+@media (hover: none),
+(max-width: 991px),
+(prefers-reduced-motion: reduce) {
+  .pixel-fill-bg {
+    display: none;
+  }
+
+  .pixel-btn:hover {
+    background-color: var(--pixel-fill-color, var(--theme-btn-active-bg));
+    color: var(--pixel-btn-hover-fg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .pixel-btn,
+  .pixel-btn-track,
+  .pixel-btn-arrow-track,
+  .pixel-btn-divider {
+    transition: none;
+  }
+
+  .pixel-btn:hover .pixel-btn-track,
+  .pixel-btn:focus-visible .pixel-btn-track,
+  .pixel-btn:hover .pixel-btn-arrow-track,
+  .pixel-btn:focus-visible .pixel-btn-arrow-track {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .pixel-btn {
+    border-color: CanvasText;
+  }
+
+  .pixel-btn:hover,
+  .pixel-btn:focus-visible {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

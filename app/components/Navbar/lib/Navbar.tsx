@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLoader } from "@/app/components/PageLoader";
 import { CALM_EASE } from "@/app/lib/motion";
 import { PaperTexture } from "@/app/components/ui/PaperTexture";
+import { usePixelFill } from "@/app/components/Button";
 import {
   BRAND_NAME,
   HERO_STATUS_LABEL,
@@ -17,6 +18,35 @@ import { MenuToggleIcon, CornerIndicator } from "./NavIcons";
 import { NavDirectAction, NavSubItemRow } from "./NavItems";
 import "./Navbar.css";
 
+function NavDropdownTrigger({
+  label,
+  isOpen,
+  panelId,
+  onClick,
+}: {
+  label: string;
+  isOpen: boolean;
+  panelId: string;
+  onClick: () => void;
+}) {
+  const { setHostRef, bgRef } = usePixelFill(isOpen);
+
+  return (
+    <button
+      ref={setHostRef}
+      type="button"
+      aria-expanded={isOpen}
+      aria-controls={panelId}
+      onClick={onClick}
+      className="pixel-fill-host navbar-cell-btn flex h-full min-h-[3.75rem] w-full cursor-pointer flex-col justify-between px-3.5 py-2.5 text-left text-xs font-medium uppercase tracking-[0.06em]"
+    >
+      <span ref={bgRef} className="pixel-fill-bg" aria-hidden="true" />
+      <BoxFlipLabel label={label} className="relative z-10" />
+      <CornerIndicator className="navbar-corner-indicator relative z-10" />
+    </button>
+  );
+}
+
 export function Navbar() {
   const {
     navbarRef,
@@ -26,6 +56,7 @@ export function Navbar() {
     isMobileMenuOpen,
     mobileSubmenuId,
     setIsFocusWithin,
+    setIsHoverWithin,
     closeAllMenus,
     openDropdownOnHover,
     closeDropdownOnLeave,
@@ -67,6 +98,9 @@ export function Navbar() {
     <header
       ref={navbarRef}
       data-hidden={shouldHide}
+      data-entered={isLoaderDone}
+      onPointerEnter={() => setIsHoverWithin(true)}
+      onPointerLeave={() => setIsHoverWithin(false)}
       onFocusCapture={() => setIsFocusWithin(true)}
       onBlurCapture={(event) => {
         if (!navbarRef.current?.contains(event.relatedTarget as Node | null)) {
@@ -142,16 +176,12 @@ export function Navbar() {
                 >
                   {item.children?.length ? (
                     <>
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        aria-controls={panelId}
+                      <NavDropdownTrigger
+                        label={item.label}
+                        isOpen={isOpen}
+                        panelId={panelId}
                         onClick={() => toggleDesktopDropdown(item.id)}
-                        className="navbar-cell-btn flex h-full min-h-[3.75rem] w-full cursor-pointer flex-col justify-between px-3.5 py-2.5 text-left text-xs font-medium uppercase tracking-[0.06em]"
-                      >
-                        <BoxFlipLabel label={item.label} />
-                        <CornerIndicator className="navbar-corner-indicator" />
-                      </button>
+                      />
 
                       <AnimatePresence>
                         {isOpen && (

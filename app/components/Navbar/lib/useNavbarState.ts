@@ -13,6 +13,7 @@ export function useNavbarState() {
   const [mobileSubmenuId, setMobileSubmenuId] = useState<string | null>(null);
   const [isScrollHidden, setIsScrollHidden] = useState(false);
   const [isFocusWithin, setIsFocusWithin] = useState(false);
+  const [isHoverWithin, setIsHoverWithin] = useState(false);
   const [hasScrolledPastHero, setHasScrolledPastHero] = useState(false);
 
   const navbarRef = useRef<HTMLElement>(null);
@@ -106,7 +107,10 @@ export function useNavbarState() {
   }, [closeAllMenus]);
 
   const isLockedVisible =
-    openDropdownId !== null || isMobileMenuOpen || isFocusWithin;
+    openDropdownId !== null ||
+    isMobileMenuOpen ||
+    isFocusWithin ||
+    isHoverWithin;
 
   return {
     navbarRef,
@@ -116,6 +120,7 @@ export function useNavbarState() {
     isMobileMenuOpen,
     mobileSubmenuId,
     setIsFocusWithin,
+    setIsHoverWithin,
     closeAllMenus,
     openDropdownOnHover: (id: string) => {
       setOpenDropdownId(id);
