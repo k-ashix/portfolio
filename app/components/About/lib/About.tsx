@@ -43,7 +43,7 @@ export function About({
     >
       <PaperTexture />
 
-      {/* Compact full-width #F8EEE8 strip sits above PaperTexture */}
+      {/* Compact full-width var(--theme-surface) strip sits above PaperTexture */}
       <div
         {...aboutTargets.titleBand}
         className="about-title-strip relative z-10 flex w-full items-center justify-center px-5 py-2.5 sm:px-8 sm:py-3"
@@ -85,16 +85,28 @@ export function About({
                 </p>
               </div>
 
-              <p
+              <div
                 {...aboutTargets.since}
-                className="about-since m-0 self-end text-right text-xs font-normal leading-relaxed tracking-[0.04em] opacity-80 sm:text-sm"
+                className="about-since self-end flex items-end gap-2.5"
               >
-                {mergedCopy.sinceLines.map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
-                ))}
-              </p>
+                <p className="m-0 text-right text-[0.72rem] font-normal leading-[1.25] tracking-[0.04em] sm:text-[0.82rem]">
+                  {mergedCopy.sinceLines.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </p>
+                <span className="about-since-year font-bold tabular-nums leading-[0.82] tracking-[-0.03em]">
+                  {mergedCopy.sinceYear.endsWith(".") ? (
+                    <>
+                      {mergedCopy.sinceYear.slice(0, -1)}
+                      <span className="about-since-dot">.</span>
+                    </>
+                  ) : (
+                    mergedCopy.sinceYear
+                  )}
+                </span>
+              </div>
             </div>
           </div>
 

@@ -61,7 +61,16 @@ export function useNavbarState() {
 
       if (currentY <= TOP_REVEAL_THRESHOLD) {
         setIsScrollHidden(false);
-      } else if (
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      if (document.documentElement.hasAttribute("data-postfooter-autohide")) {
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      if (
         currentY > HIDE_SCROLL_THRESHOLD &&
         currentY - lastY > SCROLL_DELTA_THRESHOLD
       ) {

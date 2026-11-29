@@ -1,0 +1,140 @@
+/* Footer Component Styles
+   Calm transitions & seamless deep black background
+*/
+
+.the-footer {
+  --duration-footer-fade: 750ms;
+  --duration-hover: 450ms;
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-gentle: cubic-bezier(0.25, 1, 0.5, 1);
+  --gutter: 1.625rem;
+  background-color: #000000;
+  color: #ffffff;
+  color-scheme: only dark;
+}
+
+/* Slots Grid Container */
+.footer-cells {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.3125rem;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+@media (max-width: 767px) {
+  .footer-cells {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Individual Cell */
+.footer-cells__cell {
+  position: relative;
+  display: block;
+  height: 100%;
+  cursor: pointer;
+  outline: none;
+  background: transparent;
+}
+
+/* Floating Title above the Cell */
+.footer-cells__title {
+  position: absolute;
+  bottom: calc(100% + 0.625rem);
+  left: 0.0625rem;
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: max(0.75rem, 12px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity var(--duration-footer-fade) var(--ease-cinematic),
+              transform var(--duration-footer-fade) var(--ease-cinematic);
+}
+
+/* Cell Frame & Media: Seamless Deep Black, NO grey borders or dividers */
+.footer-cells__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: #000000;
+  border-radius: 0px;
+}
+
+.footer-cells__image,
+.footer-cells__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity var(--duration-footer-fade) var(--ease-cinematic),
+              transform calc(var(--duration-footer-fade) * 1.15) var(--ease-gentle);
+  will-change: opacity, transform;
+}
+
+/* When scrubbing (hovering any cell), switch transition duration to calm cinematic 450ms */
+.footer-cells.is-pointer .footer-cells__image,
+.footer-cells.is-pointer .footer-cells__video {
+  transition-duration: var(--duration-hover), calc(var(--duration-hover) * 1.15) !important;
+}
+
+.footer-cells.is-pointer .footer-cells__title {
+  transition-duration: var(--duration-hover) !important;
+}
+
+/* Active Visible Cell - Calm cinematic entrance */
+.footer-cells__cell.is-visible .footer-cells__image,
+.footer-cells__cell.is-visible .footer-cells__video {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Hovered Cell shows title */
+.footer-cells__cell.is-hovered .footer-cells__title {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Back to Top Arrow */
+.the-footer__top-arrow {
+  transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.the-footer__top:hover .the-footer__top-arrow {
+  transform: translateY(-2px);
+}
+
+/* Fill-only focus indicators (ADR 0001) */
+.footer-cells__cell:focus-visible,
+.the-footer__top:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.footer-cells__cell:focus-visible .footer-cells__frame {
+  background-color: #141414;
+}
+
+.the-footer__top:focus-visible {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Disable spatial transforms under reduced motion while preserving calm opacity transitions */
+@media (prefers-reduced-motion: reduce) {
+  .footer-cells__title,
+  .footer-cells__image,
+  .footer-cells__video {
+    transition-property: opacity;
+    transform: none !important;
+  }
+
+  .the-footer__top-arrow {
+    transition-property: color, background-color;
+    transform: none !important;
+  }
+}

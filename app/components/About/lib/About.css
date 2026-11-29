@@ -87,6 +87,16 @@
   color: var(--theme-muted);
 }
 
+.about-since-year {
+  font-family: var(--font-jost), sans-serif;
+  color: var(--theme-fg);
+  font-size: clamp(2rem, 1.42rem + 1.7vw, 2.95rem);
+}
+
+.about-since-dot {
+  color: var(--color-loader-accent);
+}
+
 .about-contrib-label {
   font-family: var(--font-jost), sans-serif;
   color: var(--theme-muted);

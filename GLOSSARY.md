@@ -23,3 +23,11 @@ _Avoid_: Header, topbar, navigation bar
 **About**:
 The section immediately below the Hero ("The Person Behind The Work") presenting Ashish Kumar's media frame, core philosophy statement, and Contributions strip.
 _Avoid_: Bio, story, intro section
+
+**Footer**:
+The main closing footer band at the bottom of the page, displaying the interactive project slots, monogram, copyright, and back-to-top control.
+_Avoid_: FooterReveal, bottom bar, showcase strip
+
+**PostFooter**:
+The hidden-by-default `ASHIX` wordmark plate revealed only after deliberate downward overscroll at the bottom of the page, auto-hiding after idle, upward scroll, or window blur.
+_Avoid_: Footer, sub-footer, endcap

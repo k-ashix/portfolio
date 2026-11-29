@@ -18,6 +18,7 @@ export interface AboutCopy {
   headlineLines: readonly string[];
   subtext: string;
   sinceLines: readonly string[];
+  sinceYear: string;
   contributionsLabel: string;
 }
 
@@ -29,7 +30,8 @@ export const DEFAULT_ABOUT_COPY: AboutCopy = {
     "But, As always People are the Point.",
   ],
   subtext: "I connect ideas \u2192 Engineering, creativity & businesses.",
-  sinceLines: ["Building & Contributing", "since mid 2024"],
+  sinceLines: ["Building & Contributing", "since mid"],
+  sinceYear: "2024.",
   contributionsLabel: "Contributions",
 };
 
