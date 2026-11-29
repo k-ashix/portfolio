@@ -15,6 +15,7 @@ export interface HeroProps {
 // --- PUBLIC TYPES (END) ---
 
 const HERO_NAME_CLASSES =
+  // leading-[0.78] tightens box to text baseline for mask alignment; tracking controls letter spacing
   "hero-name col-start-1 row-start-1 m-0 select-none whitespace-nowrap text-center font-black uppercase leading-[0.78] tracking-[-0.03em]";
 
 const SHADE_PROMPT_ID = "hero-shade-prompt";
@@ -40,18 +41,20 @@ export function Hero({
             {name}
           </h1>
 
+          {/* Mask container (.hero-portrait-feather): stays fixed; overflow-hidden clips inner <img> nudges */}
           <div
             {...heroTargets.portrait}
-            className="hero-portrait-wrap hero-portrait-feather pointer-events-none relative col-start-1 row-start-1 z-20 flex aspect-[420/520] items-end justify-center"
+            className="hero-portrait-wrap hero-portrait-feather pointer-events-none relative col-start-1 row-start-1 z-20 flex items-end justify-center overflow-hidden"
           >
             <Image
               src="/ashix.png"
               alt={name}
-              width={420}
-              height={520}
+              width={560} // Intrinsic Next/Image px only; rendered box size is .hero-portrait-wrap in Hero.css
+              height={560} // Keep 1:1 to match /ashix.png aspect ratio
               priority
               fetchPriority="high"
-              className="block h-auto max-h-[64dvh] w-full object-contain object-bottom"
+              // Change translate-x-0 / translate-y-21 / scale-115 to move or zoom image inside the stationary mask
+              className="block h-auto max-h-[74dvh] w-full translate-x-0 translate-y-21 scale-115 object-contain object-bottom"
             />
           </div>
 

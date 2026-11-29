@@ -10,33 +10,28 @@
 }
 
 .hero-portrait-wrap {
-  width: clamp(16rem, 36cqi, 31rem);
-  max-height: 64dvh;
+  width: clamp(20.5rem, 49cqi, 35.5rem);
+  /* Mask + image box width (relative to .hero-stage); bump 49cqi/35.5rem to scale up */
+  max-height: 74dvh;
+  /* Mask + image height cap relative to viewport */
 }
 
 .hero-portrait-feather {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 1) 95%,
-    rgba(0, 0, 0, 0.65) 97%,
-    rgba(0, 0, 0, 0.22) 99%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 1) 95%,
-    rgba(0, 0, 0, 0.65) 97%,
-    rgba(0, 0, 0, 0.22) 99%,
-    rgba(0, 0, 0, 0) 100%
-  );
+  mask-image: linear-gradient(to bottom,
+      rgb(0 0 0 / 1) 0%,
+      rgb(0 0 0 / 1) 88%,
+      /* Stay 100% solid down to top of text (prevents light-mode grey mud above text) */
+      rgb(0 0 0 / 0.55) 94%,
+      /* Crisp dissolve across overlapped letters */
+      rgb(0 0 0 / 0) 99%);
+  /* Full transparent at text baseline */
 }
 
 .hero-name {
   font-family: var(--font-jost), sans-serif;
   font-weight: 900;
-  font-size: clamp(2.05rem, 0.65rem + 4.5cqi, 5.125rem);
+  font-size: clamp(2.4rem, 0.8rem + 6cqi, 6rem);
+  /* Text size: min, .hero-stage scale, max (keep max <= 2.5x min) */
   text-wrap: balance;
 }
 
@@ -47,6 +42,7 @@
 .hero-name-stroke {
   color: transparent;
   -webkit-text-stroke: clamp(0.75px, 0.08cqi, 1.15px) var(--theme-fg);
+  /* Top-layer outline thickness over portrait */
 }
 
 .hero-prompt {
@@ -93,6 +89,7 @@
 /* --- HERO CUSTOM LAYER STYLES (END) --- */
 
 @media (prefers-reduced-motion: reduce) {
+
   [data-hero-portrait],
   [data-hero-name],
   [data-hero-controls] {
