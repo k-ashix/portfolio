@@ -1,0 +1,15 @@
+.mesh-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  min-height: 360px;
+  cursor: pointer;
+  background: transparent;
+}
+
+.mesh-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}

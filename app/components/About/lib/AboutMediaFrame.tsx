@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { MeshSimulation } from "@/app/components/MeshSimulation";
 import type { AboutMedia } from "./aboutData";
 
 interface AboutMediaFrameProps {
@@ -21,13 +22,8 @@ export function AboutMediaFrame({ media }: AboutMediaFrameProps) {
   }
 
   return (
-    <div
-      aria-label="Media asset placeholder"
-      className="about-media-surface flex aspect-[4/3] w-full items-center justify-center p-6 text-center"
-    >
-      <span className="text-xs font-medium uppercase tracking-[0.14em] opacity-65">
-        Visual Asset
-      </span>
+    <div className="w-full">
+      <MeshSimulation />
     </div>
   );
 }

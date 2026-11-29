@@ -63,12 +63,12 @@ export function About({
         className="about-stage relative z-10 flex min-h-dvh w-full flex-col justify-center px-5 py-10 sm:px-8 sm:py-12"
       >
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col gap-10 sm:gap-12">
-          <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-12">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-14">
             <div {...aboutTargets.media}>
               <AboutMediaFrame media={media} />
             </div>
 
-            <div className="flex flex-col justify-between gap-8 py-1 sm:py-2">
+            <div className="flex h-full flex-col justify-between gap-8 py-2 sm:py-4">
               <div
                 {...aboutTargets.copy}
                 className="flex flex-col gap-5 sm:gap-6"
@@ -80,7 +80,7 @@ export function About({
                   className="about-headline"
                 />
 
-                <p className="about-subtext m-0 text-lg font-normal tracking-[0.01em] sm:text-xl">
+                <p className="about-subtext m-0 text-lg font-normal sm:text-xl">
                   {mergedCopy.subtext}
                 </p>
               </div>

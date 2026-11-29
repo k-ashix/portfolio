@@ -69,17 +69,21 @@
 
 .about-headline {
   --text-reveal-ink: var(--theme-fg);
-  --text-reveal-font-size: clamp(1.45rem, 1rem + 1.55vw, 2.35rem);
-  --text-reveal-line-height: 1.22;
-  --text-reveal-measure: none;
+  --text-reveal-font-size: clamp(1.85rem, 1.15rem + 2.2vw, 3.25rem);
+  --text-reveal-line-height: 1.12;
+  --text-reveal-measure: 24ch;
   font-family: var(--font-jost), sans-serif;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 .about-subtext {
   font-family: var(--font-jost), sans-serif;
   color: var(--theme-muted);
+  max-width: 44ch;
+  line-height: 1.65;
+  letter-spacing: 0.005em;
 }
 
 .about-since {
