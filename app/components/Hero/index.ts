@@ -1,2 +1,2 @@
-export { Hero } from "@/app/components/Hero/Hero";
-export type { HeroProps } from "@/app/components/Hero/Hero";
+export { Hero } from "./Hero";
+export type { HeroProps } from "./Hero";

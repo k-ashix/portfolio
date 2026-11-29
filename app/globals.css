@@ -27,6 +27,9 @@
   --theme-btn-inactive-fg: var(--theme-fg);
   --theme-btn-focus-bg: light-dark(#c8c5ba, #2f2f2f);
   --theme-texture-opacity: 0.07;
+
+  /* Shared easing — keep in sync with app/lib/motion.ts */
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root[data-theme="light"] {

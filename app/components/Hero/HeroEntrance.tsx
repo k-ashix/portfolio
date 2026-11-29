@@ -4,13 +4,25 @@ import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { motion, useAnimate, useReducedMotion } from "motion/react";
 import { useLoader } from "@/app/components/PageLoader";
+import { CALM_EASE } from "@/app/lib/motion";
+
+// --- ANIMATION TARGET ATTRIBUTES ---
+// HeroEntrance owns these selectors. Hero.tsx spreads the corresponding
+// object onto the elements it wants animated. If either side drifts,
+// TypeScript catches it at the spread site.
+
+export const heroTargets = {
+  portrait: { "data-hero-portrait": "" } as const,
+  name: { "data-hero-name": "" } as const,
+  controls: { "data-hero-controls": "" } as const,
+};
+
+// --- ANIMATION TARGET ATTRIBUTES (END) ---
 
 interface HeroEntranceProps {
   children: ReactNode;
   className?: string;
 }
-
-const CALM_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function HeroEntrance({ children, className }: HeroEntranceProps) {
   const { isRevealing } = useLoader();

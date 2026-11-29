@@ -10,12 +10,10 @@
   --navbar-hover-fg: light-dark(#ffffff, var(--color-black));
   --navbar-accent-hover-fg: var(--color-light-tone);
   --navbar-accent-focus-bg: transparent;
-  --navbar-panel-shadow: light-dark(
-    0 12px 28px rgba(0, 0, 0, 0.08),
-    0 14px 32px rgba(0, 0, 0, 0.55)
-  );
+  --navbar-panel-shadow: light-dark(0 12px 28px rgba(0, 0, 0, 0.08),
+      0 14px 32px rgba(0, 0, 0, 0.55));
   transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms var(--ease-calm),
     opacity 220ms ease-out;
 }
 
@@ -66,15 +64,15 @@
   outline: none;
   box-shadow: none;
   transition:
-    background-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 360ms var(--ease-calm),
+    color 360ms var(--ease-calm);
 }
 
 .navbar-corner-indicator {
   position: absolute;
   inset-inline-end: 0.875rem;
   inset-block-end: 0.625rem;
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 200ms var(--ease-calm);
 }
 
 .navbar-cell-btn:hover .navbar-corner-indicator,
@@ -116,7 +114,7 @@
 }
 
 .navbar-arrow-indicator {
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 320ms var(--ease-calm);
 }
 
 .navbar-cell-accent:hover .navbar-arrow-indicator,
@@ -136,7 +134,7 @@
   display: flex;
   flex-direction: column;
   transform: translateY(0);
-  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 380ms var(--ease-calm);
   will-change: transform;
 }
 
@@ -150,7 +148,7 @@
 .navbar-cell-btn:hover .navbar-box-track,
 .navbar-cell-btn[aria-expanded="true"] .navbar-box-track,
 .navbar-cell-btn:focus-visible .navbar-box-track {
-  transform: translateY(-50%);
+  transform: translateY(-1.25em);
 }
 
 .navbar-dropdown-panel {
@@ -165,8 +163,8 @@
   outline: none;
   box-shadow: none;
   transition:
-    background-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 360ms var(--ease-calm),
+    color 360ms var(--ease-calm);
 }
 
 .navbar-subitem:hover {
@@ -196,11 +194,13 @@
 }
 
 @keyframes navbar-status-pulse {
+
   0%,
   100% {
     opacity: 1;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.45;
     transform: scale(0.85);
@@ -208,6 +208,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .navbar-shell,
   .navbar-box-track,
   .navbar-corner-indicator,
@@ -223,6 +224,7 @@
 }
 
 @media (forced-colors: active) {
+
   .navbar-frame,
   .navbar-cell-divider,
   .navbar-dropdown-panel,

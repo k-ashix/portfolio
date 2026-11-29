@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { HeroEntrance } from "@/app/components/Hero/HeroEntrance";
-import { ShadeSwitcher } from "@/app/components/Hero/ShadeSwitcher";
-import "@/app/components/Hero/Hero.css";
+import { PaperTexture } from "@/app/components/ui/PaperTexture";
+import { HeroEntrance, heroTargets } from "./HeroEntrance";
+import { ShadeSwitcher } from "./ShadeSwitcher";
+import "./Hero.css";
 
 // --- PUBLIC TYPES ---
 
@@ -27,23 +28,20 @@ export function Hero({
     <HeroEntrance
       className={`hero-root relative isolate flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-5 py-10 sm:px-8 ${className ?? ""}`}
     >
-      <div
-        className="paper-texture pointer-events-none absolute inset-0 z-0"
-        aria-hidden="true"
-      />
+      <PaperTexture />
 
       <div className="relative z-10 flex w-full max-w-[1120px] flex-col items-center gap-7 sm:gap-10">
         {/* 3-layer stack: solid text (z-10) -> primary portrait (z-20) -> stroke-only text (z-30) */}
         <div className="hero-stage relative isolate grid w-full place-items-end justify-items-center">
           <h1
-            data-hero-name
+            {...heroTargets.name}
             className={`${HERO_NAME_CLASSES} hero-name-solid z-10`}
           >
             {name}
           </h1>
 
           <div
-            data-hero-portrait
+            {...heroTargets.portrait}
             className="hero-portrait-wrap hero-portrait-feather pointer-events-none relative col-start-1 row-start-1 z-20 flex aspect-[420/520] items-end justify-center"
           >
             <Image
@@ -58,7 +56,7 @@ export function Hero({
           </div>
 
           <span
-            data-hero-name
+            {...heroTargets.name}
             aria-hidden="true"
             className={`${HERO_NAME_CLASSES} hero-name-stroke pointer-events-none z-30`}
           >
@@ -67,7 +65,7 @@ export function Hero({
         </div>
 
         <div
-          data-hero-controls
+          {...heroTargets.controls}
           className="relative z-20 flex flex-col items-center gap-3"
         >
           <p
