@@ -4,6 +4,7 @@ import { jost } from "@/app/fonts";
 import { ThemeProvider, ThemeScript } from "@/app/context";
 import { PageLoader } from "@/app/components/PageLoader";
 import { Navbar } from "@/app/components/Navbar";
+import { SmoothScroll } from "@/app/components/ui/SmoothScroll";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
@@ -26,8 +27,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-full flex flex-col">
         <ThemeProvider defaultTheme="dark">
           <PageLoader>
-            <Navbar />
-            {children}
+            <SmoothScroll>
+              <Navbar />
+              {children}
+            </SmoothScroll>
           </PageLoader>
         </ThemeProvider>
       </body>

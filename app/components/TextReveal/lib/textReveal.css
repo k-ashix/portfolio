@@ -1,0 +1,78 @@
+/*
+ * textReveal — typography for the revealed text, scaled from one source: its own
+ * font size. No offsets, gaps or measures below use a fixed pixel value.
+ */
+
+/*
+ * The reference's two faces are commercial licences served from its Webflow CDN.
+ * They are referenced rather than copied into the repo: no licensed binary is
+ * redistributed here. Swap these URLs for self-hosted files once you hold the
+ * licences — nothing else needs to change.
+ */
+@font-face {
+  font-family: "Mdnichrometest Dark";
+  src: url("https://cdn.prod.website-files.com/6aaad679fdb9d914f7f52049/6aaad679fdb9d914f7f52052_MDNichromeTest-Dark.woff")
+    format("woff");
+  font-weight: 400;
+  font-style: normal;
+  /* `block`, not `swap`: a swap repaints the text in the fallback face first and
+     rewraps when the real face lands, which moves a centred block and registers
+     as layout shift. The reveal waits for the same font before splitting, so
+     there is nothing to show early anyway. */
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Neuemontreal";
+  src: url("https://cdn.prod.website-files.com/6aaad679fdb9d914f7f52049/6aaad679fdb9d914f7f52054_NeueMontreal-Medium.otf")
+    format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+.textReveal {
+  /*
+   * Fluid size, endpoints measured on the live site:
+   *   41.44px at a 404px viewport  → 2.59rem
+   *  106.67px at a 1920px viewport → 6.667rem
+   * The preferred value is the straight line through those two points
+   * (4.31vw + 24px), so the size tracks the reference across the range instead
+   * of jumping at breakpoints. Callers can override the whole scale by setting
+   * --text-reveal-font-size.
+   *
+   * The live page steps its scale at 480/768/992px, so this single line sits
+   * within ~10% of it mid-range and exact at both ends.
+   */
+  font-size: var(
+    --text-reveal-font-size,
+    clamp(2.59rem, 1.5rem + 4.31vw, 6.667rem)
+  );
+  font-family: "Mdnichrometest Dark", Arial, sans-serif;
+  font-weight: 400;
+  /*
+   * 105% of the font size, as on the reference. Like the font size and the
+   * measure, it is a per-instance variable: a long paragraph needs more air
+   * between lines than a display headline, and only the caller knows which it
+   * has.
+   */
+  line-height: var(--text-reveal-line-height, 1.05);
+  letter-spacing: -1px;
+  /* 13em of its own font size, as on the reference. */
+  max-width: var(--text-reveal-measure, 13em);
+  margin: 0;
+
+  /*
+   * Frame zero of the reveal: 45% #FF5400, the "not yet read" colour. Painting
+   * it here rather than from JS means the first paint already matches the first
+   * animated frame, so there is no black flash while fonts load.
+   */
+  color: rgba(255, 84, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Show the finished text, no animation, no split. */
+  .textReveal {
+    color: var(--text-reveal-ink, #000000);
+  }
+}

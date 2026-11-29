@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { PaperTexture } from "@/app/components/ui/PaperTexture";
-import { HeroEntrance, heroTargets } from "./HeroEntrance";
+import { HeroEntrance } from "./HeroEntrance";
+import { heroTargets } from "./heroTargets";
 import { ShadeSwitcher } from "./ShadeSwitcher";
 import "./Hero.css";
 
@@ -27,7 +28,7 @@ export function Hero({
 }: HeroProps) {
   return (
     <HeroEntrance
-      className={`hero-root relative isolate flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-5 py-10 sm:px-8 ${className ?? ""}`}
+      className={`hero-root relative isolate z-10 flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-5 py-10 sm:px-8 ${className ?? ""}`}
     >
       <PaperTexture />
 

@@ -35,3 +35,13 @@ When inspecting targets or collecting assets for the portfolio, organize extract
 1. Keep all analysis, extraction, and asset management contained within this repository.
 2. Store gathered assets under `assets/` and keep evidence in `assets/evidence/`.
 3. Do not modify external global agent configuration files unless explicitly requested.
+
+## Motion & Scroll Choreography Rules
+
+1. **Match the timeline to the trigger**:
+   - Use **scroll-scrubbed** animations (`GSAP ScrollTrigger` with `Lenis` synced at priority `true` on `gsap.ticker`, `once = false`) for below-the-fold section reveals so motion tracks the user's scroll velocity instead of lagging behind on fast flicks.
+   - Reserve **clock-driven** animations (`motion/react`) for above-the-fold initial entrances and discrete UI state transitions (hover, focus, menus, theme/`Shade` switches).
+2. **Keep scrolled content legible on fast travel**: Never gate below-the-fold content at `opacity: 0` behind long clock delays; start scroll-scrubbed entrances partially visible and complete them while the content is comfortably in view.
+3. **Avoid double-smoothing & GPU-CPU snapping**: When `Lenis` owns scroll smoothing, keep `ScrollTrigger` scrub minimal/direct, promote animated text/SVG texture layers to GPU (`force3D` / `translate3d`), and avoid animating `text-shadow` or layout-shifting transforms on scrubbed character splits.
+4. **RSC + `"use client"` boundary safety**: Never import plain selector/config objects (like `data-*` target maps) into Server Components from `"use client"` modules—keep shared constants in non-client files.
+5. **Respect `prefers-reduced-motion: reduce`**: Always skip spatial motion and settle immediately to theme-resolved colors when reduced motion is active.
