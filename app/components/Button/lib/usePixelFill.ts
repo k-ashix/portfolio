@@ -4,11 +4,11 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import "./PixelButton.css";
 
-const FILL_DURATION_S = 0.58;
+const FILL_DURATION_S = 0.86;
 const PIXEL_COLS = 24;
 const PIXEL_ROWS = 6;
-// 20 frames in pixel-mask.svg (viewBox 480..5280, 240px per frame) => 19 steps
-const PIXEL_STEPS = "steps(19)";
+// 20 discrete frames in pixel-mask.svg (0..19) => each frame sits at k * (100 / 19)%
+const MAX_FRAME = 19;
 // Desktop viewport threshold (> 991px) for the dithered pixel-mask hover
 const DESKTOP_MIN_WIDTH_PX = 992;
 
@@ -31,9 +31,16 @@ function canUsePixelMask(): boolean {
   return window.innerWidth >= DESKTOP_MIN_WIDTH_PX;
 }
 
+function setMaskFrame(bg: HTMLElement, frame: number) {
+  const clamped = Math.max(0, Math.min(MAX_FRAME, Math.round(frame)));
+  const pos = `${(clamped / MAX_FRAME) * 100}% 0`;
+  bg.style.webkitMaskPosition = pos;
+  bg.style.maskPosition = pos;
+}
+
 /**
- * Attaches a 24x6 dithered pixel-mask reveal (`580ms steps(19)`)
- * to a `.pixel-fill-host` element containing a `.pixel-fill-bg` layer.
+ * Attaches a calm, interruptible 24x6 dithered pixel-mask reveal (20 aligned
+ * sprite frames) to a `.pixel-fill-host` element containing `.pixel-fill-bg`.
  */
 export function usePixelFill(lockedActive = false) {
   const hostRef = useRef<HTMLElement | null>(null);
@@ -65,9 +72,8 @@ export function usePixelFill(lockedActive = false) {
         : null;
     observer?.observe(host);
 
-    let isEntered = false;
-    let enterTween: gsap.core.Tween | null = null;
-    let exitTween: gsap.core.Tween | null = null;
+    const state = { frame: 0 };
+    let activeTween: gsap.core.Tween | null = null;
 
     const resetClasses = () => {
       host.classList.remove(
@@ -75,16 +81,35 @@ export function usePixelFill(lockedActive = false) {
         "is-fill-entered",
         "is-fill-exiting"
       );
-      isEntered = false;
-      gsap.set(bg, { webkitMaskPosition: "0% 0", maskPosition: "0% 0" });
+      state.frame = 0;
+      setMaskFrame(bg, 0);
+    };
+
+    const tweenToFrame = (targetFrame: number, onDone: () => void) => {
+      activeTween?.kill();
+      activeTween = null;
+
+      const delta = Math.abs(targetFrame - state.frame);
+      if (delta < 0.5) {
+        state.frame = targetFrame;
+        setMaskFrame(bg, targetFrame);
+        onDone();
+        return;
+      }
+
+      const duration = Math.max(0.12, FILL_DURATION_S * (delta / MAX_FRAME));
+      activeTween = gsap.to(state, {
+        frame: targetFrame,
+        duration,
+        ease: "none",
+        onUpdate: () => setMaskFrame(bg, state.frame),
+        onComplete: onDone,
+      });
     };
 
     const playExit = () => {
-      enterTween?.kill();
-      enterTween = null;
-      exitTween?.kill();
-
       if (!canUsePixelMask()) {
+        activeTween?.kill();
         resetClasses();
         return;
       }
@@ -92,21 +117,11 @@ export function usePixelFill(lockedActive = false) {
       host.classList.remove("is-fill-active", "is-fill-entered");
       host.classList.add("is-fill-exiting");
 
-      exitTween = gsap.fromTo(
-        bg,
-        { webkitMaskPosition: "100% 0", maskPosition: "100% 0" },
-        {
-          webkitMaskPosition: "0% 0",
-          maskPosition: "0% 0",
-          duration: FILL_DURATION_S,
-          ease: PIXEL_STEPS,
-          onComplete: () => {
-            if (!isHoveredRef.current && !lockedRef.current) {
-              resetClasses();
-            }
-          },
+      tweenToFrame(0, () => {
+        if (!isHoveredRef.current && !lockedRef.current) {
+          resetClasses();
         }
-      );
+      });
     };
 
     exitTriggerRef.current = playExit;
@@ -116,37 +131,24 @@ export function usePixelFill(lockedActive = false) {
       isHoveredRef.current = true;
 
       if (!canUsePixelMask()) {
+        activeTween?.kill();
+        state.frame = MAX_FRAME;
+        setMaskFrame(bg, MAX_FRAME);
         host.classList.add("is-fill-active", "is-fill-entered");
-        isEntered = true;
         return;
       }
 
-      exitTween?.kill();
-      exitTween = null;
-      enterTween?.kill();
-
       host.classList.remove("is-fill-exiting", "is-fill-entered");
       host.classList.add("is-fill-active");
-      isEntered = false;
 
-      enterTween = gsap.fromTo(
-        bg,
-        { webkitMaskPosition: "0% 0", maskPosition: "0% 0" },
-        {
-          webkitMaskPosition: "100% 0",
-          maskPosition: "100% 0",
-          duration: FILL_DURATION_S,
-          ease: PIXEL_STEPS,
-          onComplete: () => {
-            if (isHoveredRef.current || lockedRef.current) {
-              isEntered = true;
-              host.classList.add("is-fill-entered");
-            } else {
-              playExit();
-            }
-          },
+      tweenToFrame(MAX_FRAME, () => {
+        if (isHoveredRef.current || lockedRef.current) {
+          setMaskFrame(bg, MAX_FRAME);
+          host.classList.add("is-fill-entered");
+        } else {
+          playExit();
         }
-      );
+      });
     };
 
     const handlePointerLeave = (event: PointerEvent) => {
@@ -154,16 +156,6 @@ export function usePixelFill(lockedActive = false) {
       isHoveredRef.current = false;
 
       if (lockedRef.current) return;
-
-      if (!canUsePixelMask()) {
-        resetClasses();
-        return;
-      }
-
-      if (!isEntered && enterTween?.isActive()) {
-        return;
-      }
-
       playExit();
     };
 
@@ -175,8 +167,7 @@ export function usePixelFill(lockedActive = false) {
       host.removeEventListener("pointerenter", handlePointerEnter);
       host.removeEventListener("pointerleave", handlePointerLeave);
       observer?.disconnect();
-      enterTween?.kill();
-      exitTween?.kill();
+      activeTween?.kill();
       resetClasses();
     };
   }, []);

@@ -32,8 +32,6 @@
 
 .pixel-fill-host.is-fill-entered .pixel-fill-bg {
   opacity: 1;
-  -webkit-mask-image: none;
-  mask-image: none;
 }
 
 /* --- PIXEL BUTTON CTA --- */
@@ -58,7 +56,9 @@
   cursor: pointer;
   outline: none;
   box-shadow: none;
-  transition: color 150ms ease-out, background-color 150ms ease-out;
+  transition:
+    color 420ms var(--ease-calm) 120ms,
+    background-color 150ms ease-out;
 }
 
 .pixel-btn.is-fill-active,
@@ -68,6 +68,7 @@
 
 .pixel-btn.is-fill-exiting {
   color: var(--pixel-btn-fg);
+  transition-delay: 0ms;
 }
 
 .pixel-btn:focus {

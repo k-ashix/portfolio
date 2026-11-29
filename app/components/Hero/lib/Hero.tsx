@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { PaperTexture } from "@/app/components/ui/PaperTexture";
 import { HeroEntrance } from "./HeroEntrance";
 import { heroTargets } from "./heroTargets";
+import { HeroPortrait } from "./HeroPortrait";
 import { ShadeSwitcher } from "./ShadeSwitcher";
 import "./Hero.css";
 
@@ -47,16 +47,7 @@ export function Hero({
             {...heroTargets.portrait}
             className="hero-portrait-wrap hero-portrait-feather pointer-events-none relative col-start-1 row-start-1 z-20 flex items-end justify-center overflow-hidden"
           >
-            <Image
-              src="/ashix.png"
-              alt={name}
-              width={560} // Intrinsic Next/Image px only; rendered box size is .hero-portrait-wrap in Hero.css
-              height={560} // Keep 1:1 to match /ashix.png aspect ratio
-              priority
-              fetchPriority="high"
-              // Change translate-x-0 / translate-y-21 / scale-115 to move or zoom image inside the stationary mask
-              className="block h-auto max-h-[74dvh] w-full translate-x-0 translate-y-21 scale-115 object-contain object-bottom"
-            />
+            <HeroPortrait name={name} />
           </div>
 
           <span

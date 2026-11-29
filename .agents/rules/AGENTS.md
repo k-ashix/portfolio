@@ -45,3 +45,11 @@ When inspecting targets or collecting assets for the portfolio, organize extract
 3. **Avoid double-smoothing & GPU-CPU snapping**: When `Lenis` owns scroll smoothing, keep `ScrollTrigger` scrub minimal/direct, promote animated text/SVG texture layers to GPU (`force3D` / `translate3d`), and avoid animating `text-shadow` or layout-shifting transforms on scrubbed character splits.
 4. **RSC + `"use client"` boundary safety**: Never import plain selector/config objects (like `data-*` target maps) into Server Components from `"use client"` modules—keep shared constants in non-client files.
 5. **Respect `prefers-reduced-motion: reduce`**: Always skip spatial motion and settle immediately to theme-resolved colors when reduced motion is active.
+
+## No-Scrollbar Policy
+
+1. **Zero visible scrollbars**: The root document (`html, body` in `app/globals.css`) and any scrollable container in `app/` must never render a visible scrollbar in WebKit, Blink, or Gecko.
+   - `app/globals.css` must define `scrollbar-width: none;` on `html, body` (for Safari 18.2+ WebKit, Chromium 121+, Firefox) alongside `::-webkit-scrollbar { display: none; }`.
+   - Any component CSS rule with `overflow: auto|scroll` (or `overflow-x`/`overflow-y`) must include `scrollbar-width: none;`, and any Tailwind `overflow-*-auto|scroll` class must pair with `scrollbar-none` or `[scrollbar-width:none]`.
+   - Never use `scrollbar-width: auto|thin`, `scrollbar-color`, `scrollbar-thin`, or `scrollbar-auto` in `app/`.
+2. **Automated enforcement**: Run `npm run lint:scrollbar` (also included in `npm run check` and `.husky/pre-commit`) implemented in `scripts/check-no-scrollbar.mjs`.

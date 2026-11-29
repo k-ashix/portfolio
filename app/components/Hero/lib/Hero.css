@@ -3,6 +3,9 @@
 .hero-root {
   background-color: var(--theme-bg);
   color: var(--theme-fg);
+  transition:
+    background-color 0.95s var(--ease-calm),
+    color 0.95s var(--ease-calm);
 }
 
 .hero-stage {
@@ -37,12 +40,14 @@
 
 .hero-name-solid {
   color: var(--theme-fg);
+  transition: color 0.95s var(--ease-calm);
 }
 
 .hero-name-stroke {
   color: transparent;
   -webkit-text-stroke: clamp(0.75px, 0.08cqi, 1.15px) var(--theme-fg);
   /* Top-layer outline thickness over portrait */
+  transition: -webkit-text-stroke-color 0.95s var(--ease-calm);
 }
 
 .hero-prompt {
@@ -86,9 +91,38 @@
   background-color: var(--theme-btn-active-focus-bg);
 }
 
+/* Pre-hydration Shade visibility (disabled once HeroPortrait sets data-hydrated) */
+.hero-portrait-stack:not([data-hydrated]) .hero-portrait-light {
+  opacity: 0;
+  visibility: hidden;
+}
+
+:root[data-theme="light"] .hero-portrait-stack:not([data-hydrated]) .hero-portrait-dark {
+  opacity: 0;
+  visibility: hidden;
+}
+
+:root[data-theme="light"] .hero-portrait-stack:not([data-hydrated]) .hero-portrait-light {
+  opacity: 1;
+  visibility: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.hero-portrait-dark,
+.hero-portrait-light {
+  backface-visibility: hidden;
+}
+
 /* --- HERO CUSTOM LAYER STYLES (END) --- */
 
 @media (prefers-reduced-motion: reduce) {
+
+  .hero-root,
+  .hero-name-solid,
+  .hero-name-stroke {
+    transition: none !important;
+  }
 
   [data-hero-portrait],
   [data-hero-name],

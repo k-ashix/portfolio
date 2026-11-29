@@ -63,7 +63,7 @@
   font-family: var(--font-jost), sans-serif;
   outline: none;
   box-shadow: none;
-  transition: color 150ms ease-out;
+  transition: color 420ms var(--ease-calm) 120ms;
 }
 
 .navbar-corner-indicator {
@@ -88,6 +88,7 @@
 
 .navbar-cell-btn.is-fill-exiting {
   color: var(--navbar-text);
+  transition-delay: 0ms;
 }
 
 .navbar-cell-btn[aria-expanded="true"] {

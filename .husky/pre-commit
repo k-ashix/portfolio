@@ -1,3 +1,4 @@
 npx lint-staged
 npx tsc --noEmit
 npm run lint:boundaries
+npm run lint:scrollbar

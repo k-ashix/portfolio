@@ -71,7 +71,7 @@ function PixelButtonContent({ label }: { label: string }): ReactNode {
 
 /**
  * Reusable Shade-aware CTA button featuring a 24x6 dithered pixel-mask
- * fill (`580ms steps(19)`), vertical dual-text roll, dashed divider, and
+ * fill (`steps(19)`), vertical dual-text roll, dashed divider, and
  * sliding dual-arrow indicator.
  */
 export function PixelButton({

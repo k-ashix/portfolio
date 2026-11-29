@@ -59,6 +59,7 @@
 html,
 body {
   overflow-x: clip;
+  scrollbar-width: none;
   background-color: var(--theme-bg);
   color: var(--theme-fg);
   font-family: var(--font-jost), sans-serif;
