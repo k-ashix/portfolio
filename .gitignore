@@ -39,6 +39,21 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# local agent skills & tooling outputs
+.agents/*
+!.agents/Rules.md
+!.agents/rules/
+!.agents/plugins/
+.taste-skill/
+shots/
+.claude/
+.gemini/
 
-# local agent skills
-.agents/
+# windows & editor
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+
+# logs
+*.log
