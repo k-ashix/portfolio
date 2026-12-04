@@ -13,7 +13,10 @@ import {
   POST_FOOTER_STAGE_WIDTH,
   type FrameMetrics,
 } from "./ashixWordmark";
-import { PointerInkController } from "./pointerInk";
+import {
+  INK_DISPLACEMENT_SCALE,
+  PointerInkController,
+} from "./pointerInk";
 
 interface PostFooterWordmarkProps {
   label?: string;
@@ -28,11 +31,12 @@ export function PostFooterWordmark({
   const dotsPatternId = `post-footer-dots-${uid}`;
   const gridPatternId = `post-footer-grid-${uid}`;
   const filterId = `post-footer-ink-filter-${uid}`;
-  const maskId = `post-footer-ink-mask-${uid}`;
+  const clipId = `post-footer-ink-clip-${uid}`;
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const outlineTextRef = useRef<SVGTextElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const pulseLayerRef = useRef<SVGGElement | null>(null);
   const coreCircleRef = useRef<SVGCircleElement | null>(null);
   const coreLobeRef = useRef<SVGCircleElement | null>(null);
   const pulseCircleRef = useRef<SVGCircleElement | null>(null);
@@ -92,12 +96,14 @@ export function PostFooterWordmark({
   useEffect(() => {
     const container = containerRef.current;
     const svg = svgRef.current;
+    const pulseLayer = pulseLayerRef.current;
     const coreCircle = coreCircleRef.current;
     const coreLobeCircle = coreLobeRef.current;
     const pulseCircle = pulseCircleRef.current;
     if (
       !container ||
       !svg ||
+      !pulseLayer ||
       !coreCircle ||
       !coreLobeCircle ||
       !pulseCircle
@@ -108,6 +114,7 @@ export function PostFooterWordmark({
     const controller = new PointerInkController({
       container,
       svg,
+      pulseLayer,
       coreCircle,
       coreLobeCircle,
       pulseCircle,
@@ -123,9 +130,7 @@ export function PostFooterWordmark({
   }, []);
 
   useEffect(() => {
-    if (!isActive) {
-      inkControllerRef.current?.fadeOut();
-    }
+    inkControllerRef.current?.setStageActive(isActive);
   }, [isActive]);
 
   const crosshairs = [
@@ -275,7 +280,7 @@ export function PostFooterWordmark({
                 ref={displacementRef}
                 in="SourceGraphic"
                 in2="noise"
-                scale="48"
+                scale={INK_DISPLACEMENT_SCALE}
                 xChannelSelector="R"
                 yChannelSelector="G"
               />
@@ -285,51 +290,52 @@ export function PostFooterWordmark({
               </feComponentTransfer>
             </filter>
 
-            <mask
-              id={maskId}
-              maskUnits="userSpaceOnUse"
-              x="-100"
-              y="-100"
-              width={POST_FOOTER_STAGE_WIDTH + 200}
-              height={POST_FOOTER_STAGE_HEIGHT + 200}
+            <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
+              <text
+                x={POST_FOOTER_STAGE_WIDTH / 2}
+                y={ASHIX_TEXT_Y}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="footer-blueprint-wordmark"
+              >
+                {wordmarkContent}
+              </text>
+            </clipPath>
+          </defs>
+
+          <g clipPath={`url(#${clipId})`}>
+            <g
+              ref={pulseLayerRef}
+              filter={`url(#${filterId})`}
+              style={{ opacity: 0 }}
             >
               <circle
                 ref={pulseCircleRef}
-                cx={POST_FOOTER_STAGE_WIDTH / 2}
-                cy={POST_FOOTER_STAGE_HEIGHT / 2}
-                r="0"
-                fill="white"
-                style={{ filter: `url(#${filterId})` }}
+                cx={0}
+                cy={0}
+                r={0}
+                className="footer-blueprint-solid"
               />
+            </g>
+            <g filter={`url(#${filterId})`}>
               <circle
                 ref={coreCircleRef}
-                cx={POST_FOOTER_STAGE_WIDTH / 2}
-                cy={POST_FOOTER_STAGE_HEIGHT / 2}
-                r="0"
-                fill="white"
-                style={{ filter: `url(#${filterId})` }}
+                cx={0}
+                cy={0}
+                r={0}
+                className="footer-blueprint-solid"
               />
+            </g>
+            <g filter={`url(#${filterId})`}>
               <circle
                 ref={coreLobeRef}
-                cx={POST_FOOTER_STAGE_WIDTH / 2}
-                cy={POST_FOOTER_STAGE_HEIGHT / 2}
-                r="0"
-                fill="white"
-                style={{ filter: `url(#${filterId})` }}
+                cx={0}
+                cy={0}
+                r={0}
+                className="footer-blueprint-solid"
               />
-            </mask>
-          </defs>
-
-          <text
-            x={POST_FOOTER_STAGE_WIDTH / 2}
-            y={ASHIX_TEXT_Y}
-            textAnchor="middle"
-            dominantBaseline="central"
-            mask={`url(#${maskId})`}
-            className="footer-blueprint-wordmark footer-blueprint-solid"
-          >
-            {wordmarkContent}
-          </text>
+            </g>
+          </g>
         </svg>
       </div>
     </div>

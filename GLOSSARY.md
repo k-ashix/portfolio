@@ -39,3 +39,7 @@ _Avoid_: FooterReveal, bottom bar, showcase strip
 **PostFooter**:
 The hidden-by-default `ASHIX` wordmark plate revealed only after deliberate downward overscroll at the bottom of the page, auto-hiding after idle, upward scroll, or window blur.
 _Avoid_: Footer, sub-footer, endcap
+
+**PointerInk**:
+The pointer-driven monochrome organic ink-blob reveal over the `PostFooter` wordmark.
+_Avoid_: Ink mask, cursor spotlight, hover fill

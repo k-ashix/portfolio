@@ -7,6 +7,7 @@ import {
 export interface PointerInkOptions {
   container: HTMLElement;
   svg: SVGSVGElement;
+  pulseLayer: SVGGElement;
   coreCircle: SVGCircleElement;
   coreLobeCircle: SVGCircleElement;
   pulseCircle: SVGCircleElement;
@@ -25,17 +26,9 @@ const LOBE_RADIUS = 40;
 const LOBE_OFFSET_X = 22;
 const LOBE_OFFSET_Y = -12;
 const PULSE_RADIUS = CORE_RADIUS * 1.15;
-const INK_DISPLACEMENT_SCALE = 58;
+export const INK_DISPLACEMENT_SCALE = 58;
 
-function supportsMaskFilter(): boolean {
-  if (typeof navigator === "undefined") return true;
-  const ua = navigator.userAgent;
-  const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
-  const isFirefox = /firefox|fxios/i.test(ua);
-  return !isSafari && !isFirefox;
-}
-
-/** Module-level SVG attribute sync so rAF callbacks never depend on `this` method lookup. */
+/** Module-level SVG transform sync so rAF callbacks never depend on `this` method lookup. */
 function syncCirclePositions(
   coreCircle: SVGCircleElement,
   coreLobeCircle: SVGCircleElement,
@@ -44,20 +37,24 @@ function syncCirclePositions(
   lobePos: Point2D,
   pulsePos: Point2D
 ): void {
-  coreCircle.setAttribute("cx", String(corePos.x));
-  coreCircle.setAttribute("cy", String(corePos.y));
-  coreLobeCircle.setAttribute("cx", String(lobePos.x));
-  coreLobeCircle.setAttribute("cy", String(lobePos.y));
-  pulseCircle.setAttribute("cx", String(pulsePos.x));
-  pulseCircle.setAttribute("cy", String(pulsePos.y));
+  coreCircle.setAttribute("transform", `translate(${corePos.x} ${corePos.y})`);
+  coreLobeCircle.setAttribute(
+    "transform",
+    `translate(${lobePos.x} ${lobePos.y})`
+  );
+  pulseCircle.setAttribute(
+    "transform",
+    `translate(${pulsePos.x} ${pulsePos.y})`
+  );
 }
 
 /**
- * Pointer-driven monochrome organic ink-blob mask controller for the PostFooter wordmark.
+ * Pointer-driven monochrome organic ink-blob controller for the PostFooter wordmark.
  */
 export class PointerInkController {
   private readonly container: HTMLElement;
   private readonly svg: SVGSVGElement;
+  private readonly pulseLayer: SVGGElement;
   private readonly coreCircle: SVGCircleElement;
   private readonly coreLobeCircle: SVGCircleElement;
   private readonly pulseCircle: SVGCircleElement;
@@ -80,11 +77,13 @@ export class PointerInkController {
   };
   private rafId: number | null = null;
   private active = false;
+  private stageActive = true;
   private disposed = false;
 
   constructor(options: PointerInkOptions) {
     this.container = options.container;
     this.svg = options.svg;
+    this.pulseLayer = options.pulseLayer;
     this.coreCircle = options.coreCircle;
     this.coreLobeCircle = options.coreLobeCircle;
     this.pulseCircle = options.pulseCircle;
@@ -93,18 +92,27 @@ export class PointerInkController {
     this.coreCircle.setAttribute("r", "0");
     this.coreLobeCircle.setAttribute("r", "0");
     this.pulseCircle.setAttribute("r", "0");
-    this.pulseCircle.style.opacity = "0";
-
-    if (!supportsMaskFilter()) {
-      this.coreCircle.style.filter = "none";
-      this.coreLobeCircle.style.filter = "none";
-      this.pulseCircle.style.filter = "none";
-    }
+    this.pulseLayer.style.opacity = "0";
+    syncCirclePositions(
+      this.coreCircle,
+      this.coreLobeCircle,
+      this.pulseCircle,
+      this.corePos,
+      this.lobePos,
+      this.pulsePos
+    );
 
     options.displacementMap?.setAttribute(
       "scale",
       String(INK_DISPLACEMENT_SCALE)
     );
+  }
+
+  setStageActive(isActive: boolean): void {
+    this.stageActive = isActive;
+    if (!isActive) {
+      this.fadeOut();
+    }
   }
 
   static supportsFineHover(): boolean {
@@ -125,7 +133,7 @@ export class PointerInkController {
     this.target.y = ny * POST_FOOTER_STAGE_HEIGHT;
   }
 
-  private onPointerEnter = (e: PointerEvent): void => {
+  private activateAt(e: PointerEvent): void {
     this.mapPointer(e);
     this.corePos = { ...this.target };
     this.lobePos = {
@@ -151,6 +159,11 @@ export class PointerInkController {
     });
     gsap.to(this.pulseCircle, {
       attr: { r: PULSE_RADIUS },
+      duration: dur ? dur * 0.9 : 0,
+      ease: "power3.out",
+      overwrite: true,
+    });
+    gsap.to(this.pulseLayer, {
       opacity: 0.2,
       duration: dur ? dur * 0.9 : 0,
       ease: "power3.out",
@@ -168,9 +181,19 @@ export class PointerInkController {
       return;
     }
     this.startLoop();
+  }
+
+  private onPointerEnter = (e: PointerEvent): void => {
+    if (!this.stageActive) return;
+    this.activateAt(e);
   };
 
   private onPointerMove = (e: PointerEvent): void => {
+    if (!this.stageActive) return;
+    if (!this.active) {
+      this.activateAt(e);
+      return;
+    }
     this.mapPointer(e);
     if (this.isReducedMotion()) {
       this.corePos = { ...this.target };
@@ -214,6 +237,11 @@ export class PointerInkController {
     });
     gsap.to(this.pulseCircle, {
       attr: { r: 0 },
+      duration: dur ? dur * 1.15 : 0,
+      ease: "power3.out",
+      overwrite: true,
+    });
+    gsap.to(this.pulseLayer, {
       opacity: 0,
       duration: dur ? dur * 1.15 : 0,
       ease: "power3.out",
@@ -275,7 +303,12 @@ export class PointerInkController {
       this.container.removeEventListener("pointerenter", this.onPointerEnter);
       this.container.removeEventListener("pointermove", this.onPointerMove);
       this.container.removeEventListener("pointerleave", this.onPointerLeave);
-      gsap.killTweensOf([this.coreCircle, this.coreLobeCircle, this.pulseCircle]);
+      gsap.killTweensOf([
+        this.pulseLayer,
+        this.coreCircle,
+        this.coreLobeCircle,
+        this.pulseCircle,
+      ]);
       if (this.rafId !== null) {
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
