@@ -1,0 +1,8 @@
+/* --- SHARED MEDIA FRAME SURFACE --- */
+
+.media-frame-surface {
+  background-color: transparent;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.18), rgba(246, 245, 240, 0.18));
+  border-radius: 0;
+  color: var(--theme-muted);
+}

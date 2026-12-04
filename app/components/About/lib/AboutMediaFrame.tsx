@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { MediaFrame } from "@/app/components/MediaFrame";
 import { MeshSimulation } from "@/app/components/MeshSimulation";
 import type { AboutMedia } from "./aboutData";
 
@@ -7,23 +7,12 @@ interface AboutMediaFrameProps {
 }
 
 export function AboutMediaFrame({ media }: AboutMediaFrameProps) {
-  if (media) {
-    return (
-      <div className="about-media-surface relative aspect-[4/3] w-full overflow-hidden">
-        <Image
-          src={media.src}
-          alt={media.alt}
-          fill
-          sizes="(min-width: 1024px) 38vw, 90vw"
-          className="object-cover"
-        />
-      </div>
-    );
-  }
-
   return (
-    <div className="w-full">
-      <MeshSimulation />
-    </div>
+    <MediaFrame
+      src={media?.src}
+      alt={media?.alt}
+      sizes="(min-width: 1024px) 38vw, 90vw"
+      fallback={<MeshSimulation />}
+    />
   );
 }
