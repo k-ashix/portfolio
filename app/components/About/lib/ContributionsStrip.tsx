@@ -26,7 +26,7 @@ function ContributionContent({ item }: { item: ContributionItem }) {
 export function ContributionsStrip({ label, items }: ContributionsStripProps) {
   return (
     <div className="about-contributions-surface w-full">
-      <div className="about-contributions-divider border-b px-4 py-2.5 sm:px-6">
+      <div className="about-contributions-divider border-b px-4 py-2.5 sm:px-6 md:py-3">
         <p className="about-contrib-label m-0 text-xs font-medium uppercase tracking-[0.14em]">
           {label}
         </p>
@@ -44,7 +44,7 @@ export function ContributionsStrip({ label, items }: ContributionsStripProps) {
           return (
             <li
               key={item.id}
-              className="about-contrib-cell flex min-h-[3.25rem] items-center justify-center"
+              className="about-contrib-cell flex min-h-[3.25rem] md:min-h-[3.75rem] lg:min-h-[4rem] items-center justify-center"
             >
               {item.href ? (
                 <a

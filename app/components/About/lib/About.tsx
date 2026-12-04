@@ -1,5 +1,4 @@
 import { PaperTexture } from "@/app/components/ui/PaperTexture";
-import { TextReveal } from "@/app/components/TextReveal";
 import { TitleBand } from "@/app/components/TitleBand";
 import {
   DEFAULT_ABOUT_COPY,
@@ -24,6 +23,22 @@ export interface AboutProps {
 }
 
 // --- PUBLIC TYPES (END) ---
+
+function renderAccentPunctuation(text: string) {
+  return text.split(/([,.])/).map((part, idx) =>
+    part === "," || part === "." ? (
+      <span
+        key={idx}
+        data-headline-ink="accent"
+        className="about-since-dot"
+      >
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  );
+}
 
 export function About({
   media,
@@ -54,10 +69,10 @@ export function About({
       {/* Foreground stage matches Hero height above PaperTexture */}
       <div
         {...aboutTargets.stage}
-        className="about-stage relative z-10 flex min-h-dvh w-full flex-col justify-center px-5 py-10 sm:px-8 sm:py-12"
+        className="about-stage relative z-10 flex min-h-dvh w-full flex-col justify-center px-5 py-12 sm:px-8 sm:py-16 md:px-10 md:py-20"
       >
-        <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col gap-10 sm:gap-12">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-14">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1320px] xl:max-w-[1400px] flex-col gap-12 sm:gap-14 lg:gap-16">
+          <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 md:gap-12 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:gap-12 xl:gap-16">
             <div {...aboutTargets.media}>
               <AboutMediaFrame media={media} />
             </div>
@@ -67,15 +82,39 @@ export function About({
                 {...aboutTargets.copy}
                 className="flex flex-col gap-5 sm:gap-6"
               >
-                <TextReveal
-                  as="p"
-                  splitBy="words"
-                  text={mergedCopy.headlineLines.join(" ")}
-                  className="about-headline"
-                />
+                <div className="about-headline flex flex-col gap-1.5 sm:gap-2">
+                  <span
+                    data-about-headline-line=""
+                    data-headline-ink="muted"
+                    className="about-headline-line about-headline-serif"
+                  >
+                    {mergedCopy.headlineLines[0]}
+                  </span>
+                  <span
+                    data-about-headline-line=""
+                    data-headline-ink="fg"
+                    className="about-headline-line about-headline-italic"
+                  >
+                    {mergedCopy.headlineLines[1]}
+                  </span>
+                  <span
+                    data-about-headline-line=""
+                    data-headline-ink="fg"
+                    className="about-headline-line about-headline-primary"
+                  >
+                    {renderAccentPunctuation(mergedCopy.headlineLines[2])}
+                  </span>
+                </div>
 
-                <p className="about-subtext m-0 text-lg font-normal sm:text-xl">
-                  {mergedCopy.subtext}
+                <p className="about-subtext m-0 text-sm font-normal sm:text-[0.9375rem]">
+                  {mergedCopy.subtext.endsWith(".") ? (
+                    <>
+                      {mergedCopy.subtext.slice(0, -1)}
+                      <span className="about-since-dot">.</span>
+                    </>
+                  ) : (
+                    mergedCopy.subtext
+                  )}
                 </p>
               </div>
 
