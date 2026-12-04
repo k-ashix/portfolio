@@ -24,6 +24,14 @@ _Avoid_: Header, topbar, navigation bar
 The section immediately below the Hero ("The Person Behind The Work") presenting Ashish Kumar's media frame, core philosophy statement, and Contributions strip.
 _Avoid_: Bio, story, intro section
 
+**Engineering**:
+The full-height section immediately below About ("From Idea to Engineering") with an embedded TitleBand and a stage matching About's width and height.
+_Avoid_: Process section, work intro
+
+**TitleBand**:
+A full-width surface strip displaying a centered, scroll-revealed section heading above a section's main stage.
+_Avoid_: Title strip, heading banner, section header
+
 **Footer**:
 The main closing footer band at the bottom of the page, displaying the interactive project slots, monogram, copyright, and back-to-top control.
 _Avoid_: FooterReveal, bottom bar, showcase strip

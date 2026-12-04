@@ -5,18 +5,6 @@
   color: var(--theme-fg);
 }
 
-.about-title-strip {
-  background-color: var(--theme-surface);
-}
-
-.about-title {
-  --text-reveal-ink: var(--theme-fg);
-  --text-reveal-font-size: clamp(2rem, 1rem + 3.6vw, 4.25rem);
-  --text-reveal-line-height: 1.04;
-  --text-reveal-measure: none;
-  text-wrap: balance;
-}
-
 /* Foreground stage matches Hero width/height at z-10 with opaque surface */
 .about-stage {
   background-color: transparent;

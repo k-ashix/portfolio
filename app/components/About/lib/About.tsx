@@ -1,5 +1,6 @@
 import { PaperTexture } from "@/app/components/ui/PaperTexture";
 import { TextReveal } from "@/app/components/TextReveal";
+import { TitleBand } from "@/app/components/TitleBand";
 import {
   DEFAULT_ABOUT_COPY,
   DEFAULT_CONTRIBUTIONS,
@@ -44,18 +45,11 @@ export function About({
       <PaperTexture />
 
       {/* Compact full-width var(--theme-surface) strip sits above PaperTexture */}
-      <div
+      <TitleBand
         {...aboutTargets.titleBand}
-        className="about-title-strip relative z-10 flex w-full items-center justify-center px-5 py-2.5 sm:px-8 sm:py-3"
-      >
-        <div id="about-heading" className="relative z-10">
-          <TextReveal
-            as="h2"
-            text={mergedCopy.title}
-            className="about-title text-center"
-          />
-        </div>
-      </div>
+        headingId="about-heading"
+        text={mergedCopy.title}
+      />
 
       {/* Foreground stage matches Hero height above PaperTexture */}
       <div

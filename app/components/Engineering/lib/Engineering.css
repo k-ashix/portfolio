@@ -1,0 +1,10 @@
+/* --- ENGINEERING SECTION LAYER & SURFACE STYLES --- */
+
+.engineering-section {
+  background-color: var(--theme-bg);
+  color: var(--theme-fg);
+}
+
+.engineering-stage {
+  background-color: transparent;
+}

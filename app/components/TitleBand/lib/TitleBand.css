@@ -1,0 +1,16 @@
+/* --- TITLE BAND SURFACE & HEADING TOKENS --- */
+
+.title-band {
+  background-color: var(--theme-surface);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.title-band-heading {
+  --text-reveal-ink: var(--theme-fg);
+  --text-reveal-font-size: clamp(2rem, 1rem + 3.6vw, 4.25rem);
+  --text-reveal-line-height: 1.04;
+  --text-reveal-measure: none;
+  text-wrap: balance;
+}
