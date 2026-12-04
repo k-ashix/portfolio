@@ -25,8 +25,16 @@ The section immediately below the Hero ("The Person Behind The Work") presenting
 _Avoid_: Bio, story, intro section
 
 **Engineering**:
-The full-height section immediately below About ("From Idea to Engineering") with an embedded TitleBand and a stage matching About's width and height.
+The full-height section immediately below About ("From Idea to Engineering") with an embedded TitleBand and a stage matching About's width and height, serving as the base Sheet for stacked engineering work.
 _Avoid_: Process section, work intro
+
+**SheetStack**:
+A reusable scroll-driven container that pins and stacks full-viewport Sheets on top of one another on desktop while falling back to vertical flow on narrow viewports.
+_Avoid_: ScrollStack, CardDeck, StickyList
+
+**Sheet**:
+A single full-viewport layer inside a SheetStack, dimmed and scaled back smoothly as subsequent Sheets stack above it.
+_Avoid_: Slide, panel, card
 
 **TitleBand**:
 A full-width surface strip displaying a centered, scroll-revealed section heading above a section's main stage.

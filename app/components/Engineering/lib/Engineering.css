@@ -33,9 +33,9 @@
   font-style: italic;
   font-weight: 400;
   color: rgba(255, 84, 0, 0.45);
-  font-size: clamp(1.85rem, 1.3rem + 1.85vw, 3rem);
+  font-size: clamp(1.75rem, 1.05rem + 2.38vw, 3.32rem);
   line-height: 1.08;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .engineering-headline {
@@ -60,4 +60,70 @@
   .engineering-work-dot {
     color: var(--color-loader-accent);
   }
+
+  .engineering-project-title,
+  .engineering-project-tagline {
+    color: var(--theme-fg);
+  }
+
+  .engineering-project-subtitle {
+    color: var(--theme-muted);
+  }
+}
+
+.engineering-project-eyebrow {
+  font-family: var(--font-tech);
+  color: var(--theme-muted);
+  font-size: clamp(0.68rem, 0.64rem + 0.16vw, 0.78rem);
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.engineering-project-title,
+.engineering-project-subtitle,
+.engineering-project-tagline {
+  transform: translate3d(0, 0, 0);
+  text-rendering: geometricPrecision;
+}
+
+.engineering-project-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: rgba(255, 84, 0, 0.45);
+  font-size: clamp(2.55rem, 1.65rem + 3.2vw, 4.85rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.engineering-project-subtitle {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: 400;
+  color: rgba(255, 84, 0, 0.45);
+  font-size: clamp(1.15rem, 1rem + 0.55vw, 1.45rem);
+  line-height: 1.2;
+}
+
+.engineering-project-tagline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: rgba(255, 84, 0, 0.45);
+  font-size: clamp(1.22rem, 0.82rem + 1.54vw, 2.24rem);
+  line-height: 1.08;
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+}
+
+.engineering-project-item {
+  font-family: var(--font-tech);
+  color: var(--theme-muted);
+  font-size: clamp(0.85rem, 0.8rem + 0.2vw, 0.98rem);
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+}
+
+.engineering-project-bullet {
+  color: var(--color-loader-accent);
 }

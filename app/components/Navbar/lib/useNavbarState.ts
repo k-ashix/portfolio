@@ -15,6 +15,7 @@ export function useNavbarState() {
   const [isFocusWithin, setIsFocusWithin] = useState(false);
   const [isHoverWithin, setIsHoverWithin] = useState(false);
   const [hasScrolledPastHero, setHasScrolledPastHero] = useState(false);
+  const [isNavbarSuppressed, setIsNavbarSuppressed] = useState(false);
 
   const navbarRef = useRef<HTMLElement>(null);
   const lastScrollYRef = useRef(0);
@@ -115,6 +116,27 @@ export function useNavbarState() {
     };
   }, [closeAllMenus]);
 
+  useEffect(() => {
+    // External sections (e.g. SheetStack) set `data-navbar-suppress` on <html>
+    // so Navbar stays hidden even on upward scroll while inside that section.
+    // Normal scroll-hide/reveal resumes automatically once the attribute is removed
+    // upon exiting into adjacent sections (About, Footer, or future sections).
+    const syncSuppression = () => {
+      const suppressed =
+        document.documentElement.hasAttribute("data-navbar-suppress");
+      setIsNavbarSuppressed(suppressed);
+      if (suppressed) closeAllMenus();
+    };
+
+    syncSuppression();
+    const observer = new MutationObserver(syncSuppression);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-navbar-suppress"],
+    });
+    return () => observer.disconnect();
+  }, [closeAllMenus]);
+
   const isLockedVisible =
     openDropdownId !== null ||
     isMobileMenuOpen ||
@@ -123,7 +145,7 @@ export function useNavbarState() {
 
   return {
     navbarRef,
-    shouldHide: isScrollHidden && !isLockedVisible,
+    shouldHide: isNavbarSuppressed || (isScrollHidden && !isLockedVisible),
     hasScrolledPastHero,
     openDropdownId,
     isMobileMenuOpen,

@@ -1,8 +1,15 @@
 import type { ReactNode } from "react";
 import { MediaFrame } from "@/app/components/MediaFrame";
 import { PaperTexture } from "@/app/components/ui/PaperTexture";
+import { SheetStack, type SheetItem } from "@/app/components/SheetStack";
 import { TitleBand } from "@/app/components/TitleBand";
 import { EngineeringMotion } from "./EngineeringMotion";
+import { EngineeringProjectSheet } from "./EngineeringProjectSheet";
+import {
+  ENGINEERING_SPLIT_GRID_CLASS,
+  EngineeringSheetFrame,
+} from "./EngineeringSheetFrame";
+import { ENGINEERING_PROJECTS, type EngineeringProject } from "./projects";
 import "./Engineering.css";
 
 // --- PUBLIC TYPES ---
@@ -19,7 +26,9 @@ export interface EngineeringProps {
   eyebrow?: string;
   /** Optional media for the right-hand frame; renders a sharp skeleton when omitted. */
   media?: EngineeringMedia;
-  /** Optional additional stage content rendered below the first-screen lockup. */
+  /** Ordered list of engineering projects stacked below the intro sheet. */
+  projects?: readonly EngineeringProject[];
+  /** Optional additional stage content rendered below the sheet stack. */
   children?: ReactNode;
   className?: string;
 }
@@ -32,15 +41,60 @@ export const DEFAULT_ENGINEERING_EYEBROW =
 
 /**
  * Full-height section below About with an embedded `TitleBand` and a
- * `min-h-dvh` stage featuring the typographic lockup and sharp `MediaFrame`.
+ * `SheetStack` layering the intro stage underneath each project sheet.
  */
 export function Engineering({
   title = DEFAULT_ENGINEERING_TITLE,
   eyebrow = DEFAULT_ENGINEERING_EYEBROW,
   media,
+  projects = ENGINEERING_PROJECTS,
   children,
   className,
 }: EngineeringProps) {
+  const introSheet: SheetItem = {
+    id: "engineering-intro",
+    content: (
+      <EngineeringSheetFrame>
+        <p className="engineering-eyebrow m-0 self-start lg:self-end lg:text-right">
+          {eyebrow}
+        </p>
+
+        <div className={ENGINEERING_SPLIT_GRID_CLASS}>
+          <div data-engineering-copy="" className="flex flex-col gap-1 sm:gap-2">
+            <p
+              data-engineering-headline-line=""
+              data-headline-ink="muted"
+              className="engineering-lead-italic m-0"
+            >
+              Ideas are a start.
+            </p>
+            <p
+              data-engineering-headline-line=""
+              data-headline-ink="fg"
+              className="engineering-headline m-0"
+            >
+              This is the work
+              <span data-headline-ink="accent" className="engineering-work-dot">
+                .
+              </span>
+            </p>
+          </div>
+
+          <MediaFrame
+            src={media?.src}
+            alt={media?.alt}
+            sizes="(min-width: 1024px) 44vw, 90vw"
+          />
+        </div>
+      </EngineeringSheetFrame>
+    ),
+  };
+
+  const projectSheets: SheetItem[] = projects.map((project) => ({
+    id: project.id,
+    content: <EngineeringProjectSheet project={project} />,
+  }));
+
   return (
     <EngineeringMotion
       id="engineering"
@@ -51,47 +105,15 @@ export function Engineering({
 
       <TitleBand headingId="engineering-heading" text={title} />
 
-      <div className="engineering-stage relative z-10 flex min-h-dvh w-full flex-col justify-center px-5 pt-4 pb-40 sm:px-8 sm:pt-6 sm:pb-48 md:px-10 md:pt-8 md:pb-56 lg:pb-72">
-        <div className="relative z-10 mx-auto flex w-full max-w-[1320px] xl:max-w-[1400px] flex-col gap-6 sm:gap-8 lg:gap-10">
-          <p className="engineering-eyebrow m-0 self-start lg:self-end lg:text-right">
-            {eyebrow}
-          </p>
+      {/* Navbar is suppressed across the entire stack; add new projects to `projects`
+          and append any post-Engineering sections in `app/page.tsx` below <Engineering />. */}
+      <SheetStack sheets={[introSheet, ...projectSheets]} />
 
-          <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 md:gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 xl:gap-16">
-            <div data-engineering-copy="" className="flex flex-col gap-1 sm:gap-2">
-              <p
-                data-engineering-headline-line=""
-                data-headline-ink="muted"
-                className="engineering-lead-italic m-0"
-              >
-                Ideas are a start.
-              </p>
-              <p
-                data-engineering-headline-line=""
-                data-headline-ink="fg"
-                className="engineering-headline m-0"
-              >
-                This is the work
-                <span data-headline-ink="accent" className="engineering-work-dot">
-                  .
-                </span>
-              </p>
-            </div>
-
-            <MediaFrame
-              src={media?.src}
-              alt={media?.alt}
-              sizes="(min-width: 1024px) 44vw, 90vw"
-            />
-          </div>
-
-          {children && (
-            <div className="flex w-full flex-col gap-10 sm:gap-12">
-              {children}
-            </div>
-          )}
+      {children && (
+        <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col gap-10 px-5 pb-16 sm:gap-12 sm:px-8 md:px-10 xl:max-w-[1400px]">
+          {children}
         </div>
-      </div>
+      )}
     </EngineeringMotion>
   );
 }

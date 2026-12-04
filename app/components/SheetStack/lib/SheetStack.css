@@ -1,0 +1,85 @@
+/* --- REUSABLE SHEET STACK SURFACE & STICKY LAYERING --- */
+
+.sheet-stack {
+  --sheet-peek: 14px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.sheet-stack-slot {
+  position: relative;
+  width: 100%;
+}
+
+.sheet-stack-surface {
+  position: relative;
+  width: 100%;
+  background-color: var(--theme-bg);
+  color: var(--theme-fg);
+  contain: layout paint;
+}
+
+.sheet-stack-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
+}
+
+.sheet-stack-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  background-color: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.45));
+}
+
+.sheet-stack-slot[data-sheet-index]:not([data-sheet-index="0"]) .sheet-stack-surface {
+  border-top: 1px solid light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14));
+}
+
+@media (min-width: 1024px) {
+  .sheet-stack-slot {
+    position: sticky;
+    top: calc(var(--sheet-capped-index, 0) * var(--sheet-peek, 14px));
+    z-index: calc(1 + var(--sheet-index, 0));
+    height: 100svh;
+    min-height: 100svh;
+    overflow: hidden;
+  }
+
+  .sheet-stack-surface {
+    height: 100svh;
+    min-height: 100svh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-stack-slot {
+    position: relative;
+    top: auto;
+    min-height: auto;
+  }
+
+  .sheet-stack-surface {
+    min-height: auto;
+  }
+
+  .sheet-stack-content {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .sheet-stack-scrim {
+    opacity: 0 !important;
+  }
+}
