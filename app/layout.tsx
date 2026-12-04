@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { jost } from "@/app/fonts";
+import { fontVariables } from "@/app/fonts";
 import { ThemeProvider, ThemeScript } from "@/app/context";
 import { PageLoader } from "@/app/components/PageLoader";
 import { Navbar } from "@/app/components/Navbar";
@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-theme="dark"
-      className={`${jost.variable} h-full antialiased`}
+      className={`${fontVariables} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

@@ -28,6 +28,13 @@
   --theme-btn-focus-bg: light-dark(#c8c5ba, #2f2f2f);
   --theme-texture-opacity: 0;
 
+  /* Typography roles */
+  --font-display: var(--font-jost), sans-serif;
+  --font-body: var(--font-inter), var(--font-jost), sans-serif;
+  --font-editorial: var(--font-instrument-serif), Georgia, serif;
+  --font-hand: var(--font-caveat), cursive;
+  --font-tech: var(--font-mono), ui-monospace, monospace;
+
   /* Shared easing — keep in sync with app/lib/motion.ts */
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 }
