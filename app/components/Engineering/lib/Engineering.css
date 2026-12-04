@@ -8,3 +8,56 @@
 .engineering-stage {
   background-color: transparent;
 }
+
+.engineering-eyebrow {
+  font-family: var(--font-tech);
+  color: var(--theme-muted);
+  font-size: clamp(0.68rem, 0.64rem + 0.18vw, 0.8rem);
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.engineering-lead-italic,
+.engineering-headline {
+  transform: translate3d(0, 0, 0);
+  text-rendering: geometricPrecision;
+}
+
+.engineering-headline-char {
+  display: inline !important;
+}
+
+.engineering-lead-italic {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: 400;
+  color: rgba(255, 84, 0, 0.45);
+  font-size: clamp(1.85rem, 1.3rem + 1.85vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.engineering-headline {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: rgba(255, 84, 0, 0.45);
+  font-size: clamp(2.5rem, 1.5rem + 3.4vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .engineering-lead-italic {
+    color: var(--theme-muted);
+  }
+
+  .engineering-headline {
+    color: var(--theme-fg);
+  }
+
+  .engineering-work-dot {
+    color: var(--color-loader-accent);
+  }
+}
