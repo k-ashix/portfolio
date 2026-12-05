@@ -55,3 +55,7 @@ _Avoid_: Footer, sub-footer, endcap
 **PointerInk**:
 The pointer-driven monochrome organic ink-blob reveal over the `PostFooter` wordmark.
 _Avoid_: Ink mask, cursor spotlight, hover fill
+
+**LiquidText**:
+Scroll-driven focus-pull text reveal that parses `*...*` into editorial serif italics and settles once revealed per `CoverSheet` session.
+_Avoid_: BlurText, GooeyText, ScrollText

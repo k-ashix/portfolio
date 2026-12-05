@@ -101,6 +101,7 @@ export function EngineeringReadMore({
 
       {!href && (
         <CoverSheet
+          key={projectId}
           isOpen={isOpen}
           onClose={handleClose}
           direction={direction}

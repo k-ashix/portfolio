@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 
 const OVERSCROLL_THRESHOLD_PX = 260;
@@ -16,15 +16,10 @@ const IDLE_RESET_MS = 350;
 const OPEN_GRACE_MS = 550;
 const BOUNDARY_EPSILON_PX = 2;
 
-export interface BoundaryOverscrollState {
-  /** Normalized 0..1 progress for upward overscroll at the top boundary. */
-  topProgress: number;
-  /** Normalized 0..1 progress for downward overscroll at the bottom boundary. */
-  bottomProgress: number;
-}
-
 export interface UseBoundaryOverscrollOptions {
   scrollRef: RefObject<HTMLElement | null>;
+  topEdgeRef: RefObject<HTMLElement | null>;
+  bottomEdgeRef: RefObject<HTMLElement | null>;
   isOpen: boolean;
   onTopThreshold: () => void;
   onBottomThreshold?: () => void;
@@ -37,18 +32,18 @@ export interface UseBoundaryOverscrollOptions {
  * Uses an inertia-break gate (`INERTIA_BREAK_MS`) so residual trackpad/wheel
  * momentum hitting a boundary never triggers an accidental exit, while a
  * deliberate pull after pausing accumulates cleanly.
+ *
+ * Edge cue bars are updated directly via refs so overscroll accumulation
+ * never triggers React re-renders of the CoverSheet content tree.
  */
 export function useBoundaryOverscroll({
   scrollRef,
+  topEdgeRef,
+  bottomEdgeRef,
   isOpen,
   onTopThreshold,
   onBottomThreshold,
-}: UseBoundaryOverscrollOptions): BoundaryOverscrollState {
-  const [progress, setProgress] = useState<BoundaryOverscrollState>({
-    topProgress: 0,
-    bottomProgress: 0,
-  });
-
+}: UseBoundaryOverscrollOptions): void {
   const topCallbackRef = useRef(onTopThreshold);
   const bottomCallbackRef = useRef(onBottomThreshold);
   useEffect(() => {
@@ -57,7 +52,23 @@ export function useBoundaryOverscroll({
   }, [onTopThreshold, onBottomThreshold]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    const paintEdges = (topProgress: number, bottomProgress: number) => {
+      const topEl = topEdgeRef.current;
+      if (topEl) {
+        topEl.style.transform = `scaleX(${topProgress})`;
+        topEl.style.opacity = topProgress > 0 ? "0.35" : "0";
+      }
+      const bottomEl = bottomEdgeRef.current;
+      if (bottomEl) {
+        bottomEl.style.transform = `scaleX(${bottomProgress})`;
+        bottomEl.style.opacity = bottomProgress > 0 ? "0.35" : "0";
+      }
+    };
+
+    if (!isOpen) {
+      paintEdges(0, 0);
+      return;
+    }
 
     const el = scrollRef.current;
     if (!el) return;
@@ -84,7 +95,7 @@ export function useBoundaryOverscroll({
       topAccum = 0;
       bottomAccum = 0;
       clearResetTimer();
-      setProgress({ topProgress: 0, bottomProgress: 0 });
+      paintEdges(0, 0);
     };
 
     const scheduleReset = () => {
@@ -92,7 +103,7 @@ export function useBoundaryOverscroll({
       resetTimer = window.setTimeout(() => {
         topAccum = 0;
         bottomAccum = 0;
-        setProgress({ topProgress: 0, bottomProgress: 0 });
+        paintEdges(0, 0);
       }, IDLE_RESET_MS);
     };
 
@@ -143,7 +154,7 @@ export function useBoundaryOverscroll({
         bottomAccum = 0;
         topAccum = Math.min(thresholdPx, topAccum + Math.abs(deltaY));
         const nextTop = topAccum / thresholdPx;
-        setProgress({ topProgress: nextTop, bottomProgress: 0 });
+        paintEdges(nextTop, 0);
 
         if (topAccum >= thresholdPx) {
           triggered = true;
@@ -173,7 +184,7 @@ export function useBoundaryOverscroll({
         topAccum = 0;
         bottomAccum = Math.min(thresholdPx, bottomAccum + deltaY);
         const nextBottom = bottomAccum / thresholdPx;
-        setProgress({ topProgress: 0, bottomProgress: nextBottom });
+        paintEdges(0, nextBottom);
 
         if (bottomAccum >= thresholdPx) {
           triggered = true;
@@ -246,13 +257,12 @@ export function useBoundaryOverscroll({
 
     return () => {
       clearResetTimer();
+      paintEdges(0, 0);
       el.removeEventListener("scroll", handleScroll);
       el.removeEventListener("wheel", handleWheel);
       el.removeEventListener("touchstart", handleTouchStart);
       el.removeEventListener("touchmove", handleTouchMove);
       el.removeEventListener("touchend", handleTouchEnd);
     };
-  }, [isOpen, scrollRef]);
-
-  return isOpen ? progress : { topProgress: 0, bottomProgress: 0 };
+  }, [isOpen, scrollRef, topEdgeRef, bottomEdgeRef]);
 }

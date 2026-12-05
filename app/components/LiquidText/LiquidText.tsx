@@ -96,6 +96,11 @@ export interface LiquidTextProps extends NativeProps {
    * leading edge; for `word`, `end` is the trailing edge.
    */
   scrollRange?: LiquidRange;
+  /**
+   * When true, progress advances monotonically and locks permanently sharp
+   * once revealed (`progress >= 1`), preventing re-blur/re-dimming on scroll.
+   */
+  once?: boolean;
 }
 
 export function LiquidText({
@@ -111,6 +116,7 @@ export function LiquidText({
   stagger = LIQUID.stagger,
   tintSpan,
   scrollRange,
+  once = false,
   className,
   style,
   ...rest
@@ -136,6 +142,8 @@ export function LiquidText({
     stagger,
     tintSpan,
     scrollRange,
+    once,
+    resetKey: text,
   });
 
   const lines = parseText(text);

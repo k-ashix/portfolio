@@ -15,7 +15,7 @@ export const STORY_CONTAINER_CLASS =
  * and bullet item sharpens as one cohesive unit (`reveal="line"`) and settles
  * by 72% down the viewport so no sentence is ever half-blurred mid-read.
  */
-const STORY_LIQUID_RANGE = { start: 0.88, end: 0.45 } as const;
+const STORY_LIQUID_RANGE = { start: 0.92, end: 0.52 } as const;
 
 function HeaderLinkIcon({ label }: { label: string }) {
   const key = label.toLowerCase();
@@ -81,6 +81,7 @@ export function StoryHeader({
             as="h1"
             variant="display"
             reveal="line"
+            once
             tone="neutral"
             engine="auto"
             scrollRange={STORY_LIQUID_RANGE}
@@ -97,8 +98,9 @@ export function StoryHeader({
               as="p"
               variant="lead"
               reveal="line"
+              once
               tone="neutral"
-              engine="auto"
+              engine="css"
               scrollRange={STORY_LIQUID_RANGE}
               text={subtitle}
               className="story-muted m-0 italic"
@@ -113,8 +115,9 @@ export function StoryHeader({
               as="p"
               variant="caption"
               reveal="line"
+              once
               tone="neutral"
-              engine="auto"
+              engine="css"
               scrollRange={STORY_LIQUID_RANGE}
               text={stats}
               className="story-muted m-0 whitespace-nowrap uppercase"
@@ -163,6 +166,10 @@ export function StoryHeader({
   );
 }
 
+export function StoryDivider() {
+  return <div aria-hidden="true" className="story-divider" />;
+}
+
 export interface StoryChapterProps {
   heading: string;
   children: ReactNode;
@@ -175,18 +182,14 @@ export interface StoryChapterProps {
 export function StoryChapter({ heading, children }: StoryChapterProps) {
   return (
     <div className={`${STORY_CONTAINER_CLASS} py-10 sm:py-12 md:py-16`}>
-      <div
-        className="grid grid-cols-1 gap-6 border-t pt-8 sm:gap-8 sm:pt-10 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] lg:gap-12 lg:pt-12"
-        style={{
-          borderColor:
-            "light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14))",
-        }}
-      >
+      <StoryDivider />
+      <div className="grid grid-cols-1 gap-6 pt-8 sm:gap-8 sm:pt-10 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] lg:gap-12 lg:pt-12">
         <div className="lg:sticky lg:top-12 lg:self-start">
           <LiquidText
             as="h2"
             variant="headline"
             reveal="line"
+            once
             tone="neutral"
             engine="auto"
             scrollRange={STORY_LIQUID_RANGE}
@@ -201,6 +204,54 @@ export function StoryChapter({ heading, children }: StoryChapterProps) {
 
         <div className="flex max-w-[74ch] flex-col gap-5 sm:gap-6">
           {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export interface StoryTwoColumnChapterProps {
+  heading: string;
+  left: ReactNode;
+  right: ReactNode;
+}
+
+/**
+ * Full-width editorial chapter with a top heading and two equal side-by-side
+ * columns on `lg:` viewports (single column below `lg`).
+ */
+export function StoryTwoColumnChapter({
+  heading,
+  left,
+  right,
+}: StoryTwoColumnChapterProps) {
+  return (
+    <div className={`${STORY_CONTAINER_CLASS} py-10 sm:py-12 md:py-16`}>
+      <StoryDivider />
+      <div className="flex flex-col gap-6 pt-8 sm:gap-8 sm:pt-10 lg:pt-12">
+        <LiquidText
+          as="h2"
+          variant="headline"
+          reveal="line"
+          once
+          tone="neutral"
+          engine="auto"
+          scrollRange={STORY_LIQUID_RANGE}
+          text={heading}
+          className="story-accent m-0 font-bold tracking-[-0.02em] leading-[1.08]"
+          style={{
+            fontFamily: "var(--font-display)",
+            fontSize: "clamp(1.35rem, 1.05rem + 1.05vw, 2.35rem)",
+          }}
+        />
+
+        <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-12 xl:gap-16">
+          <div className="flex max-w-[68ch] flex-col gap-4 sm:gap-5">
+            {left}
+          </div>
+          <div className="flex max-w-[68ch] flex-col gap-4 sm:gap-5">
+            {right}
+          </div>
         </div>
       </div>
     </div>
@@ -222,7 +273,7 @@ export function StoryParagraph({
           variant="body"
           reveal="line"
           tone="neutral"
-          engine="auto"
+          engine="css"
           scrollRange={STORY_LIQUID_RANGE}
           text={children}
           className="story-fg m-0 whitespace-nowrap font-normal leading-[1.7]"
@@ -241,7 +292,7 @@ export function StoryParagraph({
       variant="body"
       reveal="line"
       tone="neutral"
-      engine="auto"
+      engine="css"
       scrollRange={STORY_LIQUID_RANGE}
       text={children}
       className="story-fg m-0 font-normal leading-[1.7]"
@@ -260,7 +311,7 @@ export function StorySubheading({ children }: { children: string }) {
       variant="caption"
       reveal="line"
       tone="neutral"
-      engine="auto"
+      engine="css"
       scrollRange={STORY_LIQUID_RANGE}
       text={children}
       className="story-accent m-0 pt-2 uppercase tracking-[0.12em]"
@@ -300,8 +351,9 @@ export function StoryBulletList({ items }: { items: readonly string[] }) {
             as="span"
             variant="body"
             reveal="line"
+            once
             tone="neutral"
-            engine="auto"
+            engine="css"
             scrollRange={STORY_LIQUID_RANGE}
             text={item}
             className="story-fg m-0 font-normal leading-[1.6]"
@@ -451,6 +503,7 @@ export function StoryClosingFooter({
             as="h2"
             variant="headline"
             reveal="line"
+            once
             tone="neutral"
             engine="auto"
             scrollRange={{ start: 0.98, end: 0.88 }}
@@ -470,8 +523,9 @@ export function StoryClosingFooter({
             as="p"
             variant="body"
             reveal="line"
+            once
             tone="neutral"
-            engine="auto"
+            engine="css"
             scrollRange={{ start: 0.98, end: 0.88 }}
             text={summary}
             className="story-muted m-0 whitespace-nowrap font-normal leading-[1.6]"
@@ -487,6 +541,7 @@ export function StoryClosingFooter({
             as="p"
             variant="headline"
             reveal="line"
+            once
             tone="neutral"
             engine="auto"
             scrollRange={{ start: 0.98, end: 0.88 }}
@@ -510,8 +565,9 @@ export function StoryClosingFooter({
             as="p"
             variant="body"
             reveal="line"
+            once
             tone="neutral"
-            engine="auto"
+            engine="css"
             scrollRange={{ start: 0.98, end: 0.88 }}
             text={closingNote}
             className="story-muted m-0 whitespace-nowrap font-normal leading-[1.6]"

@@ -1,0 +1,7 @@
+# Scoped Lenis, ref-driven overscroll, and CSS blur on CoverSheet body copy
+
+- **Status**: accepted
+
+Inside `CoverSheet`, we run a dedicated `gsap.ticker`-synced `Lenis` instance scoped to `.cover-sheet-scroll`, drive top/bottom overscroll edge cues via DOM refs in `useBoundaryOverscroll` (with isolated `CoverSheetControls` and memoized `CoverSheetBody`), render static isolated `.story-divider` hairlines (`contain: layout style paint`, opaque theme-matched colors) separated from `LiquidText` containers, and keep `LiquidText` on all story elements with `once` monotonic reveal (locking permanently sharp once revealed so scrolling back never re-dims or re-blurs), using `engine="css"` for body/caption prose and a smooth 80px bottom-proximity blend in `useLiquidText`.
+
+Previously, `CoverSheet` disabled Lenis and used native overflow scrolling, updated React state on every overscroll tick and mobile scroll threshold (re-rendering the entire story tree), and applied the SVG `feColorMatrix` gooey filter (`engine="auto"`) to 15–19px body copy—causing alpha-thresholded glyph-weight flashes and 1-frame bottom-boundary snap-backs. Isolating scroll/overscroll state from React, smoothing wheel input with scoped Lenis, and routing small body copy through `engine="css"` eliminates re-renders and scroll flashes while preserving all `*...*` editorial serif italics and gooey SVG display headings.

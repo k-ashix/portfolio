@@ -62,12 +62,10 @@
     opacity 0.28s var(--ease-calm);
 }
 
-@media (max-width: 1023px) {
-  .cover-sheet-controls[data-hidden="true"] {
-    transform: translate3d(0, -140%, 0);
-    opacity: 0;
-    pointer-events: none;
-  }
+.cover-sheet-controls[data-hidden="true"] {
+  transform: translate3d(0, -140%, 0);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Subtle theme-aware boundary overscroll progress cues */
@@ -79,7 +77,8 @@
   z-index: 93;
   pointer-events: none;
   background-color: var(--theme-fg);
-  opacity: 0.35;
+  opacity: 0;
+  transform: scaleX(0);
   transform-origin: left center;
   will-change: transform, opacity;
 }

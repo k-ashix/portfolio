@@ -9,9 +9,11 @@ import {
   StoryBulletList,
   StoryChapter,
   StoryClosingFooter,
+  StoryDivider,
   StoryHeader,
   StoryParagraph,
   StorySubheading,
+  StoryTwoColumnChapter,
 } from "./StoryLayout";
 
 function LiquidWords({ text }: { text: string }) {
@@ -59,14 +61,19 @@ function HowItsBuiltSection() {
     );
   }
 
-  const pipelineContent = (
+  const sqliteSection = (
     <>
       <StorySubheading>Why SQLite (Drift)?</StorySubheading>
-      <StoryParagraph singleLine>
-        Edu Babu runs on Android with no internet and gives reliable reads and
-        writes.
+      <StoryParagraph>
+        {
+          "Edu Babu runs on Android\nwith *no internet* and gives reliable reads and writes."
+        }
       </StoryParagraph>
+    </>
+  );
 
+  const pipelineSection = (
+    <>
       <StorySubheading>
         One prompt pipeline for all three modes:
       </StorySubheading>
@@ -84,24 +91,31 @@ function HowItsBuiltSection() {
 
   if (!hasDiagram) {
     return (
-      <StoryChapter heading="How It's Built">{pipelineContent}</StoryChapter>
+      <StoryTwoColumnChapter
+        heading="How It's Built"
+        left={sqliteSection}
+        right={pipelineSection}
+      />
     );
   }
 
+  const pipelineContent = (
+    <>
+      {sqliteSection}
+      {pipelineSection}
+    </>
+  );
+
   return (
     <div className={`${STORY_CONTAINER_CLASS} py-10 sm:py-12 md:py-16`}>
-      <div
-        className="grid grid-cols-1 items-center gap-8 border-t pt-8 sm:gap-10 sm:pt-10 md:gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 lg:pt-12 xl:gap-16"
-        style={{
-          borderColor:
-            "light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14))",
-        }}
-      >
+      <StoryDivider />
+      <div className="grid grid-cols-1 items-center gap-8 pt-8 sm:gap-10 sm:pt-10 md:gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 lg:pt-12 xl:gap-16">
         <div className="flex max-w-[68ch] flex-col gap-5 sm:gap-6 lg:order-1">
           <LiquidText
             as="h2"
             variant="headline"
             reveal="line"
+            once
             tone="neutral"
             engine="auto"
             scrollRange={{ start: 0.88, end: 0.45 }}
@@ -188,29 +202,37 @@ export const EDU_BABU_SECTIONS: readonly CoverSheetSection[] = [
     id: "what-it-does",
     kind: "prose",
     body: (
-      <StoryChapter heading="What It Does">
-        <StorySubheading>
-          One app, three ways to think. Switch anytime:
-        </StorySubheading>
-        <StoryBulletList
-          items={[
-            "On-Device: a local model via llama.cpp, fully offline",
-            "Paired PC: *offload* heavier models to laptop / PC over LAN",
-            "Cloud: free providers like Groq for instant and complex questions",
-          ]}
-        />
-
-        <StorySubheading>Also:</StorySubheading>
-        <StoryBulletList
-          items={[
-            "Study-focused, academic answers instead of generic chat",
-            "Export chats to PDF or text, in light and dark themes",
-            "LaTeX math and Mermaid diagrams in chat (beta: handles most, not all)",
-            "Chats, notes and history in an encrypted local database, available anywhere without internet",
-            "Language depends on the model. English is smooth. Hindi works on an 8B (~4 GB) model, but slower.",
-          ]}
-        />
-      </StoryChapter>
+      <StoryTwoColumnChapter
+        heading="What It Does"
+        left={
+          <>
+            <StorySubheading>
+              One app, three ways to think. Switch anytime:
+            </StorySubheading>
+            <StoryBulletList
+              items={[
+                "On-Device: a local model via llama.cpp, fully offline",
+                "Paired PC: *offload* heavier models to laptop / PC over LAN",
+                "Cloud: free providers like Groq for instant and complex questions",
+              ]}
+            />
+          </>
+        }
+        right={
+          <>
+            <StorySubheading>Also:</StorySubheading>
+            <StoryBulletList
+              items={[
+                "Study-focused, academic answers instead of generic chat",
+                "Export chats to PDF or text, in light and dark themes",
+                "LaTeX math and Mermaid diagrams in chat (beta: handles most, not all)",
+                "Chats, notes and history in an encrypted local database, available anywhere without internet",
+                "Language depends on the model. English is smooth. Hindi works on an 8B (~4 GB) model, but slower.",
+              ]}
+            />
+          </>
+        }
+      />
     ),
   },
   {
@@ -240,81 +262,69 @@ export const EDU_BABU_SECTIONS: readonly CoverSheetSection[] = [
     id: "challenges",
     kind: "prose",
     body: (
-      <div className={`${STORY_CONTAINER_CLASS} py-10 sm:py-12 md:py-16`}>
-        <div
-          className="flex flex-col gap-6 border-t pt-8 sm:gap-8 sm:pt-10 lg:pt-12"
-          style={{
-            borderColor:
-              "light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14))",
-          }}
-        >
-          <LiquidText
-            as="h2"
-            variant="headline"
-            reveal="line"
-            tone="neutral"
-            engine="auto"
-            scrollRange={{ start: 0.88, end: 0.45 }}
-            text="Challenges & Limitations"
-            className="story-accent m-0 font-bold tracking-[-0.02em] leading-[1.08]"
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(1.35rem, 1.05rem + 1.05vw, 2.35rem)",
-            }}
-          />
-
-          <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-12 xl:gap-16">
-            <div className="flex max-w-[68ch] flex-col gap-4 sm:gap-5">
-              <StorySubheading>What was hard:</StorySubheading>
-              <StoryBulletList
-                items={[
-                  "Running a GGUF model through C++ FFI without *freezing* the UI",
-                  "Managing model *memory* across background, foreground and idle states",
-                  "Rendering LaTeX and Mermaid fully on Android (the hardest of all)",
-                  "Auto-discovery and auto-connect for the paired PC using mDNS",
-                  "64-bit only, by design: native C++ libraries are built for arm64-v8a. A 32-bit or split APK would install but couldn't run models, so I ship one *universal 64-bit APK.*",
-                ]}
-              />
-            </div>
-
-            <div className="flex max-w-[68ch] flex-col gap-4 sm:gap-5">
-              <StorySubheading>
-                What isn&apos;t done yet (honest):
-              </StorySubheading>
-              <StoryBulletList
-                items={[
-                  "Some community and custom models fail to load because their architecture isn't supported by the bundled llama.cpp",
-                  "Mermaid sometimes *fails* to render",
-                  "Heavier models may not run even on capable-looking devices; the hardware ceiling decides",
-                  "First token is *slow* in on-device mode. I'm working on it.",
-                  "Smart History entries don't open their chat yet. Learning Studio flips and integrations are pending. Minor diagnostics bugs.",
-                  "No voice input yet. No image attach or Vision/OCR, so images can't go to the cloud either.",
-                  "Android, 64-bit ARM only. About 4 GB free RAM recommended.",
-                ]}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      <StoryTwoColumnChapter
+        heading="Challenges & Limitations"
+        left={
+          <>
+            <StorySubheading>What was hard:</StorySubheading>
+            <StoryBulletList
+              items={[
+                "Running a GGUF model through C++ FFI without *freezing* the UI",
+                "Managing model *memory* across background, foreground and idle states",
+                "Rendering LaTeX and Mermaid fully on Android (the hardest of all)",
+                "Auto-discovery and auto-connect for the paired PC using mDNS",
+                "64-bit only, by design: native C++ libraries are built for arm64-v8a. A 32-bit or split APK would install but couldn't run models, so I ship one *universal 64-bit APK.*",
+              ]}
+            />
+          </>
+        }
+        right={
+          <>
+            <StorySubheading>
+              What isn&apos;t done yet (honest):
+            </StorySubheading>
+            <StoryBulletList
+              items={[
+                "Some community and custom models fail to load because their architecture isn't supported by the bundled llama.cpp",
+                "Mermaid sometimes *fails* to render",
+                "Heavier models may not run even on capable-looking devices; the hardware ceiling decides",
+                "First token is *slow* in on-device mode. I'm working on it.",
+                "Smart History entries don't open their chat yet. Learning Studio flips and integrations are pending. Minor diagnostics bugs.",
+                "No voice input yet. No image attach or Vision/OCR, so images can't go to the cloud either.",
+                "Android, 64-bit ARM only. About 4 GB free RAM recommended.",
+              ]}
+            />
+          </>
+        }
+      />
     ),
   },
   {
     id: "what-i-learned",
     kind: "prose",
     body: (
-      <StoryChapter heading="What I Learned">
-        <StoryBulletList
-          items={[
-            "Vibe-coded vs AI-assisted: a solo dev (fresher) can't maintain a large app by *prompting blindly*. AI helps most when I understand the architecture and steer it.",
-            "Good UI is a *discipline*: I started without *HTML, CSS, JS* or *React* basics, so I had to learn why things work. *Fill colors for touch feedback feel cleaner than outlines and focus rings.*",
-            "*Touch is not a mouse*: VS Code and Photoshop use tiny icons because a mouse is precise. On Android, hands vary, so icons and buttons must be bigger (roughly 26–36 px) to avoid mis-taps.",
-            "Friction is a product problem: in the offline apps I tried, you load and unload models by hand. Fixing that took engineering plus thinking through the real workflow.",
-            "*A 6 GB phone does not have 6 GB for a model*: after the OS and other apps, maybe *~2.5 GB* is left. So model suggestions must match real usable RAM.",
-            "Offline-first changes everything: rendering and exporting Mermaid with no server forced me to optimise resources.",
-            "Privacy is architecture, not a feature, and 1,862 tests made it safe to keep changing things.",
-          ]}
-        />
-      </StoryChapter>
+      <StoryTwoColumnChapter
+        heading="What I Learned"
+        left={
+          <StoryBulletList
+            items={[
+              "Vibe-coded vs AI-assisted: a solo dev (fresher) can't maintain a large app by *prompting blindly*. AI helps most when I understand the architecture and steer it.",
+              "Good UI is a *discipline*: I started without *HTML, CSS, JS* or *React* basics, so I had to learn why things work. *Fill colors for touch feedback feel cleaner than outlines and focus rings.*",
+              "*Touch is not a mouse*: VS Code and Photoshop use tiny icons because a mouse is precise. On Android, hands vary, so icons and buttons must be bigger (roughly 26–36 px) to avoid mis-taps.",
+            ]}
+          />
+        }
+        right={
+          <StoryBulletList
+            items={[
+              "Friction is a product problem: in the offline apps I tried, you load and unload models by hand. Fixing that took engineering plus thinking through the real workflow.",
+              "*A 6 GB phone does not have 6 GB for a model*: after the OS and other apps, maybe *~2.5 GB* is left. So model suggestions must match real usable RAM.",
+              "Offline-first changes everything: rendering and exporting Mermaid with no server forced me to optimise resources.",
+              "Privacy is architecture, not a feature, and 1,862 tests made it safe to keep changing things.",
+            ]}
+          />
+        }
+      />
     ),
   },
   {
@@ -352,13 +362,8 @@ export const EDU_BABU_SECTIONS: readonly CoverSheetSection[] = [
     kind: "prose",
     body: (
       <div className={`${STORY_CONTAINER_CLASS} py-12 sm:py-16 md:py-20`}>
-        <div
-          className="border-t pt-12 sm:pt-16 md:pt-20"
-          style={{
-            borderColor:
-              "light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14))",
-          }}
-        >
+        <StoryDivider />
+        <div className="pt-12 sm:pt-16 md:pt-20">
           <StoryClickReveal className="mx-auto max-w-[46rem]">
             <div className="flex flex-col items-center gap-5 text-center sm:gap-6">
               <blockquote

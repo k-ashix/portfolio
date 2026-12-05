@@ -66,6 +66,13 @@ export interface LiquidEngineOptions {
   tintSpan?: number;
   /** Scroll window as viewport fractions. Defaults per reveal. */
   scrollRange?: LiquidRange;
+  /**
+   * When true, progress advances monotonically and locks permanently sharp
+   * once revealed (`progress >= 1`), preventing re-blur/re-dimming on scroll.
+   */
+  once?: boolean;
+  /** Optional key (e.g. `text`) whose change resets a `once` reveal. */
+  resetKey?: string;
 }
 
 interface Part {
@@ -181,12 +188,16 @@ export function useLiquidText(
        *             again.
        */
       let state: "cold" | "awake" | "leaving" = "cold";
+      /** Permanently sharp once revealed when `options.once` is true. */
+      let settled = false;
+      /** Highest progress reached so far for monotonic `once` reveals. */
+      let maxProgress = 0;
       /** Geometry or fonts changed; measurement must be redone. */
       let dirty = false;
       /** Cached by `measure`, consumed by `paint`. */
       let top = 0;
       let height = 0;
-      let atScrollerBottom = false;
+      let bottomBlend = 0;
       let scrollContainer: HTMLElement | null | undefined;
 
       const resolveScrollContainer = (): HTMLElement | null => {
@@ -286,17 +297,25 @@ export function useLiquidText(
        * the page; here it is plain text until it is nearly on screen.
        */
       const measure = (viewport: number) => {
+        if (settled) return;
+
         const rect = root.getBoundingClientRect();
         top = rect.top;
         height = rect.height;
 
         const scroller = resolveScrollContainer();
-        const isContainerAtBottom = scroller
-          ? scroller.scrollTop + scroller.clientHeight >=
-            scroller.scrollHeight - 2
-          : false;
-        atScrollerBottom =
-          isContainerAtBottom && rect.top < viewport && rect.bottom > 0;
+        let nextBottomBlend = 0;
+        if (scroller && rect.top < viewport && rect.bottom > 0) {
+          const maxScroll = Math.max(
+            0,
+            scroller.scrollHeight - scroller.clientHeight
+          );
+          const remaining = Math.max(0, maxScroll - scroller.scrollTop);
+          if (remaining < 80) {
+            nextBottomBlend = 1 - remaining / 80;
+          }
+        }
+        bottomBlend = nextBottomBlend;
 
         const margin = viewport * LIQUID.reach;
         if (rect.bottom < -margin || rect.top > viewport + margin) {
@@ -313,7 +332,7 @@ export function useLiquidText(
 
       /** Write phase. Pure style writes, no geometry reads. */
       const paintFrame = (viewport: number) => {
-        if (state === "cold") return;
+        if (settled || state === "cold") return;
 
         if (state === "leaving") {
           state = "cold";
@@ -321,24 +340,49 @@ export function useLiquidText(
             paint(part, 0);
             if (promote) part.el.style.willChange = "";
           }
+          // If scrolled past above the viewport under `once`, lock sharp so
+          // scrolling back up never re-blurs already-passed copy.
+          if (o.once && top < 0) {
+            settled = true;
+          }
           return;
         }
 
         if (o.reveal === "line") {
-          paintAt(
-            parts[0],
-            atScrollerBottom ? 1 : blockProgress(top, viewport, range)
+          let progress = Math.max(
+            blockProgress(top, viewport, range),
+            bottomBlend
           );
+          if (o.once) {
+            maxProgress = Math.max(maxProgress, progress);
+            progress = maxProgress;
+          }
+          paintAt(parts[0], progress);
+          if (o.once && progress >= 1) {
+            settled = true;
+            if (promote) parts[0].el.style.willChange = "";
+          }
           return;
         }
 
-        const progress = atScrollerBottom
-          ? 1
-          : cascadeProgress(top, height, viewport, range);
+        let progress = Math.max(
+          cascadeProgress(top, height, viewport, range),
+          bottomBlend
+        );
+        if (o.once) {
+          maxProgress = Math.max(maxProgress, progress);
+          progress = maxProgress;
+        }
         // A cascade leaves most words parked at an endpoint on any frame;
         // the early exits above keep them off the curve entirely.
         for (const part of parts) {
           paintAt(part, segmentProgress(progress, part));
+        }
+        if (o.once && progress >= 1) {
+          settled = true;
+          if (promote) {
+            for (const part of parts) part.el.style.willChange = "";
+          }
         }
       };
 
@@ -400,5 +444,7 @@ export function useLiquidText(
     options.tintSpan,
     options.scrollRange?.start,
     options.scrollRange?.end,
+    options.once,
+    options.resetKey,
   ]);
 }

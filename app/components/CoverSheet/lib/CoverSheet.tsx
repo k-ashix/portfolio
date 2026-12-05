@@ -1,13 +1,17 @@
 "use client";
 
 import {
+  memo,
   useEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
+import type { ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
+import Lenis from "lenis";
+import gsap from "gsap";
 import {
   AnimatePresence,
   animate,
@@ -20,7 +24,7 @@ import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import { CALM_EASE } from "@/app/lib/motion";
 import { filterValidSections } from "./filterSections";
 import { useBoundaryOverscroll } from "./useBoundaryOverscroll";
-import type { CoverSheetProps } from "./types";
+import type { CoverSheetProps, CoverSheetSection } from "./types";
 import "./CoverSheet.css";
 
 const emptySubscribe = () => () => {};
@@ -31,14 +35,107 @@ const ENTER_DURATION_S = 0.62;
 const EXIT_DURATION_S = 0.68;
 
 /**
+ * Isolated Close control so scroll-driven hide/reveal never re-renders the
+ * CoverSheet story body. Auto-hides on downward scroll past 48px and reveals
+ * on upward scroll or near the top across all viewport sizes.
+ */
+function CoverSheetControls({
+  scrollRef,
+  isOpen,
+  title,
+  onClose,
+}: {
+  scrollRef: RefObject<HTMLDivElement | null>;
+  isOpen: boolean;
+  title: string;
+  onClose: () => void;
+}) {
+  const [hideControls, setHideControls] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+
+    let lastTop = scroller.scrollTop;
+
+    const onScroll = () => {
+      const nextTop = scroller.scrollTop;
+      const delta = nextTop - lastTop;
+      if (nextTop < 48) {
+        setHideControls(false);
+      } else if (delta > 6) {
+        setHideControls(true);
+      } else if (delta < -6) {
+        setHideControls(false);
+      }
+      lastTop = nextTop;
+    };
+
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      scroller.removeEventListener("scroll", onScroll);
+      setHideControls(false);
+    };
+  }, [isOpen, scrollRef]);
+
+  return (
+    <div
+      className="cover-sheet-controls"
+      data-hidden={hideControls ? "true" : undefined}
+    >
+      <PixelButton
+        label="Close"
+        onClick={onClose}
+        ariaLabel={`Close ${title}`}
+      />
+    </div>
+  );
+}
+
+const CoverSheetBody = memo(function CoverSheetBody({
+  validSections,
+  children,
+}: {
+  validSections: readonly CoverSheetSection[];
+  children?: ReactNode;
+}) {
+  return (
+    <>
+      {children}
+      {validSections.map((section) => (
+        <section
+          key={section.id}
+          data-cover-section={section.id}
+          className="w-full"
+        >
+          {section.body ??
+            (section.kind === "media" && section.media?.src ? (
+              <div className="mx-auto w-full max-w-[1320px] px-5 py-6 sm:px-8 md:px-10 xl:max-w-[1400px]">
+                <MediaFrame
+                  src={section.media.src}
+                  alt={section.media.alt}
+                  aspectClassName="aspect-[16/9]"
+                  sizes="(min-width: 1024px) 75vw, 92vw"
+                />
+              </div>
+            ) : null)}
+        </section>
+      ))}
+    </>
+  );
+});
+
+/**
  * Full-viewport, click-driven lateral Sheet that slides in from the opposite
  * edge of its trigger to present a deep-dive scrollytelling canvas.
  *
  * Mirrors `SheetStack` horizontally:
  * - Leading-edge 1px hairline border + theme-aware backdrop scrim.
  * - Subtle 16px horizontal drift + 0.25 dim on the underlying sheet content.
- * - Background Lenis scroll locked while open; internal scroll container owns
- *   vertical scrollytelling with deliberate top/bottom overscroll thresholds.
+ * - Background Lenis scroll locked while open; internal scroll container runs
+ *   a scoped Lenis instance for smooth vertical scrollytelling with deliberate
+ *   top/bottom overscroll thresholds.
  */
 export function CoverSheet({
   isOpen,
@@ -56,7 +153,9 @@ export function CoverSheet({
     () => false
   );
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [hideControlsMobile, setHideControlsMobile] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const topEdgeRef = useRef<HTMLDivElement>(null);
+  const bottomEdgeRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const { stop, start } = useSmoothScroll();
 
@@ -100,6 +199,37 @@ export function CoverSheet({
       }
     };
   }, [isOpen, stop, start]);
+
+  // Scoped Lenis smooth scrolling inside `.cover-sheet-scroll` so wheel
+  // movement and scroll-driven reveals interpolate smoothly without native
+  // wheel-step jitter.
+  useEffect(() => {
+    if (!isOpen || prefersReducedMotion) return;
+    const wrapper = scrollRef.current;
+    const content = contentRef.current;
+    if (!wrapper || !content) return;
+
+    const lenis = new Lenis({
+      wrapper,
+      content,
+      autoRaf: false,
+      duration: 0.85,
+      easing: (t) => 1 - Math.pow(1 - t, 4),
+      wheelMultiplier: 0.9,
+      smoothWheel: true,
+    });
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+
+    gsap.ticker.add(tick, false, true);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+    };
+  }, [isOpen, prefersReducedMotion]);
 
   // Mirror SheetStack's 16px drift + 0.25 dim horizontally on the underlying
   // sheet content while CoverSheet is open.
@@ -150,48 +280,10 @@ export function CoverSheet({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  // On mobile/tablet (< 1024px), auto-hide the Close button when scrolling
-  // down past 48px and auto-reveal when scrolling up or returning to the top.
-  useEffect(() => {
-    if (!isOpen) return;
-    const scroller = scrollRef.current;
-    if (!scroller) return;
-
-    const mq = window.matchMedia("(max-width: 1023px)");
-    let lastTop = scroller.scrollTop;
-
-    const onScroll = () => {
-      if (!mq.matches) {
-        setHideControlsMobile(false);
-        return;
-      }
-      const nextTop = scroller.scrollTop;
-      const delta = nextTop - lastTop;
-      if (nextTop < 48) {
-        setHideControlsMobile(false);
-      } else if (delta > 6) {
-        setHideControlsMobile(true);
-      } else if (delta < -6) {
-        setHideControlsMobile(false);
-      }
-      lastTop = nextTop;
-    };
-
-    const onMediaChange = () => {
-      if (!mq.matches) setHideControlsMobile(false);
-    };
-
-    scroller.addEventListener("scroll", onScroll, { passive: true });
-    mq.addEventListener("change", onMediaChange);
-    return () => {
-      scroller.removeEventListener("scroll", onScroll);
-      mq.removeEventListener("change", onMediaChange);
-      setHideControlsMobile(false);
-    };
-  }, [isOpen]);
-
-  const { topProgress, bottomProgress } = useBoundaryOverscroll({
+  useBoundaryOverscroll({
     scrollRef,
+    topEdgeRef,
+    bottomEdgeRef,
     isOpen,
     onTopThreshold: onClose,
     onBottomThreshold: onOverscrollNext,
@@ -245,35 +337,32 @@ export function CoverSheet({
               duration: prefersReducedMotion ? 0.15 : ENTER_DURATION_S,
               ease: CALM_EASE,
             }}
+            onAnimationComplete={() => {
+              if (isOpen) {
+                scrollRef.current?.dispatchEvent(new Event("scroll"));
+              }
+            }}
           >
             {/* Subtle theme-aware hairline cues for deliberate top/bottom overscroll */}
-            {topProgress > 0 && (
-              <div
-                aria-hidden="true"
-                data-edge="top"
-                className="cover-sheet-edge-cue"
-                style={{ transform: `scaleX(${topProgress})` }}
-              />
-            )}
-            {bottomProgress > 0 && (
-              <div
-                aria-hidden="true"
-                data-edge="bottom"
-                className="cover-sheet-edge-cue"
-                style={{ transform: `scaleX(${bottomProgress})` }}
-              />
-            )}
-
             <div
-              className="cover-sheet-controls"
-              data-hidden={hideControlsMobile ? "true" : undefined}
-            >
-              <PixelButton
-                label="Close"
-                onClick={onClose}
-                ariaLabel={`Close ${title}`}
-              />
-            </div>
+              ref={topEdgeRef}
+              aria-hidden="true"
+              data-edge="top"
+              className="cover-sheet-edge-cue"
+            />
+            <div
+              ref={bottomEdgeRef}
+              aria-hidden="true"
+              data-edge="bottom"
+              className="cover-sheet-edge-cue"
+            />
+
+            <CoverSheetControls
+              scrollRef={scrollRef}
+              isOpen={isOpen}
+              title={title}
+              onClose={onClose}
+            />
 
             <div
               ref={scrollRef}
@@ -281,38 +370,11 @@ export function CoverSheet({
               data-lenis-prevent=""
               className="cover-sheet-scroll"
             >
-              {/*
-                Blank theme-aware scrollytelling canvas.
-                TODO(scrollytelling): Plug in project-specific text reveals,
-                pinned stages, and media chapters here (or via `sections` / `children`)
-                during content development.
-              */}
-              {children}
-
-              {/*
-                Optional future-proof section slot renderer: any missing/empty
-                section is already stripped by `filterValidSections` above so
-                no dead space or production errors are emitted.
-              */}
-              {validSections.map((section) => (
-                <section
-                  key={section.id}
-                  data-cover-section={section.id}
-                  className="w-full"
-                >
-                  {section.body ??
-                    (section.kind === "media" && section.media?.src ? (
-                      <div className="mx-auto w-full max-w-[1320px] px-5 py-6 sm:px-8 md:px-10 xl:max-w-[1400px]">
-                        <MediaFrame
-                          src={section.media.src}
-                          alt={section.media.alt}
-                          aspectClassName="aspect-[16/9]"
-                          sizes="(min-width: 1024px) 75vw, 92vw"
-                        />
-                      </div>
-                    ) : null)}
-                </section>
-              ))}
+              <div ref={contentRef} className="cover-sheet-scroll-content">
+                <CoverSheetBody validSections={validSections}>
+                  {children}
+                </CoverSheetBody>
+              </div>
             </div>
           </motion.div>
         </>
