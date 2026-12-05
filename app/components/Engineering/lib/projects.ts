@@ -9,7 +9,10 @@ export interface EngineeringProjectCta {
 }
 
 export interface EngineeringProject {
+  /** Unique work identifier (used for sheet keys and `WORK_LINKS` lookup). */
   id: string;
+  /** Optional story key in `STORY_LOADERS`; defaults to `id` when omitted. */
+  storyId?: string;
   eyebrow?: string;
   title: string;
   subtitle: string;

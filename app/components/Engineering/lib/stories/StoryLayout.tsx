@@ -1,6 +1,9 @@
+import { Fragment } from "react";
 import type { ReactNode } from "react";
 import { PixelButton } from "@/app/components/Button";
 import { LiquidText } from "@/app/components/LiquidText";
+import { DEFAULT_WORK_CONTACT_LINKS } from "../workLinks";
+import { StoryClickReveal } from "./StoryClickReveal";
 import "./StoryLayout.css";
 
 /**
@@ -30,6 +33,31 @@ function HeaderLinkIcon({ label }: { label: string }) {
         aria-hidden="true"
       >
         <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+      </svg>
+    );
+  }
+
+  if (
+    key.includes("live") ||
+    key.includes("demo") ||
+    key.includes("website") ||
+    key.includes("visit") ||
+    key.includes("preview")
+  ) {
+    return (
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
+        aria-hidden="true"
+      >
+        <path d="M7 17 17 7" />
+        <path d="M9 7h8v8" />
       </svg>
     );
   }
@@ -471,28 +499,120 @@ export function StoryUnderlineLinks({
   );
 }
 
+/**
+ * Tokenizes `*italic*` spans into per-word `data-liquid-part=""` elements so
+ * `useLiquidClickReveal` can reveal or fuse custom editorial blocks.
+ */
+export function LiquidWords({ text }: { text: string }) {
+  const tokens = text.split(/(\*[^*]+\*)/g);
+  const words: { word: string; italic: boolean }[] = [];
+
+  for (const token of tokens) {
+    if (!token) continue;
+    const isItalic =
+      token.length >= 3 && token.startsWith("*") && token.endsWith("*");
+    const content = isItalic ? token.slice(1, -1) : token;
+    for (const part of content.split(/\s+/).filter(Boolean)) {
+      words.push({ word: part, italic: isItalic });
+    }
+  }
+
+  return (
+    <>
+      {words.map((item, index) => (
+        <Fragment key={`${item.word}-${index}`}>
+          <span data-liquid-part="" className="inline-block">
+            {item.italic ? (
+              <em className="liquid-text-italic">{item.word}</em>
+            ) : (
+              item.word
+            )}
+          </span>
+          {index < words.length - 1 ? " " : null}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+export interface StoryQuoteProps {
+  /** One or more quote lines; supports `*italic*` emphasis via `LiquidWords`. */
+  quoteLines: readonly string[];
+  /** Optional accent caption below the quote; supports `*italic*` emphasis. */
+  attribution?: string;
+}
+
+/**
+ * Click-to-reveal centered editorial quote block with top `StoryDivider`.
+ * Designed for closing principles or featured takeaways across stories.
+ */
+export function StoryQuote({ quoteLines, attribution }: StoryQuoteProps) {
+  return (
+    <div className={`${STORY_CONTAINER_CLASS} py-12 sm:py-16 md:py-20`}>
+      <StoryDivider />
+      <div className="pt-12 sm:pt-16 md:pt-20">
+        <StoryClickReveal className="mx-auto max-w-[46rem]">
+          <div className="flex flex-col items-center gap-5 text-center sm:gap-6">
+            <blockquote
+              className="story-fg m-0 font-bold tracking-[-0.025em] leading-[1.14]"
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "clamp(1.5rem, 1.15rem + 1.3vw, 2.75rem)",
+                textWrap: "balance",
+              }}
+            >
+              {quoteLines.map((line, index) => (
+                <Fragment key={`${line}-${index}`}>
+                  {index > 0 && <br />}
+                  <LiquidWords text={line} />
+                </Fragment>
+              ))}
+            </blockquote>
+            {attribution && (
+              <p
+                className="story-accent m-0 whitespace-nowrap italic"
+                style={{
+                  fontFamily: "var(--font-editorial)",
+                  fontSize: "clamp(0.68rem, 2.15vw, 1.5rem)",
+                  lineHeight: 1.35,
+                }}
+              >
+                <LiquidWords text={attribution} />
+              </p>
+            )}
+          </div>
+        </StoryClickReveal>
+      </div>
+    </div>
+  );
+}
+
 export interface StoryClosingFooterProps {
   projectTitle: string;
-  projectLinks: readonly StoryActionLink[];
-  summary: string;
+  projectLinks?: readonly StoryActionLink[];
+  summary?: string;
   ctaHeading?: string;
-  contactLinks: readonly StoryActionLink[];
-  closingNote: string;
+  contactLinks?: readonly StoryActionLink[];
+  closingNote?: string;
 }
 
 /**
  * Reusable editorial closing footer shared across all project `CoverSheet`
- * stories. Keeps visual balance across mobile and desktop whether link URLs
- * are populated or pending.
+ * stories. Automatically provides the default CTA heading, contact links, and
+ * project-scoped closing note when not overridden by a story.
  */
 export function StoryClosingFooter({
   projectTitle,
-  projectLinks,
+  projectLinks = [],
   summary,
-  ctaHeading = "Let's build something together.",
-  contactLinks,
+  ctaHeading = "Let's build something *together*.",
+  contactLinks = DEFAULT_WORK_CONTACT_LINKS,
   closingNote,
 }: StoryClosingFooterProps) {
+  const resolvedClosingNote =
+    closingNote ??
+    `Hiring, collaborating, or have feedback on ${projectTitle}?\nI'd ❤️ love to hear from *you*.`;
+
   return (
     <footer
       className={`${STORY_CONTAINER_CLASS} pt-6 pb-24 sm:pt-8 sm:pb-28 md:pb-32`}
@@ -514,26 +634,30 @@ export function StoryClosingFooter({
               fontSize: "clamp(1.35rem, 1.1rem + 0.9vw, 1.85rem)",
             }}
           />
-          <StoryUnderlineLinks
-            contextLabel={projectTitle}
-            className="justify-center"
-            links={projectLinks}
-          />
-          <LiquidText
-            as="p"
-            variant="body"
-            reveal="line"
-            once
-            tone="neutral"
-            engine="css"
-            scrollRange={{ start: 0.98, end: 0.88 }}
-            text={summary}
-            className="story-muted m-0 whitespace-nowrap font-normal leading-[1.6]"
-            style={{
-              fontFamily: "var(--font-body)",
-              fontSize: "clamp(0.6rem, 2.35vw, 1.02rem)",
-            }}
-          />
+          {projectLinks.length > 0 && (
+            <StoryUnderlineLinks
+              contextLabel={projectTitle}
+              className="justify-center"
+              links={projectLinks}
+            />
+          )}
+          {summary && (
+            <LiquidText
+              as="p"
+              variant="body"
+              reveal="line"
+              once
+              tone="neutral"
+              engine="css"
+              scrollRange={{ start: 0.98, end: 0.88 }}
+              text={summary}
+              className="story-muted m-0 whitespace-nowrap font-normal leading-[1.6]"
+              style={{
+                fontFamily: "var(--font-body)",
+                fontSize: "clamp(0.6rem, 2.35vw, 1.02rem)",
+              }}
+            />
+          )}
         </div>
 
         <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
@@ -569,7 +693,7 @@ export function StoryClosingFooter({
             tone="neutral"
             engine="css"
             scrollRange={{ start: 0.98, end: 0.88 }}
-            text={closingNote}
+            text={resolvedClosingNote}
             className="story-muted m-0 whitespace-nowrap font-normal leading-[1.6]"
             style={{
               fontFamily: "var(--font-body)",

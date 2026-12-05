@@ -64,8 +64,9 @@ export function EngineeringProjectSheet({
       )}
 
       <EngineeringReadMore
-        projectId={project.id}
-        projectTitle={project.title}
+        workId={project.id}
+        storyId={project.storyId}
+        workTitle={project.title}
         label={project.cta?.label ?? "Read More"}
         href={project.cta?.href}
         direction={isMediaFirst ? "from-left" : "from-right"}

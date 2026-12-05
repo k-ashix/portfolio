@@ -34,8 +34,8 @@ export const DEFAULT_WORK_CONTACT_LINKS: readonly StoryActionLink[] = [
   AUTHOR_LINKS.linkedin,
 ];
 
-/** Per-project external links keyed by `EngineeringProject.id`. */
-export const WORK_PROJECT_LINKS: Record<string, readonly StoryActionLink[]> = {
+/** Per-work external links keyed by `workId` (`EngineeringProject.id`). */
+export const WORK_LINKS: Record<string, readonly StoryActionLink[]> = {
   "edu-babu": [
     {
       label: "GitHub",

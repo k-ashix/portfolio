@@ -1,23 +1,69 @@
 import type { CoverSheetSection } from "@/app/components/CoverSheet";
-import { EDU_BABU_SECTIONS } from "./eduBabu";
 
-const PROJECT_STORY_REGISTRY: Record<string, readonly CoverSheetSection[]> = {
-  "edu-babu": EDU_BABU_SECTIONS,
-};
+type StorySectionsLoader = () => Promise<readonly CoverSheetSection[]>;
 
 /**
- * Resolves the optional `CoverSheetSection[]` for a given `EngineeringProject.id`.
- * Projects without a registered story return `undefined` (emitting a dev-only
- * warning) so CoverSheet renders cleanly without dead space or production errors.
+ * Per-story lazy-loaded registry keyed by `storyId` (defaults to `workId`).
+ * Each story file is split into its own chunk and fetched on demand when
+ * hovered/focused or opened via "Read More".
  */
-export function getProjectStorySections(
-  projectId: string
+const STORY_LOADERS: Record<string, StorySectionsLoader> = {
+  "edu-babu": () => import("./eduBabu").then((mod) => mod.EDU_BABU_SECTIONS),
+};
+
+const storyCache = new Map<string, readonly CoverSheetSection[]>();
+const inflightLoads = new Map<
+  string,
+  Promise<readonly CoverSheetSection[] | undefined>
+>();
+
+/** Returns whether a lazy story loader is registered for `storyId`. */
+export function hasStory(storyId: string): boolean {
+  return Object.prototype.hasOwnProperty.call(STORY_LOADERS, storyId);
+}
+
+/** Synchronously returns cached story sections if already loaded. */
+export function getCachedStorySections(
+  storyId: string
 ): readonly CoverSheetSection[] | undefined {
-  const sections = PROJECT_STORY_REGISTRY[projectId];
-  if (!sections && process.env.NODE_ENV === "development") {
-    console.warn(
-      `[Engineering] No CoverSheet story registered for project "${projectId}". Rendering blank CoverSheet.`
-    );
+  return storyCache.get(storyId);
+}
+
+/**
+ * Lazily loads, caches, and deduplicates the `CoverSheetSection[]` for a
+ * given `storyId`. Unregistered stories resolve to `undefined`
+ * (emitting a dev-only warning) without breaking production renders.
+ */
+export async function loadStorySections(
+  storyId: string
+): Promise<readonly CoverSheetSection[] | undefined> {
+  const cached = storyCache.get(storyId);
+  if (cached) return cached;
+
+  const inflight = inflightLoads.get(storyId);
+  if (inflight) return inflight;
+
+  const loader = STORY_LOADERS[storyId];
+  if (!loader) {
+    if (process.env.NODE_ENV === "development") {
+      console.warn(
+        `[Engineering] No CoverSheet story registered for storyId "${storyId}". Rendering blank CoverSheet.`
+      );
+    }
+    return undefined;
   }
-  return sections;
+
+  const promise = loader()
+    .then((sections) => {
+      storyCache.set(storyId, sections);
+      inflightLoads.delete(storyId);
+      return sections;
+    })
+    .catch((error) => {
+      inflightLoads.delete(storyId);
+      throw error;
+    });
+
+  inflightLoads.set(storyId, promise);
+  return promise;
 }

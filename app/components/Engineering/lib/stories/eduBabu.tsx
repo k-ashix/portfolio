@@ -1,9 +1,7 @@
-import { Fragment } from "react";
 import type { CoverSheetSection } from "@/app/components/CoverSheet";
 import { LiquidText } from "@/app/components/LiquidText";
 import { MediaFrame } from "@/app/components/MediaFrame";
-import { DEFAULT_WORK_CONTACT_LINKS, WORK_PROJECT_LINKS } from "../workLinks";
-import { StoryClickReveal } from "./StoryClickReveal";
+import { DEFAULT_WORK_CONTACT_LINKS, WORK_LINKS } from "../workLinks";
 import {
   STORY_CONTAINER_CLASS,
   StoryBulletList,
@@ -12,41 +10,10 @@ import {
   StoryDivider,
   StoryHeader,
   StoryParagraph,
+  StoryQuote,
   StorySubheading,
   StoryTwoColumnChapter,
 } from "./StoryLayout";
-
-function LiquidWords({ text }: { text: string }) {
-  const tokens = text.split(/(\*[^*]+\*)/g);
-  const words: { word: string; italic: boolean }[] = [];
-
-  for (const token of tokens) {
-    if (!token) continue;
-    const isItalic =
-      token.length >= 3 && token.startsWith("*") && token.endsWith("*");
-    const content = isItalic ? token.slice(1, -1) : token;
-    for (const part of content.split(/\s+/).filter(Boolean)) {
-      words.push({ word: part, italic: isItalic });
-    }
-  }
-
-  return (
-    <>
-      {words.map((item, index) => (
-        <Fragment key={`${item.word}-${index}`}>
-          <span data-liquid-part="" className="inline-block">
-            {item.italic ? (
-              <em className="liquid-text-italic">{item.word}</em>
-            ) : (
-              item.word
-            )}
-          </span>
-          {index < words.length - 1 ? " " : null}
-        </Fragment>
-      ))}
-    </>
-  );
-}
 
 // Drop the real Edu Babu architecture diagram path/URL here when ready.
 // When undefined/empty, "How It's Built" automatically adapts to the standard
@@ -153,7 +120,7 @@ export const EDU_BABU_SECTIONS: readonly CoverSheetSection[] = [
         title="Edu Babu"
         subtitle="Your Study Companion. Even without Internet"
         stats="1,862 Tests Passing · Zero Tracking · 3 Compute Modes"
-        links={WORK_PROJECT_LINKS["edu-babu"]}
+        links={WORK_LINKS["edu-babu"]}
       />
     ),
   },
@@ -361,37 +328,13 @@ export const EDU_BABU_SECTIONS: readonly CoverSheetSection[] = [
     id: "closing-principle",
     kind: "prose",
     body: (
-      <div className={`${STORY_CONTAINER_CLASS} py-12 sm:py-16 md:py-20`}>
-        <StoryDivider />
-        <div className="pt-12 sm:pt-16 md:pt-20">
-          <StoryClickReveal className="mx-auto max-w-[46rem]">
-            <div className="flex flex-col items-center gap-5 text-center sm:gap-6">
-              <blockquote
-                className="story-fg m-0 font-bold tracking-[-0.025em] leading-[1.14]"
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "clamp(1.5rem, 1.15rem + 1.3vw, 2.75rem)",
-                  textWrap: "balance",
-                }}
-              >
-                <LiquidWords text="Good *software* doesn't ask people to learn something *new* always." />
-                <br />
-                <LiquidWords text="It fits the *habits* they already have." />
-              </blockquote>
-              <p
-                className="story-accent m-0 whitespace-nowrap italic"
-                style={{
-                  fontFamily: "var(--font-editorial)",
-                  fontSize: "clamp(0.68rem, 2.15vw, 1.5rem)",
-                  lineHeight: 1.35,
-                }}
-              >
-                <LiquidWords text="I'm choosing features by what a student actually needs, not by what's trendy." />
-              </p>
-            </div>
-          </StoryClickReveal>
-        </div>
-      </div>
+      <StoryQuote
+        quoteLines={[
+          "Good *software* doesn't ask people to learn something *new* always.",
+          "It fits the *habits* they already have.",
+        ]}
+        attribution="I'm choosing features by what a student actually needs, not by what's trendy."
+      />
     ),
   },
   {
@@ -400,7 +343,7 @@ export const EDU_BABU_SECTIONS: readonly CoverSheetSection[] = [
     body: (
       <StoryClosingFooter
         projectTitle="Edu Babu"
-        projectLinks={WORK_PROJECT_LINKS["edu-babu"] ?? []}
+        projectLinks={WORK_LINKS["edu-babu"] ?? []}
         summary={
           "Started with one *problem*: no internet in the classroom.\nIt became a working *offline* AI that tries to feel as *polished*."
         }
