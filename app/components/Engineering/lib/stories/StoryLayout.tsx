@@ -1,0 +1,527 @@
+import type { ReactNode } from "react";
+import { PixelButton } from "@/app/components/Button";
+import { LiquidText } from "@/app/components/LiquidText";
+import "./StoryLayout.css";
+
+/**
+ * Shared container matching `EngineeringSheetFrame` and `About` breakpoints
+ * (`px-5 sm:px-8 md:px-10`, `max-w-[1320px]` -> `xl:max-w-[1400px]`).
+ */
+export const STORY_CONTAINER_CLASS =
+  "mx-auto w-full max-w-[1360px] px-5 sm:px-8 md:px-10 xl:max-w-[1480px] 2xl:max-w-[1660px] min-[2200px]:max-w-[1920px]";
+
+/**
+ * Uniform block reveal window inside `CoverSheet`: every heading, paragraph,
+ * and bullet item sharpens as one cohesive unit (`reveal="line"`) and settles
+ * by 72% down the viewport so no sentence is ever half-blurred mid-read.
+ */
+const STORY_LIQUID_RANGE = { start: 0.88, end: 0.45 } as const;
+
+function HeaderLinkIcon({ label }: { label: string }) {
+  const key = label.toLowerCase();
+
+  if (key.includes("github")) {
+    return (
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+      </svg>
+    );
+  }
+
+  // Default / Download APK icon
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      <path d="M12 4v11" />
+      <path d="m7.5 11.5 4.5 4.5 4.5-4.5" />
+      <path d="M5 19h14" />
+    </svg>
+  );
+}
+
+export interface StoryHeaderProps {
+  title: string;
+  subtitle: string;
+  stats: string;
+  links?: readonly StoryActionLink[];
+}
+
+export function StoryHeader({
+  title,
+  subtitle,
+  stats,
+  links,
+}: StoryHeaderProps) {
+  const activeLinks = (links ?? []).filter((link) =>
+    Boolean(link.href?.trim())
+  );
+
+  return (
+    <header
+      className={`${STORY_CONTAINER_CLASS} pt-20 pb-4 sm:pt-24 sm:pb-6 md:pt-28 md:pb-8`}
+    >
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-8">
+        <div className="pointer-events-none flex max-w-[52rem] flex-col gap-4 sm:gap-5">
+          <LiquidText
+            as="h1"
+            variant="display"
+            reveal="line"
+            tone="neutral"
+            engine="auto"
+            scrollRange={STORY_LIQUID_RANGE}
+            text={title}
+            className="story-fg m-0 font-bold tracking-[-0.03em] leading-[0.95]"
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(2.55rem, 1.65rem + 2.6vw, 5.4rem)",
+            }}
+          />
+
+          <div className="flex flex-col gap-1.5 sm:gap-2">
+            <LiquidText
+              as="p"
+              variant="lead"
+              reveal="line"
+              tone="neutral"
+              engine="auto"
+              scrollRange={STORY_LIQUID_RANGE}
+              text={subtitle}
+              className="story-muted m-0 italic"
+              style={{
+                fontFamily: "var(--font-editorial)",
+                fontSize: "clamp(1.25rem, 1.02rem + 0.75vw, 2.05rem)",
+                lineHeight: 1.2,
+              }}
+            />
+
+            <LiquidText
+              as="p"
+              variant="caption"
+              reveal="line"
+              tone="neutral"
+              engine="auto"
+              scrollRange={STORY_LIQUID_RANGE}
+              text={stats}
+              className="story-muted m-0 whitespace-nowrap uppercase"
+              style={{
+                fontFamily: "var(--font-tech)",
+                fontSize: "clamp(0.54rem, 2.15vw, 0.96rem)",
+                letterSpacing: "clamp(0.04em, 0.2vw, 0.14em)",
+              }}
+            />
+          </div>
+        </div>
+
+        {activeLinks.length > 0 && (
+          <div className="flex items-center gap-5 sm:gap-6 sm:pb-1">
+            <span
+              aria-hidden="true"
+              className="hidden h-12 w-px sm:block"
+              style={{
+                backgroundColor:
+                  "light-dark(rgba(0, 0, 0, 0.18), rgba(246, 245, 240, 0.2))",
+              }}
+            />
+            <div className="flex items-center gap-4">
+              {activeLinks.map((link) => {
+                const href = link.href!.trim();
+                const isExternal = /^https?:\/\//i.test(href);
+                return (
+                  <a
+                    key={link.label}
+                    href={href}
+                    target={isExternal ? "_blank" : undefined}
+                    rel={isExternal ? "noopener noreferrer" : undefined}
+                    aria-label={link.label}
+                    title={link.label}
+                    className="story-fg inline-flex items-center justify-center p-1 transition-opacity duration-200 hover:opacity-65"
+                  >
+                    <HeaderLinkIcon label={link.label} />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
+
+export interface StoryChapterProps {
+  heading: string;
+  children: ReactNode;
+}
+
+/**
+ * Responsive 2-column editorial chapter (`lg:` split with sticky left heading
+ * and `68ch` prose/list column on the right; single column below `lg`).
+ */
+export function StoryChapter({ heading, children }: StoryChapterProps) {
+  return (
+    <div className={`${STORY_CONTAINER_CLASS} py-10 sm:py-12 md:py-16`}>
+      <div
+        className="grid grid-cols-1 gap-6 border-t pt-8 sm:gap-8 sm:pt-10 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] lg:gap-12 lg:pt-12"
+        style={{
+          borderColor:
+            "light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14))",
+        }}
+      >
+        <div className="lg:sticky lg:top-12 lg:self-start">
+          <LiquidText
+            as="h2"
+            variant="headline"
+            reveal="line"
+            tone="neutral"
+            engine="auto"
+            scrollRange={STORY_LIQUID_RANGE}
+            text={heading}
+            className="story-accent m-0 font-bold tracking-[-0.02em] leading-[1.08]"
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(1.35rem, 1.05rem + 1.05vw, 2.35rem)",
+            }}
+          />
+        </div>
+
+        <div className="flex max-w-[74ch] flex-col gap-5 sm:gap-6">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function StoryParagraph({
+  children,
+  singleLine = false,
+}: {
+  children: string;
+  singleLine?: boolean;
+}) {
+  if (singleLine) {
+    return (
+      <div className="w-full" style={{ containerType: "inline-size" }}>
+        <LiquidText
+          as="p"
+          variant="body"
+          reveal="line"
+          tone="neutral"
+          engine="auto"
+          scrollRange={STORY_LIQUID_RANGE}
+          text={children}
+          className="story-fg m-0 whitespace-nowrap font-normal leading-[1.7]"
+          style={{
+            fontFamily: "var(--font-body)",
+            fontSize: "clamp(0.52rem, 2.35cqi, 1.02rem)",
+          }}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <LiquidText
+      as="p"
+      variant="body"
+      reveal="line"
+      tone="neutral"
+      engine="auto"
+      scrollRange={STORY_LIQUID_RANGE}
+      text={children}
+      className="story-fg m-0 font-normal leading-[1.7]"
+      style={{
+        fontFamily: "var(--font-body)",
+        fontSize: "clamp(0.95rem, 0.88rem + 0.25vw, 1.22rem)",
+      }}
+    />
+  );
+}
+
+export function StorySubheading({ children }: { children: string }) {
+  return (
+    <LiquidText
+      as="h3"
+      variant="caption"
+      reveal="line"
+      tone="neutral"
+      engine="auto"
+      scrollRange={STORY_LIQUID_RANGE}
+      text={children}
+      className="story-accent m-0 pt-2 uppercase tracking-[0.12em]"
+      style={{
+        fontFamily: "var(--font-tech)",
+        fontSize: "clamp(0.75rem, 0.7rem + 0.2vw, 0.94rem)",
+      }}
+    />
+  );
+}
+
+export function StoryBulletList({ items }: { items: readonly string[] }) {
+  if (items.length === 0) return null;
+
+  return (
+    <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+      {items.map((item) => (
+        <li
+          key={item}
+          className="flex gap-3 leading-[1.6]"
+          style={{
+            fontFamily: "var(--font-body)",
+            fontSize: "clamp(0.92rem, 0.86rem + 0.22vw, 1.16rem)",
+            color: "var(--theme-fg)",
+          }}
+        >
+          <span
+            aria-hidden="true"
+            className="story-accent select-none"
+            style={{
+              fontFamily: "var(--font-tech)",
+            }}
+          >
+            -
+          </span>
+          <LiquidText
+            as="span"
+            variant="body"
+            reveal="line"
+            tone="neutral"
+            engine="auto"
+            scrollRange={STORY_LIQUID_RANGE}
+            text={item}
+            className="story-fg m-0 font-normal leading-[1.6]"
+            style={{
+              fontFamily: "var(--font-body)",
+              fontSize: "clamp(0.92rem, 0.86rem + 0.22vw, 1.16rem)",
+            }}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export interface StoryActionLink {
+  label: string;
+  href?: string;
+}
+
+/**
+ * Renders available action links as `PixelButton`s. Links without a real URL
+ * are omitted cleanly (zero dead space or error UI in production) and log a
+ * `console.warn` only in development; once a URL is supplied, the button
+ * renders automatically.
+ */
+export function StoryActionRow({
+  links,
+  contextLabel,
+}: {
+  links: readonly StoryActionLink[];
+  contextLabel: string;
+}) {
+  const validLinks = links.filter((link) => {
+    const hasHref = Boolean(link.href?.trim());
+    if (!hasHref && process.env.NODE_ENV === "development") {
+      console.warn(
+        `[CoverSheet:${contextLabel}] Omitted action link "${link.label}" because href is not provided yet.`
+      );
+    }
+    return hasHref;
+  });
+
+  if (validLinks.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap gap-3 pt-2">
+      {validLinks.map((link) => (
+        <PixelButton key={link.label} label={link.label} href={link.href} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Minimal underlined text links for editorial footers (no button chrome).
+ * When `href` is not provided yet, renders a subtle disabled underlined label
+ * so the layout stays visually balanced and testable (emitting a dev-only
+ * `console.warn`), and becomes a live `<a>` automatically once `href` is set.
+ */
+export function StoryUnderlineLinks({
+  links,
+  contextLabel,
+  className = "",
+}: {
+  links: readonly StoryActionLink[];
+  contextLabel: string;
+  className?: string;
+}) {
+  if (links.length === 0) return null;
+
+  return (
+    <div className={`flex flex-wrap items-center gap-6 ${className}`.trim()}>
+      {links.map((link) => {
+        const href = link.href?.trim();
+        if (!href) {
+          if (process.env.NODE_ENV === "development") {
+            console.warn(
+              `[CoverSheet:${contextLabel}] Link "${link.label}" has no href yet; rendering visual placeholder.`
+            );
+          }
+          return (
+            <span
+              key={link.label}
+              aria-disabled="true"
+              title="URL pending"
+              className="story-muted select-none underline underline-offset-4 opacity-60"
+              style={{
+                fontFamily: "var(--font-tech)",
+                fontSize: "clamp(0.88rem, 0.82rem + 0.25vw, 1.05rem)",
+              }}
+            >
+              {link.label}
+            </span>
+          );
+        }
+
+        const isExternal = /^https?:\/\//i.test(href);
+        return (
+          <a
+            key={link.label}
+            href={href}
+            target={isExternal ? "_blank" : undefined}
+            rel={isExternal ? "noopener noreferrer" : undefined}
+            className="story-fg underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
+            style={{
+              fontFamily: "var(--font-tech)",
+              fontSize: "clamp(0.88rem, 0.82rem + 0.25vw, 1.05rem)",
+            }}
+          >
+            {link.label}
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+export interface StoryClosingFooterProps {
+  projectTitle: string;
+  projectLinks: readonly StoryActionLink[];
+  summary: string;
+  ctaHeading?: string;
+  contactLinks: readonly StoryActionLink[];
+  closingNote: string;
+}
+
+/**
+ * Reusable editorial closing footer shared across all project `CoverSheet`
+ * stories. Keeps visual balance across mobile and desktop whether link URLs
+ * are populated or pending.
+ */
+export function StoryClosingFooter({
+  projectTitle,
+  projectLinks,
+  summary,
+  ctaHeading = "Let's build something together.",
+  contactLinks,
+  closingNote,
+}: StoryClosingFooterProps) {
+  return (
+    <footer
+      className={`${STORY_CONTAINER_CLASS} pt-6 pb-24 sm:pt-8 sm:pb-28 md:pb-32`}
+    >
+      <div className="flex flex-col gap-12 pt-4 sm:gap-16 sm:pt-6">
+        <div className="mx-auto flex max-w-full flex-col items-center gap-4 text-center">
+          <LiquidText
+            as="h2"
+            variant="headline"
+            reveal="line"
+            tone="neutral"
+            engine="auto"
+            scrollRange={{ start: 0.98, end: 0.88 }}
+            text={projectTitle}
+            className="story-accent m-0 font-bold tracking-[-0.02em]"
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(1.35rem, 1.1rem + 0.9vw, 1.85rem)",
+            }}
+          />
+          <StoryUnderlineLinks
+            contextLabel={projectTitle}
+            className="justify-center"
+            links={projectLinks}
+          />
+          <LiquidText
+            as="p"
+            variant="body"
+            reveal="line"
+            tone="neutral"
+            engine="auto"
+            scrollRange={{ start: 0.98, end: 0.88 }}
+            text={summary}
+            className="story-muted m-0 whitespace-nowrap font-normal leading-[1.6]"
+            style={{
+              fontFamily: "var(--font-body)",
+              fontSize: "clamp(0.6rem, 2.35vw, 1.02rem)",
+            }}
+          />
+        </div>
+
+        <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
+          <LiquidText
+            as="p"
+            variant="headline"
+            reveal="line"
+            tone="neutral"
+            engine="auto"
+            scrollRange={{ start: 0.98, end: 0.88 }}
+            text={ctaHeading}
+            className="story-accent m-0 font-bold tracking-[-0.02em]"
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(1.25rem, 1.05rem + 0.7vw, 1.65rem)",
+            }}
+          />
+
+          <StoryUnderlineLinks
+            contextLabel={`${projectTitle} Contact`}
+            className="justify-center sm:justify-end"
+            links={contactLinks}
+          />
+        </div>
+
+        <div className="mx-auto max-w-full text-center">
+          <LiquidText
+            as="p"
+            variant="body"
+            reveal="line"
+            tone="neutral"
+            engine="auto"
+            scrollRange={{ start: 0.98, end: 0.88 }}
+            text={closingNote}
+            className="story-muted m-0 whitespace-nowrap font-normal leading-[1.6]"
+            style={{
+              fontFamily: "var(--font-body)",
+              fontSize: "clamp(0.62rem, 2.25vw, 0.98rem)",
+            }}
+          />
+        </div>
+      </div>
+    </footer>
+  );
+}

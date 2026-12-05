@@ -1,0 +1,51 @@
+/* --- STORY LAYOUT THEME COLORS & FRAMELESS MEDIA --- */
+
+/*
+ * Colors are applied via classes rather than inline `style.color` because
+ * `useLiquidText` clears inline `element.style.color` when text settles to
+ * sharp (`currentColor`).
+ */
+.story-accent {
+  color: light-dark(#c92a00, var(--color-loader-accent));
+}
+
+.story-tan {
+  color: light-dark(#8f4a27, var(--color-loader-tan));
+}
+
+.story-fg {
+  color: var(--theme-fg);
+}
+
+/*
+ * Dark-mode brightness softening (~7%): prevents white body text and
+ * SVG-blurred glyphs from glaring harshly against pure #000000.
+ */
+:root:not([data-theme="light"]) .story-fg {
+  color: rgba(246, 245, 240, 0.93);
+}
+
+.story-muted {
+  color: var(--theme-muted);
+}
+
+/*
+ * Light-mode optical weight compensation: dark ink on warm #f6f5f0 paper
+ * appears thinner than white-on-black under antialiased smoothing, so bump
+ * body weight and muted opacity in light Shade for equal legibility.
+ */
+:root[data-theme="light"] .story-fg {
+  font-weight: 500;
+  -webkit-font-smoothing: auto;
+}
+
+:root[data-theme="light"] .story-muted {
+  color: rgba(0, 0, 0, 0.82);
+  font-weight: 500;
+  -webkit-font-smoothing: auto;
+}
+
+/* Images inside CoverSheet stories render borderless (no surrounding outline/line). */
+.media-frame-surface.story-media-frameless {
+  border: 0;
+}

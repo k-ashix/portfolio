@@ -1,5 +1,5 @@
-import { PixelButton } from "@/app/components/Button";
 import { MediaFrame } from "@/app/components/MediaFrame";
+import { EngineeringReadMore } from "./EngineeringReadMore";
 import {
   ENGINEERING_SPLIT_GRID_CLASS,
   EngineeringSheetFrame,
@@ -63,12 +63,13 @@ export function EngineeringProjectSheet({
         </ul>
       )}
 
-      <div className="pt-2">
-        <PixelButton
-          label={project.cta?.label ?? "Read More"}
-          href={project.cta?.href}
-        />
-      </div>
+      <EngineeringReadMore
+        projectId={project.id}
+        projectTitle={project.title}
+        label={project.cta?.label ?? "Read More"}
+        href={project.cta?.href}
+        direction={isMediaFirst ? "from-left" : "from-right"}
+      />
     </div>
   );
 

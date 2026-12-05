@@ -1,0 +1,112 @@
+/*
+ * The whole stylesheet: one scale variable, one accent variable, and the looks
+ * each preset ships. No layout, no overflow, no clipping, no typography reset.
+ *
+ * Everything lives in Tailwind's `components` layer on purpose. Utilities on
+ * the same element (`text-5xl`, `leading-none`, `font-normal`, …) sit in the
+ * later `utilities` layer, so they win without `!important` and without a
+ * fight. A preset is a good default, never a lock-in. Without Tailwind,
+ * unlayered styles outrank layered ones, so your own classes still win.
+ *
+ * Every value is overridable from CSS, which is the point of using variables
+ * instead of baked-in numbers:
+ *
+ *   --liquid-text-scale   size multiplier, set by `data-size`
+ *   --liquid-tone-*       accent colours, set by a theme, keyed by `data-tone`
+ *   --liquid-from         the resolved accent for this instance (or `color`)
+ */
+@layer components {
+  .liquid-text {
+    /* `size` steps this; the variants multiply their scale by it. */
+    --liquid-text-scale: 1;
+    /* The accent: theme-aware orange/red matching the site's loader/reveal
+       accent. `color` overrides it inline; a theme overrides it here. */
+    --liquid-from: var(
+      --liquid-tone-accent,
+      var(--color-loader-accent, #ff5400)
+    );
+  }
+
+  /* Size: a step on the active variant's scale, not a font size of its own. */
+  .liquid-text[data-size="sm"] {
+    --liquid-text-scale: 0.75;
+  }
+
+  .liquid-text[data-size="default"] {
+    --liquid-text-scale: 1;
+  }
+
+  .liquid-text[data-size="lg"] {
+    --liquid-text-scale: 1.25;
+  }
+
+  .liquid-text[data-size="xl"] {
+    --liquid-text-scale: 1.5;
+  }
+
+  /* Tone: the accent the text bleeds from. `neutral` resolves to the text
+     colour, and the engine skips the colour channel for it, so the text blurs
+     and sharpens without ever changing colour — or paying for a write. */
+  .liquid-text[data-tone="neutral"] {
+    --liquid-from: currentColor;
+  }
+
+  /* Hero line. */
+  .liquid-text--display {
+    font-size: calc(clamp(3.25rem, 7.4vw, 8.75rem) * var(--liquid-text-scale));
+    font-weight: 300;
+    line-height: 0.86;
+    /* Tight, but not tighter than the glyphs allow: at 1.5× a system sans
+       starts colliding its round letters below about -0.02em. */
+    letter-spacing: -0.02em;
+  }
+
+  /* Section heading. */
+  .liquid-text--headline {
+    font-size: calc(clamp(2.25rem, 5.15vw, 6.5rem) * var(--liquid-text-scale));
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+
+  /* Intro paragraph. */
+  .liquid-text--lead {
+    font-size: calc(clamp(1.35rem, 3vw, 2.4rem) * var(--liquid-text-scale));
+    font-weight: 300;
+    line-height: 1.15;
+  }
+
+  /* Running copy. */
+  .liquid-text--body {
+    font-size: calc(clamp(1.05rem, 2.1vw, 1.5rem) * var(--liquid-text-scale));
+    font-weight: 300;
+    line-height: 1.35;
+  }
+
+  /* Inline `*...*` editorial emphasis: switches font only, preserving reveal & colour. */
+  .liquid-text-italic {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.15em;
+    letter-spacing: 0.022em;
+  }
+
+  /* Light-mode optical weight & breathing room for thin editorial serifs on #f6f5f0. */
+  :root[data-theme="light"] .liquid-text-italic {
+    -webkit-font-smoothing: auto;
+    -webkit-text-stroke: 0.35px currentColor;
+    letter-spacing: 0.03em;
+  }
+
+  /* Eyebrow: mono, uppercase, tracked out. Reads as a label, never a sentence,
+     which is why it reveals as one unit. */
+  .liquid-text--caption {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: calc(0.6875rem * var(--liquid-text-scale));
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+}

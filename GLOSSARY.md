@@ -36,6 +36,10 @@ _Avoid_: ScrollStack, CardDeck, StickyList
 A single full-viewport layer inside a SheetStack, dimmed and scaled back smoothly as subsequent Sheets stack above it.
 _Avoid_: Slide, panel, card
 
+**CoverSheet**:
+A full-viewport, click-driven lateral Sheet that slides in from the opposite edge of its trigger to present a deep-dive scrollytelling view, supporting deliberate top and bottom overscroll transitions.
+_Avoid_: Drawer, modal, readme sheet, side panel
+
 **TitleBand**:
 A full-width surface strip displaying a centered, scroll-revealed section heading above a section's main stage.
 _Avoid_: Title strip, heading banner, section header

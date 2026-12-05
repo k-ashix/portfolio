@@ -32,8 +32,8 @@ function resolveTargetInk(
   mutedInk: string,
   accentInk: string
 ): string {
-  const inkKey =
-    el.closest<HTMLElement>("[data-headline-ink]")?.dataset.headlineInk;
+  const inkKey = el.closest<HTMLElement>("[data-headline-ink]")?.dataset
+    .headlineInk;
   if (inkKey === "accent") return accentInk;
   if (inkKey === "muted") return mutedInk;
   return fgInk;
@@ -123,7 +123,9 @@ export function EngineeringMotion({
       const mutedInk = resolveThemeColor(root, "--theme-muted");
       const accentInk = resolveThemeColor(root, "--color-loader-accent");
 
-      const copyBlock = root.querySelector<HTMLElement>("[data-engineering-copy]");
+      const copyBlock = root.querySelector<HTMLElement>(
+        "[data-engineering-copy]"
+      );
       const lines = Array.from(
         root.querySelectorAll<HTMLElement>("[data-engineering-headline-line]")
       );
@@ -146,7 +148,8 @@ export function EngineeringMotion({
         }
       }
 
-      const projectGroups: { trigger: HTMLElement; targets: InkTarget[] }[] = [];
+      const projectGroups: { trigger: HTMLElement; targets: InkTarget[] }[] =
+        [];
       const projectCopies = Array.from(
         root.querySelectorAll<HTMLElement>("[data-engineering-project-copy]")
       );
@@ -200,13 +203,18 @@ export function EngineeringMotion({
         if (copyBlock && introTargets.length > 0) {
           const introTrigger =
             copyBlock.closest<HTMLElement>("[data-sheet-slot]") ?? copyBlock;
-          buildWaveTimeline(introTrigger, introTargets, "top 95%", "top 35%");
+          buildWaveTimeline(introTrigger, introTargets, "top 65%", "top 10%");
         }
         for (const group of projectGroups) {
           const projectTrigger =
             group.trigger.closest<HTMLElement>("[data-sheet-slot]") ??
             group.trigger;
-          buildWaveTimeline(projectTrigger, group.targets, "top 92%", "top 25%");
+          buildWaveTimeline(
+            projectTrigger,
+            group.targets,
+            "top 65%",
+            "top 10%"
+          );
         }
       }, root);
     };

@@ -1,0 +1,99 @@
+/* --- COVER SHEET FULL-VIEWPORT LATERAL SURFACE --- */
+
+.cover-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.45));
+}
+
+.cover-sheet-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 91;
+  width: 100%;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--theme-bg);
+  color: var(--theme-fg);
+  will-change: transform, opacity;
+}
+
+.cover-sheet-panel[data-cover-direction="from-right"] {
+  border-left: 1px solid
+    light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14));
+}
+
+.cover-sheet-panel[data-cover-direction="from-left"] {
+  border-right: 1px solid
+    light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14));
+}
+
+.cover-sheet-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.cover-sheet-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.cover-sheet-controls {
+  position: fixed;
+  top: clamp(4.75rem, 6vw, 6.75rem);
+  right: clamp(1.25rem, 4vw, 3rem);
+  z-index: 92;
+  pointer-events: auto;
+  transition:
+    transform 0.32s var(--ease-calm),
+    opacity 0.28s var(--ease-calm);
+}
+
+@media (max-width: 1023px) {
+  .cover-sheet-controls[data-hidden="true"] {
+    transform: translate3d(0, -140%, 0);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Subtle theme-aware boundary overscroll progress cues */
+.cover-sheet-edge-cue {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 93;
+  pointer-events: none;
+  background-color: var(--theme-fg);
+  opacity: 0.35;
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+.cover-sheet-edge-cue[data-edge="top"] {
+  top: 0;
+}
+
+.cover-sheet-edge-cue[data-edge="bottom"] {
+  bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-sheet-panel {
+    will-change: opacity;
+  }
+}
