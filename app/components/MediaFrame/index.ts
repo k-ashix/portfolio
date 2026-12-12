@@ -1,1 +1,6 @@
-export { MediaFrame, type MediaFrameProps } from "./lib/MediaFrame";
+export {
+  MediaFrame,
+  type MediaFrameCorners,
+  type MediaFrameFit,
+  type MediaFrameProps,
+} from "./lib/MediaFrame";

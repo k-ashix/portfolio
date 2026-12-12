@@ -101,7 +101,7 @@ function HowItsBuiltSection() {
           <MediaFrame
             src={ARCHITECTURE_DIAGRAM_SRC}
             alt="Edu Babu architecture diagram"
-            aspectClassName="aspect-[4/3]"
+            fit="natural"
             sizes="(min-width: 1024px) 44vw, 90vw"
             className="story-media-frameless"
           />

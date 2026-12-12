@@ -46,4 +46,85 @@ export const WORK_LINKS: Record<string, readonly StoryActionLink[]> = {
       href: "https://github.com/k-ashix/edu-babu/tree/main/releases",
     },
   ],
+  windhawk: [
+    {
+      label: "GitHub",
+      href: "https://github.com/k-ashix/ashix-windhawk-mods",
+    },
+    {
+      label: "Download",
+      href: "https://windhawk.net/mods",
+    },
+  ],
+};
+
+/** Per-case external links for the WindHawk CoverSheet story. */
+export const WINDHAWK_CASE_LINKS: Record<string, readonly StoryActionLink[]> = {
+  "auto-clean": [
+    {
+      label: "GitHub",
+      href: "https://github.com/k-ashix/ashix-windhawk-mods/tree/main/Auto_Clean",
+    },
+    {
+      label: "Windhawk",
+      href: "https://windhawk.net/mods/autoclean",
+    },
+  ],
+  "enhanced-alt-f4": [
+    {
+      label: "GitHub",
+      href: "https://github.com/k-ashix/ashix-windhawk-mods/tree/main/Enhanced%20Alt%2Bf4",
+    },
+    {
+      label: "Windhawk",
+    },
+  ],
+  "printscreen-quick-actions": [
+    {
+      label: "GitHub",
+      href: "https://github.com/k-ashix/ashix-windhawk-mods/tree/main/Print%20Screen%20Quick-Actions",
+    },
+    {
+      label: "Windhawk",
+    },
+  ],
+  "control-volume-knob": [
+    {
+      label: "GitHub",
+      href: "https://github.com/k-ashix/ashix-windhawk-mods/tree/main/Control%20Volume%20Knob",
+    },
+    {
+      label: "Windhawk",
+    },
+  ],
+  "taskbar-quick-pin": [
+    {
+      label: "GitHub",
+      href: "https://github.com/k-ashix/ashix-windhawk-mods/tree/main/Taskbar_Quick_Pin",
+    },
+    {
+      label: "Windhawk",
+      href: "https://windhawk.net/mods/taskbar-quick-pin",
+    },
+  ],
+  "not-net": [
+    {
+      label: "GitHub",
+      href: "https://github.com/k-ashix/ashix-windhawk-mods/tree/main/Not_Net",
+    },
+    {
+      label: "Windhawk",
+      href: "https://windhawk.net/mods/not-net",
+    },
+  ],
+  vision: [
+    {
+      label: "GitHub",
+      href: "https://github.com/k-ashix/ashix-windhawk-mods/tree/main/Vision",
+    },
+    {
+      label: "Windhawk",
+      href: "https://windhawk.net/mods/vision",
+    },
+  ],
 };

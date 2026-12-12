@@ -31,8 +31,8 @@ const emptySubscribe = () => () => {};
 const NAVBAR_SUPPRESS_ATTR = "data-navbar-suppress";
 const UNDERLYING_DRIFT_PX = 16;
 const UNDERLYING_DIM_OPACITY = 0.25;
-const ENTER_DURATION_S = 0.62;
-const EXIT_DURATION_S = 0.68;
+const ENTER_DURATION_S = 0.72;
+const EXIT_DURATION_S = 0.78;
 
 /**
  * Isolated Close control so scroll-driven hide/reveal never re-renders the
@@ -115,8 +115,9 @@ const CoverSheetBody = memo(function CoverSheetBody({
                 <MediaFrame
                   src={section.media.src}
                   alt={section.media.alt}
-                  aspectClassName="aspect-[16/9]"
+                  fit="natural"
                   sizes="(min-width: 1024px) 75vw, 92vw"
+                  className="story-media-frameless"
                 />
               </div>
             ) : null)}

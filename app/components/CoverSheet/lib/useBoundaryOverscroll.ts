@@ -3,16 +3,16 @@
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 
-const OVERSCROLL_THRESHOLD_PX = 260;
-const TOUCH_OVERSCROLL_THRESHOLD_PX = 120;
+const OVERSCROLL_THRESHOLD_PX = 300;
+const TOUCH_OVERSCROLL_THRESHOLD_PX = 140;
 /**
  * Minimum quiet gap (ms) after hitting a scroll boundary before overscroll
- * accumulation arms. Continuous wheel/trackpad inertia events (< 140ms apart)
+ * accumulation arms. Continuous wheel/trackpad inertia events (< 165ms apart)
  * from the scroll that landed on the boundary are ignored so momentum never
  * triggers an accidental exit.
  */
-const INERTIA_BREAK_MS = 140;
-const IDLE_RESET_MS = 350;
+const INERTIA_BREAK_MS = 165;
+const IDLE_RESET_MS = 420;
 const OPEN_GRACE_MS = 550;
 const BOUNDARY_EPSILON_PX = 2;
 

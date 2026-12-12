@@ -68,6 +68,12 @@
   pointer-events: none;
 }
 
+@media (max-width: 1023px) {
+  .cover-sheet-controls {
+    top: clamp(1rem, 2.5vw, 1.75rem);
+  }
+}
+
 /* Subtle theme-aware boundary overscroll progress cues */
 .cover-sheet-edge-cue {
   position: fixed;

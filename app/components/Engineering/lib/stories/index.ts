@@ -9,6 +9,7 @@ type StorySectionsLoader = () => Promise<readonly CoverSheetSection[]>;
  */
 const STORY_LOADERS: Record<string, StorySectionsLoader> = {
   "edu-babu": () => import("./eduBabu").then((mod) => mod.EDU_BABU_SECTIONS),
+  windhawk: () => import("./windhawk").then((mod) => mod.WINDHAWK_SECTIONS),
 };
 
 const storyCache = new Map<string, readonly CoverSheetSection[]>();

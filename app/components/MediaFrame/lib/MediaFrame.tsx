@@ -1,8 +1,11 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import "./MediaFrame.css";
 
 // --- PUBLIC TYPES ---
+
+export type MediaFrameFit = "cover" | "natural";
+export type MediaFrameCorners = "sharp" | "natural";
 
 export interface MediaFrameProps {
   /** Image source URL. Omit to render `fallback` or an outline-only placeholder. */
@@ -11,11 +14,27 @@ export interface MediaFrameProps {
   alt?: string;
   /** Responsive sizes hint passed to `next/image`. */
   sizes?: string;
-  /** Tailwind aspect-ratio utility class. Defaults to `"aspect-[4/3]"`. */
+  /** Tailwind aspect-ratio utility class used when `fit="cover"`. Defaults to `"aspect-[4/3]"`. */
   aspectClassName?: string;
+  /**
+   * Sizing mode:
+   * - `"cover"` (default): fixed `aspectClassName` box with `object-fit: cover` for `About` and `Engineering` `Sheet` cards.
+   * - `"natural"`: uncropped natural aspect ratio (`width: 100%; height: auto`) so `CoverSheet` story screenshots
+   *   keep their full content regardless of image dimensions.
+   */
+  fit?: MediaFrameFit;
+  /**
+   * Corner treatment:
+   * - `"sharp"` (default): enforces the portfolio's `0px` sharp-corner theme. When paired with `fit="natural"`,
+   *   trims ~3% uniformly via `--media-sharp-scale` (`1.06`) inside `overflow: hidden` so external PNGs with
+   *   baked-in rounded corners adapt cleanly to crisp `0px` corners without cropping into UI or altering aspect ratio.
+   * - `"natural"`: leaves the image unscaled (`scale(1)`) so any baked-in PNG corner radius remains untouched.
+   */
+  corners?: MediaFrameCorners;
   /** Optional fallback node rendered when `src` is omitted. */
   fallback?: ReactNode;
   className?: string;
+  style?: CSSProperties;
 }
 
 // --- PUBLIC TYPES (END) ---
@@ -30,15 +49,46 @@ export function MediaFrame({
   alt = "",
   sizes = "(min-width: 1024px) 42vw, 90vw",
   aspectClassName = "aspect-[4/3]",
+  fit = "cover",
+  corners = "sharp",
   fallback,
   className,
+  style,
 }: MediaFrameProps) {
   if (src) {
+    if (fit === "natural") {
+      return (
+        <div
+          data-media-fit="natural"
+          data-media-corners={corners}
+          style={style}
+          className={`media-frame-surface relative w-full overflow-hidden ${className ?? ""}`}
+        >
+          <Image
+            src={src}
+            alt={alt}
+            width={0}
+            height={0}
+            sizes={sizes}
+            className="h-auto w-full object-contain"
+          />
+        </div>
+      );
+    }
+
     return (
       <div
+        data-media-fit="cover"
+        data-media-corners={corners}
         className={`media-frame-surface relative w-full overflow-hidden ${aspectClassName} ${className ?? ""}`}
       >
-        <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes={sizes}
+          className="object-cover"
+        />
       </div>
     );
   }

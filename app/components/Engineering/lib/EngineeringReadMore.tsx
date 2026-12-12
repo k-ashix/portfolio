@@ -11,6 +11,7 @@ import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import { getCachedStorySections, hasStory, loadStorySections } from "./stories";
 import { StoryClosingFooter } from "./stories/StoryLayout";
 import { WORK_LINKS } from "./workLinks";
+import { WorkLinkIconRow } from "./WorkLinkIcons";
 
 export interface EngineeringReadMoreProps {
   workId: string;
@@ -129,11 +130,11 @@ export function EngineeringReadMore({
       if (pendingScrollTimerRef.current !== null) {
         window.clearTimeout(pendingScrollTimerRef.current);
       }
-      // Wait until CoverSheet clears halfway smoothly (~280ms) before gliding
+      // Wait until CoverSheet clears halfway smoothly (~330ms) before gliding
       // the underlying page to the next project sheet or post-stack section.
       pendingScrollTimerRef.current = window.setTimeout(() => {
-        scrollTo(nextTarget, { duration: 0.9 });
-      }, 280);
+        scrollTo(nextTarget, { duration: 1.05 });
+      }, 330);
     }
   }, [scrollTo]);
 
@@ -160,7 +161,7 @@ export function EngineeringReadMore({
   return (
     <div
       ref={anchorRef}
-      className="pt-2"
+      className="flex flex-wrap items-center gap-4 pt-2 sm:gap-5"
       onMouseEnter={handlePrefetch}
       onFocus={handlePrefetch}
     >
@@ -168,6 +169,14 @@ export function EngineeringReadMore({
         label={label}
         href={href}
         onClick={!href ? handleOpen : undefined}
+      />
+
+      <WorkLinkIconRow
+        links={WORK_LINKS[workId]}
+        workTitle={workTitle}
+        showDivider={false}
+        iconSize={26}
+        linkClassName="text-[var(--theme-fg)]"
       />
 
       {!href && (

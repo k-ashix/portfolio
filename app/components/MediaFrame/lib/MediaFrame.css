@@ -5,4 +5,33 @@
   border: 1px solid light-dark(rgba(0, 0, 0, 0.18), rgba(246, 245, 240, 0.18));
   border-radius: 0;
   color: var(--theme-muted);
+  pointer-events: none;
+}
+
+.media-frame-surface[data-media-fit="cover"] img {
+  object-fit: cover;
+}
+
+.media-frame-surface[data-media-fit="natural"] img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/*
+ * Controlled 0px sharp-corner adaptation for external PNGs (e.g. GitHub
+ * screenshots) that ship with baked-in rounded corners: a subtle uniform
+ * scale (default 1.06, ~3% per edge, overridable via --media-sharp-scale)
+ * inside `overflow: hidden` trims larger baked-in corner radii so all four
+ * corners render crisp 0px angles without distorting aspect ratio.
+ *
+ * Calibrated for assets with larger corner radii (such as WindHawk's `!Net.png`
+ * and `Vision.png`); do not lower `--media-sharp-scale` below `1.06` or
+ * replace `fit="natural"` with a fixed `aspect-*` crop, or rounded corners /
+ * UI edges on those screenshots will break.
+ */
+.media-frame-surface[data-media-fit="natural"][data-media-corners="sharp"] img {
+  transform: scale(var(--media-sharp-scale, 1.06))
+    translateX(var(--media-sharp-x, 0%));
+  transform-origin: center;
 }
