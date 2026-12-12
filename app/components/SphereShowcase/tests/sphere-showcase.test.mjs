@@ -8,7 +8,7 @@ import ts from "typescript";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT = path.resolve(__dirname, "../../..");
+const ROOT = path.resolve(__dirname, "../../../..");
 
 // --- NODE ESM LOADER FOR ENTRY-POINT TESTS ---
 registerHooks({
@@ -90,37 +90,43 @@ test("1. Public entry point exposes minimal plug-and-play Next.js surface", () =
   ]);
 });
 
-test("2. SSOT asset bundle, Next.js local font sources, and Draco decoder exist locally", () => {
+test("2. SphereShowcase 3D assets, Draco decoder, and numbered slides exist locally", () => {
   const required = [
-    "assets/fonts/FKScreamerLegacy-Upright.woff2",
-    "assets/fonts/Inter.woff2",
     "public/assets/sphere-showcase/models/headset.glb",
     "public/assets/sphere-showcase/hdr/studio_small_08_1k.hdr",
-    "public/draco/gltf/draco_decoder.wasm",
-    "public/draco/gltf/draco_wasm_wrapper.js",
-    "public/assets/sphere-showcase/slides/slide-01.jpg",
-    "public/assets/sphere-showcase/slides/slide-60.jpg",
-    "assets/evidence/laboiteaslides-sphere-analysis.json",
+    "public/assets/sphere-showcase/draco/draco_decoder.wasm",
+    "public/assets/sphere-showcase/draco/draco_wasm_wrapper.js",
+    "public/assets/sphere-showcase/slides/1.jpg",
+    "public/assets/sphere-showcase/slides/60.jpg",
   ];
   for (const rel of required) {
-    assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing required SSOT asset: ${rel}`);
+    assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing required asset: ${rel}`);
   }
-  assert.equal(SSOT_SLIDES.length, 60, "SSOT slide catalog must have 60 slides");
+  assert.equal(SSOT_SLIDES.length, 60, "Slide catalog must have 60 slides");
   assert.equal(SPHERE_DEFAULT_CONFIG.panelCount, 80, "Sphere panel count must be 80");
   assert.equal(SPHERE_DEFAULT_CONFIG.sphereRadius, 10, "Sphere radius must be 10");
-  assert.equal(SPHERE_DEFAULT_CONFIG.trackHeight, "340lvh", "Default track height must be 340lvh");
+  assert.equal(SPHERE_DEFAULT_CONFIG.trackHeight, "480svh", "Default track height must be 480svh");
+  assert.deepEqual(
+    SPHERE_DEFAULT_CONFIG.copy.introWords,
+    ["Innovations.", "Creations.", "Thinking."],
+    "Intro cycling words must match domain copy"
+  );
 });
 
-test("3. CSS uses token precedence (user font overrides built-in assets/fonts) with zero raw @font-face", () => {
-  const css = fs.readFileSync(path.join(ROOT, "components/SphereShowcase/sphere-showcase.css"), "utf-8");
-  assert.equal(css.includes("@font-face"), false, "CSS must not hardcode @font-face /assets/fonts URLs");
+test("3. CSS uses portfolio font tokens (--font-display, --font-editorial, --font-body) with zero raw @font-face", () => {
+  const css = fs.readFileSync(path.join(ROOT, "app/components/SphereShowcase/sphere-showcase.css"), "utf-8");
+  assert.equal(css.includes("@font-face"), false, "CSS must not hardcode @font-face rules");
   assert.ok(
-    css.includes("var(--ss-font-display, var(--ss-default-font-display"),
-    "Display font must prioritize user override over built-in local font"
+    css.includes("var(--ss-font-display, var(--font-display"),
+    "Display font must prioritize user override over portfolio --font-display"
   );
   assert.ok(
-    css.includes("var(--ss-font-body, var(--ss-default-font-body"),
-    "Body font must prioritize user override over built-in local font"
+    css.includes("var(--ss-font-editorial, var(--font-editorial"),
+    "Editorial font must prioritize user override over portfolio --font-editorial"
+  );
+  assert.ok(
+    css.includes("var(--ss-font-body, var(--font-body"),
+    "Body font must prioritize user override over portfolio --font-body"
   );
 });
 

@@ -39,10 +39,22 @@ export function SheetStackMotion({
     if (!root) return;
 
     const setNavbarSuppressed = (active: boolean) => {
+      const rootEl = document.documentElement;
+      const current = new Set(
+        (rootEl.getAttribute(NAVBAR_SUPPRESS_ATTR) ?? "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter((s) => s && s !== "true")
+      );
       if (active) {
-        document.documentElement.setAttribute(NAVBAR_SUPPRESS_ATTR, "true");
+        current.add("stack");
       } else {
-        document.documentElement.removeAttribute(NAVBAR_SUPPRESS_ATTR);
+        current.delete("stack");
+      }
+      if (current.size > 0) {
+        rootEl.setAttribute(NAVBAR_SUPPRESS_ATTR, Array.from(current).join(","));
+      } else {
+        rootEl.removeAttribute(NAVBAR_SUPPRESS_ATTR);
       }
     };
 
