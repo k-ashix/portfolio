@@ -14,7 +14,10 @@ const ROOT = path.resolve(__dirname, "../../../..");
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier.endsWith(".css")) {
-      return { shortCircuit: true, url: pathToFileURL(path.join(__dirname, "stub.css")).href };
+      return {
+        shortCircuit: true,
+        url: pathToFileURL(path.join(__dirname, "stub.css")).href,
+      };
     }
     if (specifier === "next/font/local") {
       return { shortCircuit: true, url: "virtual:next-font-local" };
@@ -39,7 +42,11 @@ registerHooks({
   },
   load(url, context, nextLoad) {
     if (url.endsWith("stub.css")) {
-      return { shortCircuit: true, format: "module", source: "export default {};" };
+      return {
+        shortCircuit: true,
+        format: "module",
+        source: "export default {};",
+      };
     }
     if (url === "virtual:next-font-local") {
       return {
@@ -64,7 +71,11 @@ registerHooks({
           jsx: ts.JsxEmit.ReactJSX,
         },
       });
-      return { shortCircuit: true, format: "module", source: transpiled.outputText };
+      return {
+        shortCircuit: true,
+        format: "module",
+        source: transpiled.outputText,
+      };
     }
     return nextLoad(url, context);
   },
@@ -72,11 +83,20 @@ registerHooks({
 // --- NODE ESM LOADER FOR ENTRY-POINT TESTS (END) ---
 
 const publicApi = await import("../index.ts");
-const { SphereShowcase, createSphereEngine, SPHERE_DEFAULT_CONFIG, SSOT_SLIDES } = publicApi;
+const {
+  SphereShowcase,
+  createSphereEngine,
+  SPHERE_DEFAULT_CONFIG,
+  SSOT_SLIDES,
+} = publicApi;
 
 test("1. Public entry point exposes minimal plug-and-play Next.js surface", () => {
   assert.equal(typeof SphereShowcase, "function", "Must export SphereShowcase");
-  assert.equal(typeof createSphereEngine, "function", "Must export createSphereEngine");
+  assert.equal(
+    typeof createSphereEngine,
+    "function",
+    "Must export createSphereEngine"
+  );
   assert.ok(SPHERE_DEFAULT_CONFIG, "Must export SPHERE_DEFAULT_CONFIG");
   assert.ok(Array.isArray(SSOT_SLIDES), "Must export SSOT_SLIDES");
 
@@ -100,22 +120,44 @@ test("2. SphereShowcase 3D assets, Draco decoder, and numbered slides exist loca
     "public/assets/sphere-showcase/slides/60.jpg",
   ];
   for (const rel of required) {
-    assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing required asset: ${rel}`);
+    assert.ok(
+      fs.existsSync(path.join(ROOT, rel)),
+      `Missing required asset: ${rel}`
+    );
   }
   assert.equal(SSOT_SLIDES.length, 60, "Slide catalog must have 60 slides");
-  assert.equal(SPHERE_DEFAULT_CONFIG.panelCount, 80, "Sphere panel count must be 80");
-  assert.equal(SPHERE_DEFAULT_CONFIG.sphereRadius, 10, "Sphere radius must be 10");
-  assert.equal(SPHERE_DEFAULT_CONFIG.trackHeight, "480svh", "Default track height must be 480svh");
+  assert.equal(
+    SPHERE_DEFAULT_CONFIG.panelCount,
+    80,
+    "Sphere panel count must be 80"
+  );
+  assert.equal(
+    SPHERE_DEFAULT_CONFIG.sphereRadius,
+    10,
+    "Sphere radius must be 10"
+  );
+  assert.equal(
+    SPHERE_DEFAULT_CONFIG.trackHeight,
+    "560svh",
+    "Default track height must be 560svh"
+  );
   assert.deepEqual(
     SPHERE_DEFAULT_CONFIG.copy.introWords,
-    ["Innovations.", "Creations.", "Thinking."],
+    ["Innovations.", "Thinking.", "Creations."],
     "Intro cycling words must match domain copy"
   );
 });
 
 test("3. CSS uses portfolio font tokens (--font-display, --font-editorial, --font-body) with zero raw @font-face", () => {
-  const css = fs.readFileSync(path.join(ROOT, "app/components/SphereShowcase/sphere-showcase.css"), "utf-8");
-  assert.equal(css.includes("@font-face"), false, "CSS must not hardcode @font-face rules");
+  const css = fs.readFileSync(
+    path.join(ROOT, "app/components/SphereShowcase/sphere-showcase.css"),
+    "utf-8"
+  );
+  assert.equal(
+    css.includes("@font-face"),
+    false,
+    "CSS must not hardcode @font-face rules"
+  );
   assert.ok(
     css.includes("var(--ss-font-display, var(--font-display"),
     "Display font must prioritize user override over portfolio --font-display"
@@ -148,15 +190,15 @@ test("4. createSphereEngine degrades cleanly without throwing when WebGL/DOM are
   const prevIO = globalThis.IntersectionObserver;
   const prevWindow = globalThis.window;
   globalThis.IntersectionObserver = class {
-    observe() { }
-    disconnect() { }
+    observe() {}
+    disconnect() {}
   };
   globalThis.window = {
     innerWidth: 1280,
     innerHeight: 800,
     devicePixelRatio: 1,
-    addEventListener() { },
-    removeEventListener() { },
+    addEventListener() {},
+    removeEventListener() {},
   };
 
   try {
@@ -165,7 +207,10 @@ test("4. createSphereEngine degrades cleanly without throwing when WebGL/DOM are
         webglError = reason;
       },
     });
-    assert.ok(webglError.length > 0, "Must report WebGL error when context cannot be created");
+    assert.ok(
+      webglError.length > 0,
+      "Must report WebGL error when context cannot be created"
+    );
     handle.setProgress(0.5);
     handle.setReducedMotion(true);
     handle.updateSlides(SSOT_SLIDES);

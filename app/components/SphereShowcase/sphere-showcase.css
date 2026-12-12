@@ -5,7 +5,10 @@
   overflow-x: clip;
   scrollbar-width: none;
   background-color: var(--theme-bg, #000000);
-  font-family: var(--ss-font-body, var(--font-body, var(--font-inter, system-ui, -apple-system, sans-serif)));
+  font-family: var(
+    --ss-font-body,
+    var(--font-body, var(--font-inter, system-ui, -apple-system, sans-serif))
+  );
 }
 
 .ss-sticky-viewport {
@@ -73,20 +76,38 @@
 }
 
 .ss-intro-title {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   margin-block: 0;
-  width: min(760px, 100%);
+  width: fit-content;
+  max-width: min(760px, 100%);
   text-align: center;
-  font-family: var(--ss-font-display, var(--font-display, var(--font-jost, sans-serif)));
-  pointer-events: none;
+  font-family: var(
+    --ss-font-display,
+    var(--font-display, var(--font-jost, sans-serif))
+  );
+  pointer-events: auto;
+  user-select: none;
+  cursor: default;
   will-change: transform, opacity, filter;
+}
+
+.ss-intro-title::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * clamp(64px, 11vh, 120px)) calc(-1 * clamp(80px, 10vw, 150px));
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: inherit;
 }
 
 .ss-intro-line {
   display: block;
   white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
 }
 
 .ss-intro-secondary {
@@ -115,10 +136,12 @@
   place-items: center;
   width: 100%;
   margin-top: clamp(6px, 0.9vh, 12px);
+  pointer-events: none;
 }
 
 .ss-intro-word-item {
   grid-area: 1 / 1;
+  pointer-events: none;
   will-change: transform, opacity, filter;
 }
 
@@ -137,6 +160,36 @@
   color: var(--ss-accent-violet, var(--color-loader-accent, #fa3600));
 }
 
+.ss-intro-glyph-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.ss-intro-glyph-spacer {
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ss-intro-glyph-flip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 200%;
+  line-height: inherit;
+  transform-origin: center center;
+  transform: translate3d(-50%, -50%, 0) scale(0.5);
+  transition: transform 500ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.ss-intro-title:hover .ss-intro-glyph-flip--x {
+  transform: translate3d(-50%, -50%, 0) scale(0.5) skewX(-22deg) scaleX(-1);
+}
+
+.ss-intro-title:hover .ss-intro-glyph-flip--y {
+  transform: translate3d(-50%, calc(-50% + 0.07em), 0) scale(0.5) rotate(180deg);
+}
+
 .ss-reveal-block {
   position: absolute;
   top: 54%;
@@ -152,7 +205,10 @@
 
 .ss-reveal-statement {
   margin: 0 0 clamp(20px, 3vw, 34px) 0;
-  font-family: var(--ss-font-body, var(--font-body, var(--font-inter, system-ui, -apple-system, sans-serif)));
+  font-family: var(
+    --ss-font-body,
+    var(--font-body, var(--font-inter, system-ui, -apple-system, sans-serif))
+  );
   font-size: clamp(1.65rem, 3vw, 3.1rem);
   font-weight: 400;
   line-height: 1.12;
@@ -189,7 +245,8 @@
 }
 
 .ss-cta-group:focus-visible {
-  outline: 2px solid var(--ss-accent-violet, var(--color-loader-accent, #fa3600));
+  outline: 2px solid
+    var(--ss-accent-violet, var(--color-loader-accent, #fa3600));
   outline-offset: 4px;
 }
 
@@ -205,7 +262,10 @@
   border-radius: 24px;
   background-color: var(--color-light-tone, #f6f5f0);
   color: #000000;
-  font-family: var(--ss-font-body, var(--font-body, var(--font-inter, system-ui, -apple-system, sans-serif)));
+  font-family: var(
+    --ss-font-body,
+    var(--font-body, var(--font-inter, system-ui, -apple-system, sans-serif))
+  );
   font-size: clamp(14px, 1.05vw, 15.5px);
   font-weight: 500;
   line-height: 1.4;
@@ -242,8 +302,16 @@
 
 .ss-cta-btn--round::before {
   background-image:
-    radial-gradient(ellipse 12.5% 50% at 37.5% 50%, var(--ss-accent-violet, var(--color-loader-accent, #fa3600)) 100%, transparent),
-    linear-gradient(90deg, transparent 37.5%, var(--ss-accent-violet, var(--color-loader-accent, #fa3600)) 0);
+    radial-gradient(
+      ellipse 12.5% 50% at 37.5% 50%,
+      var(--ss-accent-violet, var(--color-loader-accent, #fa3600)) 100%,
+      transparent
+    ),
+    linear-gradient(
+      90deg,
+      transparent 37.5%,
+      var(--ss-accent-violet, var(--color-loader-accent, #fa3600)) 0
+    );
   background-position: var(--ss-wipe-pos) 50%;
   background-size: 400% 100%;
   -webkit-mask-image:
@@ -261,8 +329,16 @@
 
 .ss-cta-btn--pill::before {
   background-image:
-    radial-gradient(ellipse 50% 12.5% at 50% 37.5%, var(--ss-accent-violet, var(--color-loader-accent, #fa3600)) 100%, transparent),
-    linear-gradient(180deg, transparent 37.5%, var(--ss-accent-violet, var(--color-loader-accent, #fa3600)) 0);
+    radial-gradient(
+      ellipse 50% 12.5% at 50% 37.5%,
+      var(--ss-accent-violet, var(--color-loader-accent, #fa3600)) 100%,
+      transparent
+    ),
+    linear-gradient(
+      180deg,
+      transparent 37.5%,
+      var(--ss-accent-violet, var(--color-loader-accent, #fa3600)) 0
+    );
   background-position: 50% var(--ss-wipe-pos);
   background-size: 100% 400%;
   -webkit-mask-image:
@@ -307,6 +383,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ss-intro-glyph-flip {
+    transition: none;
+  }
 
   .ss-reveal-word,
   .ss-cta-btn,

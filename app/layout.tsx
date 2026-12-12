@@ -8,8 +8,8 @@ import { SmoothScroll } from "@/app/components/ui/SmoothScroll";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
-  title: "Ashish Kumar — Portfolio",
-  description: "Portfolio of Ashish Kumar",
+  title: "Ashish | FDD | FDE",
+  description: "Portfolio of Ashish — FDD | FDE",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

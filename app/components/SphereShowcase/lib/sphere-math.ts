@@ -1,4 +1,8 @@
-import type { SphereShowcaseConfig, SphereShowcaseProps, SphereSlideItem } from "./types";
+import type {
+  SphereShowcaseConfig,
+  SphereShowcaseProps,
+  SphereSlideItem,
+} from "./types";
 import { RGB_SHIFT_SPHERE_AMOUNT, SPHERE_DEFAULT_CONFIG } from "./constants";
 
 // --- PURE MATH & MERGE HELPERS ---
@@ -8,35 +12,30 @@ export function clamp01(value: number): number {
 
 /**
  * Remaps normalized section scroll [0..1] to the 3D engine timeline [0..1]:
- * - [0.00..0.095] ("Innovations."): engine stays at 0 (headset offscreen below).
- * - [0.095..0.23] ("Creations."): solid headset rises heavily into frame [0..0.08].
- * - [0.23..0.42] ("Thinking." + depth recede): headset rises steadily to cover
- *   the screen [0.08..0.165] before the autoplay visor dive.
- * - [0.42..1.00]: visor dive -> 3D sphere -> statement reveal [0.165..1.00].
+ * - [0.00..0.085] ("Innovations." + initial blur): engine stays at 0 (headset offscreen below).
+ * - [0.085..0.44] ("Thinking." -> "Creations." hold -> depth recede):
+ *   seamless power curve (t^2.2) keeps the headset low in its moon phase while
+ *   "Thinking." and "Creations." are read, then sweeps smoothly up to cover [0..0.165]
+ *   before the autoplay visor dive.
+ * - [0.44..1.00]: visor dive -> 3D sphere -> statement reveal [0.165..1.00].
  */
-export const INTRO_HEADSET_START = 0.095;
-export const INTRO_CREATIONS_END = 0.23;
-export const INTRO_SCROLL_END = 0.42;
+export const INTRO_BLUR_START = 0.065;
+export const INTRO_HEADSET_START = 0.085;
+export const INTRO_CREATIONS_END = 0.255;
+export const INTRO_SCROLL_END = 0.44;
 export const ENGINE_CREATIONS_END = 0.08;
 export const ENGINE_INTRO_END = 0.165;
+const INTRO_HEADSET_POWER = 2.2;
 
 export function mapScrollToEngineProgress(scrollProgress: number): number {
   const p = clamp01(scrollProgress);
   if (p <= INTRO_HEADSET_START) {
     return 0;
   }
-  if (p <= INTRO_CREATIONS_END) {
-    return (
-      ((p - INTRO_HEADSET_START) / (INTRO_CREATIONS_END - INTRO_HEADSET_START)) *
-      ENGINE_CREATIONS_END
-    );
-  }
   if (p <= INTRO_SCROLL_END) {
-    return (
-      ENGINE_CREATIONS_END +
-      ((p - INTRO_CREATIONS_END) / (INTRO_SCROLL_END - INTRO_CREATIONS_END)) *
-        (ENGINE_INTRO_END - ENGINE_CREATIONS_END)
-    );
+    const t =
+      (p - INTRO_HEADSET_START) / (INTRO_SCROLL_END - INTRO_HEADSET_START);
+    return Math.pow(t, INTRO_HEADSET_POWER) * ENGINE_INTRO_END;
   }
   return (
     ENGINE_INTRO_END +
@@ -44,7 +43,11 @@ export function mapScrollToEngineProgress(scrollProgress: number): number {
   );
 }
 
-export function rangeProgress(progress: number, start: number, end: number): number {
+export function rangeProgress(
+  progress: number,
+  start: number,
+  end: number
+): number {
   if (end <= start) return progress >= end ? 1 : 0;
   return clamp01((progress - start) / (end - start));
 }
@@ -110,7 +113,10 @@ export function computeRgbShiftAmount(
   return sphereAmount * Math.min(fadeIn, fadeOut);
 }
 
-export function computeFibonacciLattice(count: number, radius: number): Float32Array {
+export function computeFibonacciLattice(
+  count: number,
+  radius: number
+): Float32Array {
   const positions = new Float32Array(count * 3);
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
   const denom = Math.max(1, count - 1);
@@ -127,11 +133,18 @@ export function computeFibonacciLattice(count: number, radius: number): Float32A
   return positions;
 }
 
-export function computePanelVertexZ(x: number, y: number, curvatureFactor: number = 0.1): number {
+export function computePanelVertexZ(
+  x: number,
+  y: number,
+  curvatureFactor: number = 0.1
+): number {
   return Math.sqrt(x * x + y * y) * curvatureFactor;
 }
 
-export function resolveSlideTextures(slides: SphereSlideItem[], slotCount: number): SphereSlideItem[] {
+export function resolveSlideTextures(
+  slides: SphereSlideItem[],
+  slotCount: number
+): SphereSlideItem[] {
   const source = slides.length > 0 ? slides : SPHERE_DEFAULT_CONFIG.slides;
   const result: SphereSlideItem[] = [];
   for (let i = 0; i < slotCount; i++) {
@@ -141,7 +154,10 @@ export function resolveSlideTextures(slides: SphereSlideItem[], slotCount: numbe
 }
 
 export function mergeSphereConfig(
-  props: Pick<SphereShowcaseProps, "config" | "slides" | "headsetModelUrl" | "hdrUrl">
+  props: Pick<
+    SphereShowcaseProps,
+    "config" | "slides" | "headsetModelUrl" | "hdrUrl"
+  >
 ): SphereShowcaseConfig {
   const base = SPHERE_DEFAULT_CONFIG;
   const cfg = props.config;
@@ -149,7 +165,8 @@ export function mergeSphereConfig(
     ...base,
     ...cfg,
     slides: props.slides ?? cfg?.slides ?? base.slides,
-    headsetModelUrl: props.headsetModelUrl ?? cfg?.headsetModelUrl ?? base.headsetModelUrl,
+    headsetModelUrl:
+      props.headsetModelUrl ?? cfg?.headsetModelUrl ?? base.headsetModelUrl,
     hdrUrl: props.hdrUrl ?? cfg?.hdrUrl ?? base.hdrUrl,
     copy: {
       ...base.copy,

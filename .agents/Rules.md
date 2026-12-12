@@ -18,6 +18,12 @@ This repository contains reusable, high-fidelity architectural user interface co
 - **Tone**: Professional, clear, and direct, reflecting senior software engineering standards.
 - **Jargon Ban**: Avoid artificial labeling, temporary milestones, or informal markers (e.g., `v1`, `v2`, `phase 1`, `bug 2`, `WIP`, `hack`, `quick fix`, or `migration note`).
 - **Code Clarity**: Self-documenting code with precise domain naming takes precedence over comment narratives.
+- **4-Option Gate (Critical Forks)**: Whenever a critical architecture, hook-target, UX, or safety decision is unstated, ask instead of guessing. Write questions in plain, human-friendly language with relatable real-world examples (never robotic tone), offering 4 ranked options plus a 5th custom slot:
+  1. **Recommended**: Best balance of safety, UX, and performance.
+  2. **Alternative**: Practical second approach.
+  3. **Another alternative**: Distinct trade-off (e.g., simpler scope or different hook).
+  4. **New way**: Challenge the premise or propose a novel native/hybrid approach.
+  5. **Custom**: User-supplied direction.
 
 ---
 
@@ -64,8 +70,9 @@ Every component directory within `components/` operates as a deep module:
   - Use established motion libraries (`gsap`) for animations and transitions. Never write custom hand-rolled CSS keyframe loops or custom `requestAnimationFrame` animation engines.
 - **Typography**:
   - Use the local `Jost` font family (`assets/fonts/jost/`), with weight `900` (`Jost-900-Black.ttf`) for Hero display typography.
-- G:\8_VS\Portfolio\app\components\TextReveal - only use this moudle when - explecatly - told- 
+- G:\8_VS\Portfolio\app\components\TextReveal - only use this moudle when - explecatly - told-
 - webkit scrollbars - always dissabled
+
 ---
 
 ## 5. Comment Formatting Guidelines

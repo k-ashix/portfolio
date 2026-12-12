@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,6 +14,7 @@ import Lenis from "lenis";
 
 import { createSphereEngine } from "./sphere-engine";
 import {
+  INTRO_BLUR_START,
   mapScrollToEngineProgress,
   mergeSphereConfig,
   rangeProgress,
@@ -20,13 +27,16 @@ if (typeof window !== "undefined") {
 
 const NAVBAR_SUPPRESS_ATTR = "data-navbar-suppress";
 
-// Seamless dive into the visor right after Word 3 ("Thinking.") recedes behind the rising headset
-const CUTSCENE_FORWARD_TRIGGER = 0.42;
+// Seamless dive into the visor right after Word 3 ("Creations.") recedes behind the rising headset
+const CUTSCENE_FORWARD_TRIGGER = 0.44;
 const CUTSCENE_FORWARD_TARGET = 0.61;
 const CUTSCENE_REVERSE_TRIGGER = 0.56;
-const CUTSCENE_REVERSE_TARGET = 0.30;
-const INTRO_EXIT_START = 0.31;
-const INTRO_EXIT_END = 0.42;
+const CUTSCENE_REVERSE_TARGET = 0.31;
+const INTRO_EXIT_START = 0.335;
+const INTRO_EXIT_END = 0.44;
+const WORD_SETTLE_BLUR_THRESHOLD = 0.8;
+const WORD_SETTLE_DELAY_MS = 220;
+const WORD_SETTLE_DURATION_S = 0.8;
 
 const FOCUS_WORD_WINDOWS: readonly {
   enterStart: number;
@@ -34,10 +44,72 @@ const FOCUS_WORD_WINDOWS: readonly {
   holdEnd: number;
   exitEnd: number;
 }[] = [
-  { enterStart: 0, enterEnd: 0, holdEnd: 0.06, exitEnd: 0.09 },
-  { enterStart: 0.092, enterEnd: 0.125, holdEnd: 0.195, exitEnd: 0.222 },
-  { enterStart: 0.224, enterEnd: 0.258, holdEnd: 1, exitEnd: 1 },
+  { enterStart: 0, enterEnd: 0, holdEnd: INTRO_BLUR_START, exitEnd: 0.125 },
+  { enterStart: 0.085, enterEnd: 0.145, holdEnd: 0.195, exitEnd: 0.255 },
+  { enterStart: 0.215, enterEnd: 0.275, holdEnd: 1, exitEnd: 1 },
 ];
+
+function smoothstep01(t: number): number {
+  const x = t < 0 ? 0 : t > 1 ? 1 : t;
+  return x * x * (3 - 2 * x);
+}
+
+function findBlurredWordSettleTarget(
+  scrollP: number,
+  wordCount: number
+): number | null {
+  const total = Math.max(1, wordCount);
+  if (total <= 1) return null;
+
+  for (let i = 0; i < total - 1; i++) {
+    const win = FOCUS_WORD_WINDOWS[i];
+    const nextWin = FOCUS_WORD_WINDOWS[i + 1];
+    if (!win || !nextWin) continue;
+
+    const exitProgress = smoothstep01(
+      rangeProgress(scrollP, win.holdEnd, win.exitEnd)
+    );
+    if (
+      exitProgress > WORD_SETTLE_BLUR_THRESHOLD &&
+      scrollP < nextWin.enterEnd - 0.002
+    ) {
+      return nextWin.enterEnd;
+    }
+  }
+  return null;
+}
+
+const INTRO_WORD_FLIPS: Record<string, { index: number; axis: "x" | "y" }> = {
+  "Innovations.": { index: 1, axis: "x" },
+  "Thinking.": { index: 4, axis: "x" },
+  "Creations.": { index: 5, axis: "y" },
+};
+
+function renderIntroWord(word: string): React.ReactNode {
+  const spec = INTRO_WORD_FLIPS[word];
+  if (!spec || spec.index < 0 || spec.index >= word.length) {
+    return word;
+  }
+
+  const before = word.slice(0, spec.index);
+  const glyph = word[spec.index];
+  const after = word.slice(spec.index + 1);
+
+  return (
+    <span aria-hidden="true">
+      {before}
+      <span className="ss-intro-glyph-wrap">
+        <span className="ss-intro-glyph-spacer">{glyph}</span>
+        <span
+          className={`ss-intro-glyph-flip ss-intro-glyph-flip--${spec.axis}`}
+        >
+          {glyph}
+        </span>
+      </span>
+      {after}
+    </span>
+  );
+}
 
 function isInternalRoute(href: string, target?: "_self" | "_blank"): boolean {
   return href.startsWith("/") && target !== "_blank";
@@ -148,117 +220,154 @@ export function SphereShowcase({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // Imperative DOM choreography with phase gating to skip writes for hidden layers
-  const applyDomChoreography = useCallback((scrollP: number, engineP: number) => {
-    onProgressRef.current?.(scrollP);
-    const reduced = reducedMotionRef.current;
+  const settledWordStateRef = useRef<{
+    anchorScrollP: number;
+    targetP: number;
+    currentP: number;
+  } | null>(null);
 
-    const darkBackdrop = darkBackdropRef.current;
-    if (darkBackdrop) {
-      const darkAlpha = rangeProgress(engineP, 0.18, 0.25);
-      if (Math.abs(darkAlpha - lastDarkAlphaRef.current) > 1e-4) {
-        lastDarkAlphaRef.current = darkAlpha;
-        darkBackdrop.style.opacity = darkAlpha.toFixed(3);
+  const applyIntroWords = useCallback((wordP: number) => {
+    const reduced = reducedMotionRef.current;
+    const total = Math.max(1, introWordCountRef.current);
+
+    for (let i = 0; i < total; i++) {
+      const span = introWordRefs.current[i];
+      if (!span) continue;
+
+      if (total === 1) {
+        span.style.opacity = "1";
+        span.style.transform = "translate3d(0, 0, 0) scale(1)";
+        span.style.filter = "none";
+        continue;
+      }
+
+      const win = FOCUS_WORD_WINDOWS[i] ?? {
+        enterStart: (i / total) * INTRO_EXIT_START,
+        enterEnd: (i / total) * INTRO_EXIT_START + 0.032,
+        holdEnd: ((i + 1) / total) * INTRO_EXIT_START - 0.028,
+        exitEnd: ((i + 1) / total) * INTRO_EXIT_START,
+      };
+
+      const enterProgress =
+        i === 0
+          ? 1
+          : smoothstep01(rangeProgress(wordP, win.enterStart, win.enterEnd));
+      const exitProgress =
+        i === total - 1
+          ? 0
+          : smoothstep01(rangeProgress(wordP, win.holdEnd, win.exitEnd));
+      const alpha = Math.min(enterProgress, 1 - exitProgress);
+
+      if (reduced) {
+        span.style.opacity = alpha.toFixed(3);
+        span.style.transform = "translate3d(0, 0, 0) scale(1)";
+        span.style.filter = "none";
+      } else {
+        const blurPx = (1 - alpha) * 8;
+        const wordScale = 1 + (1 - enterProgress) * 0.02 - exitProgress * 0.03;
+        span.style.opacity = alpha.toFixed(3);
+        span.style.transform = `translate3d(0, 0, 0) scale(${wordScale.toFixed(4)})`;
+        span.style.filter =
+          blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : "none";
       }
     }
+  }, []);
 
-    const titleEl = titleRef.current;
-    if (titleEl) {
-      const exitT = rangeProgress(scrollP, INTRO_EXIT_START, INTRO_EXIT_END);
-      const titleAlpha = 1 - exitT;
-      const hidden = titleAlpha <= 0.01;
-      if (!hidden || !lastTitleHiddenRef.current) {
-        // Cinema depth recede (matching see text.mp4): stay anchored at center and
-        // quietly soften into the dark depth as the heavy headset rises in front.
-        const breathT = rangeProgress(scrollP, 0, INTRO_EXIT_START);
-        const scale = reduced ? 1 : 1 - 0.015 * breathT - 0.045 * exitT;
-        const exitBlurPx = reduced ? 0 : exitT * 6;
-        titleEl.style.opacity = titleAlpha.toFixed(3);
-        titleEl.style.visibility = hidden ? "hidden" : "visible";
-        titleEl.style.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(4)})`;
-        titleEl.style.filter = exitBlurPx > 0.05 ? `blur(${exitBlurPx.toFixed(2)}px)` : "none";
-        lastTitleHiddenRef.current = hidden;
-      }
+  // Imperative DOM choreography with phase gating to skip writes for hidden layers
+  const applyDomChoreography = useCallback(
+    (scrollP: number, engineP: number) => {
+      onProgressRef.current?.(scrollP);
+      const reduced = reducedMotionRef.current;
 
-      if (!hidden) {
-        const total = Math.max(1, introWordCountRef.current);
-
-        for (let i = 0; i < total; i++) {
-          const span = introWordRefs.current[i];
-          if (!span) continue;
-
-          if (total === 1) {
-            span.style.opacity = "1";
-            span.style.transform = "translate3d(0, 0, 0) scale(1)";
-            span.style.filter = "none";
-            continue;
-          }
-
-          const win = FOCUS_WORD_WINDOWS[i] ?? {
-            enterStart: (i / total) * INTRO_EXIT_START,
-            enterEnd: (i / total) * INTRO_EXIT_START + 0.032,
-            holdEnd: ((i + 1) / total) * INTRO_EXIT_START - 0.028,
-            exitEnd: ((i + 1) / total) * INTRO_EXIT_START,
-          };
-
-          const enterProgress =
-            i === 0 ? 1 : rangeProgress(scrollP, win.enterStart, win.enterEnd);
-          const exitProgress =
-            i === total - 1 ? 0 : rangeProgress(scrollP, win.holdEnd, win.exitEnd);
-          const alpha = Math.min(enterProgress, 1 - exitProgress);
-
-          if (reduced) {
-            span.style.opacity = alpha.toFixed(3);
-            span.style.transform = "translate3d(0, 0, 0) scale(1)";
-            span.style.filter = "none";
-          } else {
-            const blurPx = (1 - alpha) * 8;
-            const wordScale = 1 + (1 - enterProgress) * 0.02 - exitProgress * 0.03;
-            span.style.opacity = alpha.toFixed(3);
-            span.style.transform = `translate3d(0, 0, 0) scale(${wordScale.toFixed(4)})`;
-            span.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : "none";
-          }
+      const darkBackdrop = darkBackdropRef.current;
+      if (darkBackdrop) {
+        const darkAlpha = rangeProgress(engineP, 0.18, 0.25);
+        if (Math.abs(darkAlpha - lastDarkAlphaRef.current) > 1e-4) {
+          lastDarkAlphaRef.current = darkAlpha;
+          darkBackdrop.style.opacity = darkAlpha.toFixed(3);
         }
       }
-    }
 
-    const revealWrap = revealWrapRef.current;
-    const revealVisible = engineP >= 0.69;
-    const prevRevealVisible = lastRevealVisibleRef.current;
-    if (revealWrap && revealVisible !== prevRevealVisible) {
-      revealWrap.style.opacity = revealVisible ? "1" : "0";
-      revealWrap.style.visibility = revealVisible ? "visible" : "hidden";
-      revealWrap.classList.toggle("is-active", revealVisible);
-    }
+      const titleEl = titleRef.current;
+      if (titleEl) {
+        const exitT = rangeProgress(scrollP, INTRO_EXIT_START, INTRO_EXIT_END);
+        const titleAlpha = 1 - exitT;
+        const hidden = titleAlpha <= 0.01;
+        if (!hidden || !lastTitleHiddenRef.current) {
+          // Cinema depth recede (matching see text.mp4): stay anchored at center and
+          // quietly soften into the dark depth as the heavy headset rises in front.
+          const breathT = rangeProgress(scrollP, 0, INTRO_EXIT_START);
+          const scale = reduced ? 1 : 1 - 0.015 * breathT - 0.045 * exitT;
+          const exitBlurPx = reduced ? 0 : exitT * 6;
+          titleEl.style.opacity = titleAlpha.toFixed(3);
+          titleEl.style.visibility = hidden ? "hidden" : "visible";
+          titleEl.style.pointerEvents = hidden ? "none" : "auto";
+          titleEl.style.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(4)})`;
+          titleEl.style.filter =
+            exitBlurPx > 0.05 ? `blur(${exitBlurPx.toFixed(2)}px)` : "none";
+          lastTitleHiddenRef.current = hidden;
+        }
 
-    if (revealVisible || prevRevealVisible) {
-      const wordTotal = Math.max(1, wordRefs.current.length);
-      for (let i = 0; i < wordRefs.current.length; i++) {
-        const span = wordRefs.current[i];
-        if (!span) continue;
-        const wordStart = 0.70 + (i / wordTotal) * 0.15;
-        const wordAlpha = rangeProgress(engineP, wordStart, wordStart + 0.045);
-        const wordY = reduced ? 0 : (1 - wordAlpha) * 10;
-        const settled = engineP >= wordStart + 0.06;
-        span.style.opacity = wordAlpha.toFixed(3);
-        span.style.transform = `translate3d(0, ${wordY.toFixed(2)}px, 0)`;
-        span.style.color = settled
-          ? mutedInkRef.current
-          : "var(--color-light-tone, #f6f5f0)";
+        if (!hidden) {
+          let effectiveWordP = scrollP;
+          const settled = settledWordStateRef.current;
+          if (settled) {
+            if (
+              scrollP >= settled.targetP ||
+              scrollP < settled.anchorScrollP - 0.005
+            ) {
+              settledWordStateRef.current = null;
+            } else {
+              effectiveWordP = Math.max(scrollP, settled.currentP);
+            }
+          }
+          applyIntroWords(effectiveWordP);
+        }
       }
 
-      const ctaWrap = ctaWrapRef.current;
-      if (ctaWrap) {
-        const ctaAlpha = rangeProgress(engineP, 0.78, 0.90);
-        const ctaY = reduced ? 0 : 14 * (1 - ctaAlpha);
-        ctaWrap.style.opacity = ctaAlpha.toFixed(3);
-        ctaWrap.style.pointerEvents = ctaAlpha > 0.25 ? "auto" : "none";
-        ctaWrap.style.transform = `translate3d(0, ${ctaY.toFixed(2)}px, 0)`;
+      const revealWrap = revealWrapRef.current;
+      const revealVisible = engineP >= 0.69;
+      const prevRevealVisible = lastRevealVisibleRef.current;
+      if (revealWrap && revealVisible !== prevRevealVisible) {
+        revealWrap.style.opacity = revealVisible ? "1" : "0";
+        revealWrap.style.visibility = revealVisible ? "visible" : "hidden";
+        revealWrap.classList.toggle("is-active", revealVisible);
       }
-    }
 
-    lastRevealVisibleRef.current = revealVisible;
-  }, []);
+      if (revealVisible || prevRevealVisible) {
+        const wordTotal = Math.max(1, wordRefs.current.length);
+        for (let i = 0; i < wordRefs.current.length; i++) {
+          const span = wordRefs.current[i];
+          if (!span) continue;
+          const wordStart = 0.7 + (i / wordTotal) * 0.15;
+          const wordAlpha = rangeProgress(
+            engineP,
+            wordStart,
+            wordStart + 0.045
+          );
+          const wordY = reduced ? 0 : (1 - wordAlpha) * 10;
+          const settled = engineP >= wordStart + 0.06;
+          span.style.opacity = wordAlpha.toFixed(3);
+          span.style.transform = `translate3d(0, ${wordY.toFixed(2)}px, 0)`;
+          span.style.color = settled
+            ? mutedInkRef.current
+            : "var(--color-light-tone, #f6f5f0)";
+        }
+
+        const ctaWrap = ctaWrapRef.current;
+        if (ctaWrap) {
+          const ctaAlpha = rangeProgress(engineP, 0.78, 0.9);
+          const ctaY = reduced ? 0 : 14 * (1 - ctaAlpha);
+          ctaWrap.style.opacity = ctaAlpha.toFixed(3);
+          ctaWrap.style.pointerEvents = ctaAlpha > 0.25 ? "auto" : "none";
+          ctaWrap.style.transform = `translate3d(0, ${ctaY.toFixed(2)}px, 0)`;
+        }
+      }
+
+      lastRevealVisibleRef.current = revealVisible;
+    },
+    [applyIntroWords]
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -305,8 +414,68 @@ export function SphereShowcase({
     let cutsceneCooldownUntil = 0;
     let cutsceneDirection: 1 | -1 = 1;
     let lastProgress = 0;
+    let wordSettleTimer: ReturnType<typeof setTimeout> | null = null;
+    let wordSettleTween: gsap.core.Tween | null = null;
+
+    function cancelWordSettle() {
+      if (wordSettleTimer !== null) {
+        clearTimeout(wordSettleTimer);
+        wordSettleTimer = null;
+      }
+      if (wordSettleTween) {
+        wordSettleTween.kill();
+        wordSettleTween = null;
+      }
+    }
+
+    function launchWordSettle(fromP: number, targetP: number) {
+      if (
+        reducedMotionRef.current ||
+        typeof controlledProgressRef.current === "number"
+      ) {
+        return;
+      }
+      cancelWordSettle();
+
+      const startP = Math.max(
+        fromP,
+        settledWordStateRef.current?.currentP ?? fromP
+      );
+      if (startP >= targetP - 0.001) return;
+
+      const proxy = { p: startP };
+      settledWordStateRef.current = {
+        anchorScrollP: fromP,
+        targetP,
+        currentP: startP,
+      };
+
+      wordSettleTween = gsap.to(proxy, {
+        p: targetP,
+        duration: WORD_SETTLE_DURATION_S,
+        ease: "sine.inOut",
+        onUpdate: () => {
+          if (settledWordStateRef.current) {
+            settledWordStateRef.current.currentP = proxy.p;
+          }
+          if (!lastTitleHiddenRef.current) {
+            applyIntroWords(proxy.p);
+          }
+        },
+        onComplete: () => {
+          wordSettleTween = null;
+          if (settledWordStateRef.current) {
+            settledWordStateRef.current.currentP = targetP;
+          }
+          if (!lastTitleHiddenRef.current) {
+            applyIntroWords(targetP);
+          }
+        },
+      });
+    }
 
     function cancelCutscene() {
+      cancelWordSettle();
       if (cutsceneTween) {
         cutsceneTween.kill();
         cutsceneTween = null;
@@ -324,6 +493,7 @@ export function SphereShowcase({
         return;
       }
       cancelCutscene();
+      settledWordStateRef.current = null;
 
       const rect = track.getBoundingClientRect();
       const trackTop = window.scrollY + rect.top;
@@ -340,13 +510,17 @@ export function SphereShowcase({
         duration: 1.15,
         ease: "power2.inOut",
         onUpdate: () => {
-          const activeLenis = lenisInstance ?? Lenis.get(document.documentElement);
+          const activeLenis =
+            lenisInstance ?? Lenis.get(document.documentElement);
           if (activeLenis) {
             activeLenis.scrollTo(proxy.y, { immediate: true });
           } else {
             window.scrollTo(0, proxy.y);
           }
-          const cutsceneP = Math.max(0, Math.min(1, (proxy.y - trackTop) / scrollable));
+          const cutsceneP = Math.max(
+            0,
+            Math.min(1, (proxy.y - trackTop) / scrollable)
+          );
           const mappedP = mapScrollToEngineProgress(cutsceneP);
           engine.setProgress(mappedP, true);
           applyDomChoreography(cutsceneP, mappedP);
@@ -365,6 +539,7 @@ export function SphereShowcase({
     }
 
     function handleWheelOverride(e: WheelEvent) {
+      cancelWordSettle();
       if (!cutsceneActive) return;
       const elapsed = performance.now() - cutsceneStartedAt;
       if (elapsed < 320) return;
@@ -381,6 +556,7 @@ export function SphereShowcase({
 
     let touchStartY = 0;
     function handleTouchStart(e: TouchEvent) {
+      cancelWordSettle();
       touchStartY = e.touches[0]?.clientY ?? 0;
     }
     function handleTouchMove(e: TouchEvent) {
@@ -431,7 +607,10 @@ export function SphereShowcase({
         current.delete("sphere");
       }
       if (current.size > 0) {
-        rootEl.setAttribute(NAVBAR_SUPPRESS_ATTR, Array.from(current).join(","));
+        rootEl.setAttribute(
+          NAVBAR_SUPPRESS_ATTR,
+          Array.from(current).join(",")
+        );
       } else {
         rootEl.removeAttribute(NAVBAR_SUPPRESS_ATTR);
       }
@@ -456,15 +635,21 @@ export function SphereShowcase({
       end: "bottom bottom",
       scrub: true,
       onUpdate: (self) => {
-        if (typeof controlledProgressRef.current === "number" || cutsceneActive) return;
+        if (typeof controlledProgressRef.current === "number" || cutsceneActive)
+          return;
+        cancelWordSettle();
         const p = self.progress;
+        const movingForward = p > lastProgress;
         const mappedP = mapScrollToEngineProgress(p);
         engine.setProgress(mappedP);
         applyDomChoreography(p, mappedP);
 
-        if (!reducedMotionRef.current && performance.now() >= cutsceneCooldownUntil) {
+        if (
+          !reducedMotionRef.current &&
+          performance.now() >= cutsceneCooldownUntil
+        ) {
           const movingForwardIntoBridge =
-            p > lastProgress &&
+            movingForward &&
             p >= CUTSCENE_FORWARD_TRIGGER &&
             p < CUTSCENE_REVERSE_TRIGGER &&
             lastProgress < CUTSCENE_REVERSE_TRIGGER;
@@ -478,6 +663,23 @@ export function SphereShowcase({
             launchCutscene(CUTSCENE_FORWARD_TARGET, 1);
           } else if (movingBackwardIntoBridge) {
             launchCutscene(CUTSCENE_REVERSE_TARGET, -1);
+          } else if (
+            movingForward &&
+            self.isActive &&
+            p < CUTSCENE_FORWARD_TRIGGER
+          ) {
+            const settleTarget = findBlurredWordSettleTarget(
+              p,
+              introWordCountRef.current
+            );
+            if (settleTarget !== null) {
+              wordSettleTimer = setTimeout(() => {
+                wordSettleTimer = null;
+                if (!cutsceneActive) {
+                  launchWordSettle(p, settleTarget);
+                }
+              }, WORD_SETTLE_DELAY_MS);
+            }
           }
         }
         lastProgress = p;
@@ -526,6 +728,7 @@ export function SphereShowcase({
     mergedConfig.hdrUrl,
     mergedConfig.dracoDecoderPath,
     smoothScroll,
+    applyIntroWords,
     applyDomChoreography,
   ]);
 
@@ -553,11 +756,7 @@ export function SphereShowcase({
     applyDomChoreography(controlledProgress, mapped);
   }, [controlledProgress, applyDomChoreography]);
 
-  const trackClasses = [
-    "ss-immersion-track",
-    fonts?.className ?? "",
-    className,
-  ]
+  const trackClasses = ["ss-immersion-track", fonts?.className ?? "", className]
     .filter(Boolean)
     .join(" ");
 
@@ -585,7 +784,11 @@ export function SphereShowcase({
           stroke="currentColor"
           strokeWidth="1.6"
         >
-          <path d="M4.5 2.5L8 6L4.5 9.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M4.5 2.5L8 6L4.5 9.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </span>
       <span className="ss-cta-btn ss-cta-btn--pill">
@@ -603,14 +806,19 @@ export function SphereShowcase({
       style={trackStyle}
     >
       <div
-        className={`ss-sticky-viewport ${canvasMode === "fixed" ? "ss-sticky-viewport--fixed" : ""
-          }`}
+        className={`ss-sticky-viewport ${
+          canvasMode === "fixed" ? "ss-sticky-viewport--fixed" : ""
+        }`}
       >
         {/* Layer 0: Theme backdrop (with Light-Shade paper texture) fading to black for sphere */}
         <div className="ss-backdrop-light" aria-hidden="true">
           <div className="paper-texture pointer-events-none absolute inset-0" />
         </div>
-        <div ref={darkBackdropRef} className="ss-backdrop-dark" aria-hidden="true" />
+        <div
+          ref={darkBackdropRef}
+          className="ss-backdrop-dark"
+          aria-hidden="true"
+        />
 
         {/* Layer 1: Centered intro headline cycles calm 3-word reveal before headset dive */}
         <div ref={introStageRef} className="ss-intro-stage">
@@ -628,9 +836,10 @@ export function SphereShowcase({
                   ref={(el) => {
                     introWordRefs.current[index] = el;
                   }}
+                  aria-label={INTRO_WORD_FLIPS[word] ? word : undefined}
                   className="ss-intro-primary-word ss-intro-line ss-intro-word-item"
                 >
-                  {word}
+                  {renderIntroWord(word)}
                 </em>
               ))}
             </span>
@@ -639,9 +848,13 @@ export function SphereShowcase({
 
         {/* Layer 2: Transparent WebGL canvas renders 3D headset and sphere above intro headline */}
         {!webglUnsupported ? (
-          <canvas ref={canvasRef} className="ss-webgl-canvas" aria-hidden="true" />
+          <canvas
+            ref={canvasRef}
+            className="ss-webgl-canvas"
+            aria-hidden="true"
+          />
         ) : (
-          fallback ?? <div className="ss-webgl-fallback" aria-hidden="true" />
+          (fallback ?? <div className="ss-webgl-fallback" aria-hidden="true" />)
         )}
 
         {/* Layer 3: Outro reveal statement and CTA */}
@@ -663,7 +876,10 @@ export function SphereShowcase({
           </p>
 
           <div ref={ctaWrapRef} className="ss-cta-wrap">
-            {isInternalRoute(mergedConfig.copy.ctaHref, mergedConfig.copy.ctaTarget) ? (
+            {isInternalRoute(
+              mergedConfig.copy.ctaHref,
+              mergedConfig.copy.ctaTarget
+            ) ? (
               <Link href={mergedConfig.copy.ctaHref} className="ss-cta-group">
                 {ctaContent}
               </Link>
@@ -671,7 +887,11 @@ export function SphereShowcase({
               <a
                 href={mergedConfig.copy.ctaHref}
                 target={mergedConfig.copy.ctaTarget}
-                rel={mergedConfig.copy.ctaTarget === "_blank" ? "noopener noreferrer" : undefined}
+                rel={
+                  mergedConfig.copy.ctaTarget === "_blank"
+                    ? "noopener noreferrer"
+                    : undefined
+                }
                 className="ss-cta-group"
               >
                 {ctaContent}

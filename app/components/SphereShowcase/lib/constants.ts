@@ -14,7 +14,7 @@ export const SSOT_SLIDES: SphereSlideItem[] = Array.from(
       src: `/assets/sphere-showcase/slides/${num}.jpg`,
       alt: `Showcase slide ${num}`,
     };
-  },
+  }
 );
 // --- SSOT SLIDE INVENTORY (END) ---
 
@@ -28,10 +28,10 @@ export const DATA_CAMERA_3D = {
 };
 
 export const DATA_VR_MASK_3D = {
-  p0: [17, -34, 0] as const,
+  p0: [17, -42, 0] as const,
   r0: [0, 0, Math.PI / 2 - 0.32] as const,
   s0: [50, 50, 50] as const,
-  p1: [4, -18, 0.18] as const,
+  p1: [4, -21, 0.18] as const,
   r1: [0, 0, Math.PI / 2 - 0.48] as const,
   p2: [-10.5, -2.1, 0.35] as const,
   r2: [0, 0, 0] as const,
@@ -69,7 +69,7 @@ export const SPHERE_DEFAULT_CONFIG: SphereShowcaseConfig = {
   copy: {
     introPrimary: "ENTER THE WORLD",
     introAccent: "OF MY",
-    introWords: ["Innovations.", "Creations.", "Thinking."],
+    introWords: ["Innovations.", "Thinking.", "Creations."],
     revealStatement:
       "Every system, interface, and experiment built to push ideas into reality.",
     ctaLabel: "Explore Engineering",
@@ -84,7 +84,7 @@ export const SPHERE_DEFAULT_CONFIG: SphereShowcaseConfig = {
     accentViolet: "var(--color-loader-accent, #fa3600)",
     mutedInk: "rgba(246, 245, 240, 0.72)",
   },
-  trackHeight: "480svh",
+  trackHeight: "560svh",
   rgbShiftSphereAmount: RGB_SHIFT_SPHERE_AMOUNT,
   panelCount: 80,
   sphereRadius: 10,

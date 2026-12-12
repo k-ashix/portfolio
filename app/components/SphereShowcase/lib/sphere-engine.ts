@@ -23,7 +23,6 @@ import {
   computeMouseParallaxAngle,
   computePanelVertexZ,
   computeRgbShiftAmount,
-  easeInOutCubic,
   easeInQuad,
   easeOutQuad,
   lerpTuple3,
@@ -31,7 +30,11 @@ import {
   rangeProgress,
   resolveSlideTextures,
 } from "./sphere-math";
-import type { SphereEngineHandle, SphereShowcaseConfig, SphereSlideItem } from "./types";
+import type {
+  SphereEngineHandle,
+  SphereShowcaseConfig,
+  SphereSlideItem,
+} from "./types";
 
 // --- INTERNAL TYPES ---
 interface EngineCallbacks {
@@ -40,7 +43,14 @@ interface EngineCallbacks {
   visibilityTarget?: HTMLElement | null;
 }
 
-const TEXTURE_SLOTS = ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "emissiveMap"] as const;
+const TEXTURE_SLOTS = [
+  "map",
+  "normalMap",
+  "roughnessMap",
+  "metalnessMap",
+  "aoMap",
+  "emissiveMap",
+] as const;
 // --- INTERNAL TYPES (END) ---
 
 // --- THREE.JS SPHERE ENGINE ---
@@ -83,7 +93,9 @@ export function createSphereEngine(
   let isInRenderZone = initialBounds.renderZone;
   let isInCoreViewport = initialBounds.core;
   let isTabVisible =
-    typeof document === "undefined" ? true : document.visibilityState === "visible";
+    typeof document === "undefined"
+      ? true
+      : document.visibilityState === "visible";
 
   let targetProgress = 0;
   let currentProgress = 0;
@@ -117,7 +129,10 @@ export function createSphereEngine(
   let sphereGroup: THREE.Group | null = null;
   let panelGeometry: THREE.PlaneGeometry | null = null;
   let lattice: Float32Array | null = null;
-  const panelMeshes: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>[] = [];
+  const panelMeshes: THREE.Mesh<
+    THREE.PlaneGeometry,
+    THREE.MeshStandardMaterial
+  >[] = [];
   let placeholderPanelMaterial: THREE.MeshStandardMaterial | null = null;
   const materialByUrl = new Map<string, THREE.MeshStandardMaterial>();
   let activePanelMaterials: THREE.MeshStandardMaterial[] = [];
@@ -134,10 +149,14 @@ export function createSphereEngine(
   let visorMaterial: THREE.MeshPhysicalMaterial | null = null;
   let lastHeadsetTransparent = false;
 
-  const getIsMobile = () => typeof window !== "undefined" && window.innerWidth < 768;
+  const getIsMobile = () =>
+    typeof window !== "undefined" && window.innerWidth < 768;
   const getDpr = () => {
     const cap = getIsMobile() ? 1.5 : 2;
-    return Math.min(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1, cap);
+    return Math.min(
+      typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1,
+      cap
+    );
   };
 
   const getSize = () => {
@@ -239,7 +258,8 @@ export function createSphereEngine(
 
       for (let i = 0; i < panelMeshes.length; i++) {
         const slide = resolved[i];
-        const pooledMat = materialByUrl.get(slide.src) ?? placeholderPanelMaterial!;
+        const pooledMat =
+          materialByUrl.get(slide.src) ?? placeholderPanelMaterial!;
         panelMeshes[i].material = pooledMat;
       }
 
@@ -258,7 +278,9 @@ export function createSphereEngine(
       }
 
       activePanelMaterials =
-        nextActiveMaterials.length > 0 ? nextActiveMaterials : [placeholderPanelMaterial!];
+        nextActiveMaterials.length > 0
+          ? nextActiveMaterials
+          : [placeholderPanelMaterial!];
 
       if (scene && camera) {
         r.compile(scene, camera);
@@ -307,7 +329,7 @@ export function createSphereEngine(
       if (visible) {
         let hp: [number, number, number];
         if (p < 0.16) {
-          const t = easeInOutCubic(rangeProgress(p, 0, 0.16));
+          const t = easeOutQuad(rangeProgress(p, 0, 0.16));
           hp = quadBezierTuple3(
             DATA_VR_MASK_3D.p0,
             DATA_VR_MASK_3D.p1,
@@ -331,7 +353,8 @@ export function createSphereEngine(
           headsetRoot.rotation.set(0, 0, 0);
         }
 
-        const portraitLift = currentAspect < 1 ? 2.5 * (1 - rangeProgress(p, 0, 0.16)) : 0;
+        const portraitLift =
+          currentAspect < 1 ? 2.5 * (1 - rangeProgress(p, 0, 0.16)) : 0;
         headsetRoot.position.set(hp[0], hp[1] + portraitLift, hp[2]);
 
         const fadeT = rangeProgress(p, 0.18, 0.27);
@@ -400,14 +423,16 @@ export function createSphereEngine(
       }
     }
 
-    const hasVisibleObjects = Boolean(headsetRoot?.visible) || sphereGroup.visible;
+    const hasVisibleObjects =
+      Boolean(headsetRoot?.visible) || sphereGroup.visible;
     if (hasVisibleObjects || hadVisibleObjects) {
       needsRender = true;
     }
   }
 
   function renderFrame() {
-    if (disposed || !booted || !renderer || !scene || !camera || !sphereGroup) return;
+    if (disposed || !booted || !renderer || !scene || !camera || !sphereGroup)
+      return;
     if (rgbShiftActive && composer && rgbShiftPass?.enabled) {
       composer.render();
     } else {
@@ -455,7 +480,9 @@ export function createSphereEngine(
       });
     } catch (err) {
       webglFailed = true;
-      callbacks.onWebGLError?.(err instanceof Error ? err.message : "WebGL unavailable");
+      callbacks.onWebGLError?.(
+        err instanceof Error ? err.message : "WebGL unavailable"
+      );
       return;
     }
 
@@ -478,7 +505,11 @@ export function createSphereEngine(
       CAMERA_NEAR,
       CAMERA_FAR
     );
-    camera.position.set(DATA_CAMERA_3D.p7[0], DATA_CAMERA_3D.p7[1], DATA_CAMERA_3D.p7[2]);
+    camera.position.set(
+      DATA_CAMERA_3D.p7[0],
+      DATA_CAMERA_3D.p7[1],
+      DATA_CAMERA_3D.p7[2]
+    );
     camera.lookAt(0, 0, 0);
     baseCameraRotX = camera.rotation.x;
     baseCameraRotY = camera.rotation.y;
@@ -505,7 +536,10 @@ export function createSphereEngine(
     for (let i = 0; i < posAttr.count; i++) {
       const vx = posAttr.getX(i);
       const vy = posAttr.getY(i);
-      posAttr.setZ(i, computePanelVertexZ(vx, vy, DATA_SPHERE_3D.curvatureFactor));
+      posAttr.setZ(
+        i,
+        computePanelVertexZ(vx, vy, DATA_SPHERE_3D.curvatureFactor)
+      );
     }
     panelGeometry.computeVertexNormals();
 
@@ -621,7 +655,9 @@ export function createSphereEngine(
             return;
           }
 
-          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          const mats = Array.isArray(child.material)
+            ? child.material
+            : [child.material];
           for (const m of mats) {
             if (!m) continue;
             m.transparent = false;
@@ -655,9 +691,18 @@ export function createSphereEngine(
   }
 
   function handlePointerMove(e: PointerEvent) {
-    if (getIsMobile() || reducedMotion || !isInCoreViewport || !isTabVisible || !booted) return;
+    if (
+      getIsMobile() ||
+      reducedMotion ||
+      !isInCoreViewport ||
+      !isTabVisible ||
+      !booted
+    )
+      return;
     const { width, height } = getSize();
-    targetParallaxX = computeMouseParallaxAngle(e.clientY / Math.max(1, height));
+    targetParallaxX = computeMouseParallaxAngle(
+      e.clientY / Math.max(1, height)
+    );
     targetParallaxY = computeMouseParallaxAngle(e.clientX / Math.max(1, width));
     syncLoopState();
   }
@@ -754,7 +799,9 @@ export function createSphereEngine(
   }
 
   if (typeof window !== "undefined") {
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointermove", handlePointerMove, {
+      passive: true,
+    });
     window.addEventListener("blur", handlePointerBlur);
     window.addEventListener("resize", resize, { passive: true });
   }
@@ -791,7 +838,10 @@ export function createSphereEngine(
     // Fan coast-down / ramp-up: velocity eases naturally to 0 instead of snapping
     if (sphereGroup) {
       const desiredSpin =
-        !reducedMotion && sphereGroup.visible && isInCoreViewport && isTabVisible
+        !reducedMotion &&
+        sphereGroup.visible &&
+        isInCoreViewport &&
+        isTabVisible
           ? config.idleSpinSpeed
           : 0;
       if (Math.abs(desiredSpin - currentSpinSpeed) > 1e-4) {
@@ -821,8 +871,10 @@ export function createSphereEngine(
       const parallaxSmooth = 1 - Math.exp(-6 * delta);
       currentParallaxX += (desiredPx - currentParallaxX) * parallaxSmooth;
       currentParallaxY += (desiredPy - currentParallaxY) * parallaxSmooth;
-      if (Math.abs(desiredPx - currentParallaxX) <= 1e-5) currentParallaxX = desiredPx;
-      if (Math.abs(desiredPy - currentParallaxY) <= 1e-5) currentParallaxY = desiredPy;
+      if (Math.abs(desiredPx - currentParallaxX) <= 1e-5)
+        currentParallaxX = desiredPx;
+      if (Math.abs(desiredPy - currentParallaxY) <= 1e-5)
+        currentParallaxY = desiredPy;
       needsRender = true;
     }
 
@@ -898,7 +950,12 @@ export function createSphereEngine(
         loadAndApplySlides(nextSlides);
       }
     },
-    updateConfig(partial: Pick<SphereShowcaseConfig, "idleSpinSpeed" | "rgbShiftSphereAmount">) {
+    updateConfig(
+      partial: Pick<
+        SphereShowcaseConfig,
+        "idleSpinSpeed" | "rgbShiftSphereAmount"
+      >
+    ) {
       if (disposed) return;
       config = {
         ...config,
@@ -930,7 +987,10 @@ export function createSphereEngine(
       }
       if (typeof document !== "undefined") {
         document.removeEventListener("mouseleave", handlePointerBlur);
-        document.removeEventListener("visibilitychange", handleVisibilityChange);
+        document.removeEventListener(
+          "visibilitychange",
+          handleVisibilityChange
+        );
       }
 
       panelGeometry?.dispose();
