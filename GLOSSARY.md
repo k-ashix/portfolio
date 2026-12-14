@@ -32,6 +32,10 @@ _Avoid_: Process section, work intro
 The scroll-driven 3D immersion section positioned immediately after `Engineering` and before `Footer`, presenting the headset-to-sphere gallery and closing statement reveal.
 _Avoid_: VR section, 3D gallery, sphere intro
 
+**Element**:
+An individual visual work or frame orbiting on the `SphereShowcase` sphere.
+_Avoid_: Slide, panel
+
 **SheetStack**:
 A reusable scroll-driven container that pins and stacks full-viewport Sheets on top of one another on desktop while falling back to vertical flow on narrow viewports.
 _Avoid_: ScrollStack, CardDeck, StickyList

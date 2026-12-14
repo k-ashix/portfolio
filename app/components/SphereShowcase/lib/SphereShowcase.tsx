@@ -117,6 +117,28 @@ function isInternalRoute(href: string, target?: "_self" | "_blank"): boolean {
   return href.startsWith("/") && target !== "_blank";
 }
 
+const ITALIC_REVEAL_WORDS = new Set(["element", "ownership"]);
+
+function renderRevealToken(word: string, accentPunctuation: boolean) {
+  const match = /^(.+?)([.,])$/.exec(word);
+  const core = match ? match[1] : word;
+  const punct = match ? match[2] : "";
+  const isItalic = ITALIC_REVEAL_WORDS.has(core.toLowerCase());
+
+  return (
+    <>
+      {isItalic ? <em className="ss-reveal-word-italic">{core}</em> : core}
+      {punct ? (
+        accentPunctuation ? (
+          <span className="ss-reveal-punct">{punct}</span>
+        ) : (
+          punct
+        )
+      ) : null}
+    </>
+  );
+}
+
 // --- SPHERE SHOWCASE COMPONENT ---
 export function SphereShowcase({
   config,
@@ -166,10 +188,15 @@ export function SphereShowcase({
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const introWords = mergedConfig.copy.introWords;
-  const words = useMemo(
-    () => mergedConfig.copy.revealStatement.split(/\s+/).filter(Boolean),
+  const revealLines = useMemo(
+    () =>
+      mergedConfig.copy.revealStatement
+        .split(/\r?\n/)
+        .map((line) => line.split(/\s+/).filter(Boolean))
+        .filter((line) => line.length > 0),
     [mergedConfig.copy.revealStatement]
   );
+  const words = useMemo(() => revealLines.flat(), [revealLines]);
 
   const slidesSignature = useMemo(
     () => mergedConfig.slides.map((item) => `${item.id}:${item.src}`).join("|"),
@@ -348,12 +375,12 @@ export function SphereShowcase({
             wordStart + 0.045
           );
           const wordY = reduced ? 0 : (1 - wordAlpha) * 10;
-          const settled = engineP >= wordStart + 0.06;
+          const settled = engineP >= wordStart + 0.085;
+          const keepHighlighted = span.dataset.keepHighlighted === "true";
           span.style.opacity = wordAlpha.toFixed(3);
           span.style.transform = `translate3d(0, ${wordY.toFixed(2)}px, 0)`;
-          span.style.color = settled
-            ? mutedInkRef.current
-            : "var(--color-light-tone, #f6f5f0)";
+          span.style.color =
+            settled && !keepHighlighted ? mutedInkRef.current : "#ffffff";
         }
 
         const ctaWrap = ctaWrapRef.current;
@@ -856,7 +883,16 @@ export function SphereShowcase({
         </svg>
       </span>
       <span className="ss-cta-btn ss-cta-btn--pill">
-        {mergedConfig.copy.ctaLabel}
+        {(() => {
+          const match = /^(.*?)(\.+)$/.exec(mergedConfig.copy.ctaLabel);
+          if (!match) return mergedConfig.copy.ctaLabel;
+          return (
+            <>
+              {match[1]}
+              <span className="ss-cta-dots">{match[2]}</span>
+            </>
+          );
+        })()}
       </span>
     </>
   );
@@ -924,19 +960,41 @@ export function SphereShowcase({
         {/* Layer 3: Outro reveal statement and CTA */}
         <div ref={revealWrapRef} className="ss-reveal-block">
           <p className="ss-reveal-statement">
-            {words.map((word, index) => (
-              <React.Fragment key={`${word}-${index}`}>
-                <span
-                  ref={(el) => {
-                    wordRefs.current[index] = el;
-                  }}
-                  className="ss-reveal-word"
-                >
-                  {word}
+            {(() => {
+              const firstPeriodIndex = words.findIndex((w) => w.endsWith("."));
+              let globalIndex = 0;
+              return revealLines.map((lineWords, lineIdx) => (
+                <span key={`line-${lineIdx}`} className="ss-reveal-line">
+                  {lineWords.map((word, wordIdx) => {
+                    const currentIndex = globalIndex++;
+                    const accentPunctuation =
+                      firstPeriodIndex !== -1 &&
+                      currentIndex > firstPeriodIndex;
+                    const keepHighlighted =
+                      word.replace(/[.,]/g, "").toLowerCase() === "ownership";
+                    return (
+                      <React.Fragment key={`${word}-${currentIndex}`}>
+                        <span
+                          ref={(el) => {
+                            wordRefs.current[currentIndex] = el;
+                          }}
+                          data-keep-highlighted={
+                            keepHighlighted ? "true" : undefined
+                          }
+                          className="ss-reveal-word"
+                        >
+                          {renderRevealToken(word, accentPunctuation)}
+                        </span>
+                        {wordIdx < lineWords.length - 1 ||
+                        lineIdx < revealLines.length - 1
+                          ? " "
+                          : ""}
+                      </React.Fragment>
+                    );
+                  })}
                 </span>
-                {index < words.length - 1 ? " " : ""}
-              </React.Fragment>
-            ))}
+              ));
+            })()}
           </p>
 
           <div ref={ctaWrapRef} className="ss-cta-wrap">

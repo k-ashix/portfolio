@@ -71,8 +71,9 @@ export const SPHERE_DEFAULT_CONFIG: SphereShowcaseConfig = {
     introAccent: "OF MY",
     introWords: ["Innovations.", "Thinking.", "Creations."],
     revealStatement:
-      "Every system, interface, and experiment built to push ideas into reality.",
-    ctaLabel: "Explore Engineering",
+      "Behind every element there is a journey.\nArchitected, tested, and shipped\nwith Ownership.",
+    ctaLabel: "Continue The Journey..",
+    // TODO: Link destination (not wired yet).
     ctaHref: "#engineering",
     ctaTarget: "_self",
   },
@@ -82,7 +83,7 @@ export const SPHERE_DEFAULT_CONFIG: SphereShowcaseConfig = {
     darkTop: "#000000",
     inkDark: "var(--theme-fg, #f6f5f0)",
     accentViolet: "var(--color-loader-accent, #fa3600)",
-    mutedInk: "rgba(246, 245, 240, 0.72)",
+    mutedInk: "rgba(246, 245, 240, 0.48)",
   },
   trackHeight: "560svh",
   rgbShiftSphereAmount: RGB_SHIFT_SPHERE_AMOUNT,

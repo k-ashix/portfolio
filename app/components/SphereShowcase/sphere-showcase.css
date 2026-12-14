@@ -196,7 +196,7 @@
   left: 50%;
   z-index: 3;
   transform: translate3d(0, -50%, 0);
-  width: min(620px, 44%);
+  width: min(820px, 47%);
   max-width: 90%;
   opacity: 0;
   visibility: hidden;
@@ -209,17 +209,32 @@
     --ss-font-body,
     var(--font-body, var(--font-inter, system-ui, -apple-system, sans-serif))
   );
-  font-size: clamp(1.65rem, 3vw, 3.1rem);
+  font-size: clamp(1.1rem, 2.25vw, 2.6rem);
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.025em;
-  text-wrap: balance;
-  color: var(--ss-muted-ink, rgba(246, 245, 240, 0.72));
+  color: var(--ss-muted-ink, rgba(246, 245, 240, 0.48));
+}
+
+.ss-reveal-line {
+  display: block;
+  white-space: nowrap;
 }
 
 .ss-reveal-word {
   display: inline-block;
   transition: color 180ms ease-out;
+}
+
+.ss-reveal-word-italic {
+  font-family: var(--ss-font-editorial, var(--font-editorial, Georgia, serif));
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.ss-reveal-punct {
+  color: var(--ss-accent-violet, var(--color-loader-accent, #fa3600));
 }
 
 .ss-reveal-block.is-active .ss-reveal-word {
@@ -228,7 +243,7 @@
 
 /* --- OVERLAY STAGE & TYPOGRAPHY (END) --- */
 
-/* --- DUAL-PILL CURVED WIPE CTA --- */
+/* --- DUAL-BOX CURVED WIPE CTA --- */
 .ss-cta-wrap {
   opacity: 0;
   pointer-events: none;
@@ -240,14 +255,13 @@
   align-items: center;
   width: fit-content;
   text-decoration: none;
-  border-radius: 24px;
   outline: none;
+  box-shadow: none;
 }
 
 .ss-cta-group:focus-visible {
-  outline: 2px solid
-    var(--ss-accent-violet, var(--color-loader-accent, #fa3600));
-  outline-offset: 4px;
+  outline: none;
+  box-shadow: none;
 }
 
 .ss-cta-btn {
@@ -259,9 +273,9 @@
   justify-content: center;
   min-height: 54px;
   height: clamp(46px, 5vw, 56px);
-  border-radius: 24px;
-  background-color: var(--color-light-tone, #f6f5f0);
-  color: #000000;
+  border: 1px solid rgba(246, 245, 240, 0.22);
+  background-color: transparent;
+  color: var(--color-light-tone, #f6f5f0);
   font-family: var(
     --ss-font-body,
     var(--font-body, var(--font-inter, system-ui, -apple-system, sans-serif))
@@ -279,8 +293,19 @@
 }
 
 .ss-cta-btn--pill {
+  border-inline-start: 0;
   padding-inline: clamp(22px, 2.2vw, 32px);
   white-space: nowrap;
+}
+
+.ss-cta-dots {
+  color: var(--ss-accent-violet, var(--color-loader-accent, #fa3600));
+  transition: color 250ms ease-out;
+}
+
+.ss-cta-group:hover .ss-cta-dots,
+.ss-cta-group:focus-visible .ss-cta-dots {
+  color: var(--color-light-tone, #f6f5f0);
 }
 
 .ss-cta-btn::before {
@@ -288,7 +313,6 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 24px;
   background-repeat: no-repeat;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
@@ -379,6 +403,11 @@
 
   .ss-reveal-statement {
     font-size: clamp(1.4rem, 5.8vw, 1.9rem);
+  }
+
+  .ss-reveal-line {
+    display: inline;
+    white-space: normal;
   }
 }
 
