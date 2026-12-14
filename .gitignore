@@ -41,7 +41,6 @@ yarn-error.log*
 next-env.d.ts
 # local agent skills & tooling outputs
 .agents/*
-!.agents/Rules.md
 !.agents/rules/
 !.agents/plugins/
 .taste-skill/
