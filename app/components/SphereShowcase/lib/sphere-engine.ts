@@ -82,7 +82,7 @@ export function createSphereEngine(
       return { prewarm: true, renderZone: true, core: true };
     }
     return {
-      prewarm: rect.bottom >= -400 && rect.top <= vh + 400,
+      prewarm: rect.bottom >= -800 && rect.top <= vh + 800,
       renderZone: rect.bottom >= -150 && rect.top <= vh + 150,
       core: rect.bottom >= 0 && rect.top <= vh,
     };
@@ -148,11 +148,16 @@ export function createSphereEngine(
   const headsetBodyMaterials: THREE.Material[] = [];
   let visorMaterial: THREE.MeshPhysicalMaterial | null = null;
   let lastHeadsetTransparent = false;
+  let lastHeadsetDepthWrite = true;
 
   const getIsMobile = () =>
     typeof window !== "undefined" && window.innerWidth < 768;
+  const getIsLowSpec = () =>
+    typeof navigator !== "undefined" &&
+    typeof navigator.hardwareConcurrency === "number" &&
+    navigator.hardwareConcurrency <= 4;
   const getDpr = () => {
-    const cap = getIsMobile() ? 1.5 : 2;
+    const cap = getIsMobile() || getIsLowSpec() ? 1.5 : 2;
     return Math.min(
       typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1,
       cap
@@ -172,7 +177,11 @@ export function createSphereEngine(
   function ensureComposer() {
     if (composer || !renderer || !scene || !camera) return;
     const size = getSize();
-    const msaaSamples = Math.min(4, renderer.capabilities.maxSamples || 0);
+    const maxMsaa = getIsLowSpec() ? 0 : 2;
+    const msaaSamples = Math.min(
+      maxMsaa,
+      renderer.capabilities.maxSamples || 0
+    );
     renderTarget = new THREE.WebGLRenderTarget(size.width, size.height, {
       samples: msaaSamples,
       type: THREE.HalfFloatType,
@@ -343,30 +352,39 @@ export function createSphereEngine(
             t
           );
           headsetRoot.rotation.set(hr[0], hr[1], hr[2]);
-        } else if (p < 0.225) {
-          const t = rangeProgress(p, 0.16, 0.225);
-          hp = lerpTuple3(DATA_VR_MASK_3D.p2, DATA_VR_MASK_3D.p3, t);
-          headsetRoot.rotation.set(0, 0, 0);
         } else {
-          const t = rangeProgress(p, 0.225, 0.28);
-          hp = lerpTuple3(DATA_VR_MASK_3D.p3, DATA_VR_MASK_3D.p5, t);
+          // C1-continuous acceleration out of p2 (0 velocity at p=0.16) into the visor dive
+          const t = easeInQuad(rangeProgress(p, 0.16, 0.28));
+          hp = quadBezierTuple3(
+            DATA_VR_MASK_3D.p2,
+            DATA_VR_MASK_3D.p3,
+            DATA_VR_MASK_3D.p5,
+            t
+          );
           headsetRoot.rotation.set(0, 0, 0);
         }
 
         const portraitLift =
-          currentAspect < 1 ? 2.5 * (1 - rangeProgress(p, 0, 0.16)) : 0;
+          currentAspect < 1
+            ? 2.5 * (1 - easeOutQuad(rangeProgress(p, 0, 0.16)))
+            : 0;
         headsetRoot.position.set(hp[0], hp[1] + portraitLift, hp[2]);
 
         const fadeT = rangeProgress(p, 0.18, 0.27);
         const bodyOpacity = 1 - fadeT * fadeT;
         const visorOpacity = 0.36 * (1 - fadeT) ** 3;
         const shouldUseTransparent = bodyOpacity < 0.999;
+        const shouldWriteDepth = bodyOpacity >= 0.85;
 
-        if (shouldUseTransparent !== lastHeadsetTransparent) {
+        if (
+          shouldUseTransparent !== lastHeadsetTransparent ||
+          shouldWriteDepth !== lastHeadsetDepthWrite
+        ) {
           lastHeadsetTransparent = shouldUseTransparent;
+          lastHeadsetDepthWrite = shouldWriteDepth;
           for (let i = 0; i < headsetBodyMaterials.length; i++) {
             headsetBodyMaterials[i].transparent = shouldUseTransparent;
-            headsetBodyMaterials[i].depthWrite = !shouldUseTransparent;
+            headsetBodyMaterials[i].depthWrite = shouldWriteDepth;
           }
         }
 
@@ -458,7 +476,7 @@ export function createSphereEngine(
   function syncLoopState() {
     if (hasActiveMotion()) {
       if (!rafId) {
-        lastTime = performance.now();
+        lastTime = 0;
         rafId = requestAnimationFrame(tick);
       }
     } else if (rafId) {
@@ -681,9 +699,8 @@ export function createSphereEngine(
       }
     );
 
-    if (slidesRequested || targetProgress >= 0.05 || currentProgress >= 0.05) {
-      ensureSlidesLoaded();
-    }
+    // Pre-warm slide textures & shader compilation during +400px prewarm so scrolling never stalls mid-headset
+    ensureSlidesLoaded();
 
     applyProgress(currentProgress);
     renderFrame();
@@ -744,7 +761,7 @@ export function createSphereEngine(
   }
 
   // Three-zone visibility lifecycle:
-  // 1) Prewarm (+400px): boot WebGL/GLB/HDR
+  // 1) Prewarm (+800px top & bottom): boot WebGL/GLB/HDR/slides for both forward & backward scroll
   // 2) Render zone (+150px): smooth fan coast-down before hard pause
   // 3) Core viewport (0px): active full-speed idle spin & pointer parallax
   const prewarmObserver = new IntersectionObserver(
@@ -754,7 +771,7 @@ export function createSphereEngine(
         ensureBooted();
       }
     },
-    { rootMargin: "400px 0px", threshold: 0 }
+    { rootMargin: "800px 0px", threshold: 0 }
   );
 
   const renderZoneObserver = new IntersectionObserver(
@@ -819,7 +836,8 @@ export function createSphereEngine(
       return;
     }
 
-    const delta = Math.min((now - lastTime) / 1000, 0.05);
+    const rawDelta = lastTime === 0 ? 0 : (now - lastTime) / 1000;
+    const delta = Math.max(0, Math.min(rawDelta, 0.05));
     lastTime = now;
 
     if (needsImmediateSnap) {
@@ -827,7 +845,7 @@ export function createSphereEngine(
       needsImmediateSnap = false;
       applyProgress(currentProgress);
     } else if (Math.abs(targetProgress - currentProgress) > 1e-4) {
-      const progressSmooth = 1 - Math.exp(-14 * delta);
+      const progressSmooth = 1 - Math.exp(-24 * delta);
       currentProgress += (targetProgress - currentProgress) * progressSmooth;
       if (Math.abs(targetProgress - currentProgress) <= 1e-4) {
         currentProgress = targetProgress;

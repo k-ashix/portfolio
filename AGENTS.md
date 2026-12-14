@@ -30,3 +30,5 @@ Before the final response, run one reporting pass. If candidates remain, from th
 <!-- END:nextjs-agent-feedback -->
 
 Components are deep modules: see [app/components/README.md](./app/components/README.md) before adding or importing one.
+
+Also follow [.agents/rules/AGENTS.md](./.agents/rules/AGENTS.md); when asking option/decision questions (`❓ Q#`), format choices with emojis (`➡️` Recommended/Yes, `🔀` Alt 1 / Alt 2, `💡` Novel, `✏️` Custom) and include 1 line of impact per option explaining what it changes and how it affects the current solution.

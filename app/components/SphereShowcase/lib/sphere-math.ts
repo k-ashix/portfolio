@@ -22,10 +22,11 @@ export function clamp01(value: number): number {
 export const INTRO_BLUR_START = 0.065;
 export const INTRO_HEADSET_START = 0.085;
 export const INTRO_CREATIONS_END = 0.255;
-export const INTRO_SCROLL_END = 0.44;
+// Tune together with CUTSCENE_FORWARD_TRIGGER in SphereShowcase.tsx to adjust when the visor dive begins
+export const INTRO_SCROLL_END = 0.39;
 export const ENGINE_CREATIONS_END = 0.08;
-export const ENGINE_INTRO_END = 0.165;
-const INTRO_HEADSET_POWER = 2.2;
+export const ENGINE_INTRO_END = 0.16;
+const INTRO_HEADSET_POWER = 3.5;
 
 export function mapScrollToEngineProgress(scrollProgress: number): number {
   const p = clamp01(scrollProgress);

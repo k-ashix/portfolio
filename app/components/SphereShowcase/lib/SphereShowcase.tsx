@@ -27,13 +27,15 @@ if (typeof window !== "undefined") {
 
 const NAVBAR_SUPPRESS_ATTR = "data-navbar-suppress";
 
-// Seamless dive into the visor right after Word 3 ("Creations.") recedes behind the rising headset
-const CUTSCENE_FORWARD_TRIGGER = 0.44;
+// Cutscene trigger tuning (keep CUTSCENE_FORWARD_TRIGGER <= INTRO_SCROLL_END in sphere-math.ts):
+// - CUTSCENE_FORWARD_TRIGGER (0.345) triggers right when the top vents + crown + both lenses are framed.
+// - CUTSCENE_REVERSE_TRIGGER (0.585) triggers as you scroll back up from CUTSCENE_FORWARD_TARGET (0.61) and lands at CUTSCENE_REVERSE_TARGET (0.30).
+const CUTSCENE_FORWARD_TRIGGER = 0.345;
 const CUTSCENE_FORWARD_TARGET = 0.61;
-const CUTSCENE_REVERSE_TRIGGER = 0.56;
-const CUTSCENE_REVERSE_TARGET = 0.31;
-const INTRO_EXIT_START = 0.335;
-const INTRO_EXIT_END = 0.44;
+const CUTSCENE_REVERSE_TRIGGER = 0.585;
+const CUTSCENE_REVERSE_TARGET = 0.3;
+const INTRO_EXIT_START = 0.31;
+const INTRO_EXIT_END = 0.345;
 const WORD_SETTLE_BLUR_THRESHOLD = 0.8;
 const WORD_SETTLE_DELAY_MS = 220;
 const WORD_SETTLE_DURATION_S = 0.8;
@@ -414,6 +416,10 @@ export function SphereShowcase({
     let cutsceneCooldownUntil = 0;
     let cutsceneDirection: 1 | -1 = 1;
     let lastProgress = 0;
+    let lastScrollY = typeof window !== "undefined" ? window.scrollY : 0;
+    let lastScrollTime =
+      typeof performance !== "undefined" ? performance.now() : 0;
+    let scrollVelocityPxPerSec = 0;
     let wordSettleTimer: ReturnType<typeof setTimeout> | null = null;
     let wordSettleTween: gsap.core.Tween | null = null;
 
@@ -495,34 +501,63 @@ export function SphereShowcase({
       cancelCutscene();
       settledWordStateRef.current = null;
 
+      const activeLenisAtStart =
+        lenisInstance ?? Lenis.get(document.documentElement);
       const rect = track.getBoundingClientRect();
-      const trackTop = window.scrollY + rect.top;
+      const trackTop =
+        (activeLenisAtStart ? activeLenisAtStart.scroll : window.scrollY) +
+        rect.top;
       const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+      const startY = activeLenisAtStart
+        ? activeLenisAtStart.scroll
+        : window.scrollY;
       const targetY = trackTop + scrollable * targetP;
-      const proxy = { y: window.scrollY };
+      const deltaY = targetY - startY;
+      // Cutscene duration tuning: 1.28s (~15% slower / ~0.85x speed vs 1.1s) for a calm, polished glide.
+      const durationS = 1.28;
+
+      // Symmetric calm-entry S-curve for both forward & reverse cutscenes:
+      // 1) Calm entry tangent [0.25..0.65] * |deltaY| preserves gentle scroll momentum without stalling or rushing.
+      // 2) Blending 35% Hermite + 65% easeInOutCubic peaks speed at the visor/sphere handoff (~t=0.5), then eases calmly to 0.
+      const rawM0 = scrollVelocityPxPerSec * durationS;
+      const sameDirMag = deltaY >= 0 ? rawM0 : -rawM0;
+      const clampedMag = Math.max(
+        Math.abs(deltaY) * 0.25,
+        Math.min(Math.abs(deltaY) * 0.65, Math.max(0, sameDirMag))
+      );
+      const m0Norm = deltaY === 0 ? 0 : clampedMag / Math.abs(deltaY);
+      const proxy = { t: 0 };
 
       cutsceneActive = true;
       cutsceneStartedAt = performance.now();
       cutsceneDirection = dir;
 
       cutsceneTween = gsap.to(proxy, {
-        y: targetY,
-        duration: 1.15,
-        ease: "power2.inOut",
+        t: 1,
+        duration: durationS,
+        ease: "none",
         onUpdate: () => {
+          const t = proxy.t;
+          const t2 = t * t;
+          const t3 = t2 * t;
+          const hermiteNorm = (t3 - 2 * t2 + t) * m0Norm + (-2 * t3 + 3 * t2);
+          const cubicNorm = t < 0.5 ? 4 * t3 : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          const s = 0.35 * hermiteNorm + 0.65 * cubicNorm;
+          const y = startY + deltaY * s;
+
           const activeLenis =
             lenisInstance ?? Lenis.get(document.documentElement);
           if (activeLenis) {
-            activeLenis.scrollTo(proxy.y, { immediate: true });
+            activeLenis.scrollTo(y, { immediate: true });
           } else {
-            window.scrollTo(0, proxy.y);
+            window.scrollTo(0, y);
           }
           const cutsceneP = Math.max(
             0,
-            Math.min(1, (proxy.y - trackTop) / scrollable)
+            Math.min(1, (y - trackTop) / scrollable)
           );
           const mappedP = mapScrollToEngineProgress(cutsceneP);
-          engine.setProgress(mappedP, true);
+          engine.setProgress(mappedP, Boolean(activeLenis));
           applyDomChoreography(cutsceneP, mappedP);
         },
         onComplete: () => {
@@ -530,8 +565,13 @@ export function SphereShowcase({
           cutsceneActive = false;
           ScrollTrigger.update();
           lastProgress = targetP;
+          lastScrollY = targetY;
+          lastScrollTime = performance.now();
+          scrollVelocityPxPerSec = 0;
+          const activeLenis =
+            lenisInstance ?? Lenis.get(document.documentElement);
           const mappedTarget = mapScrollToEngineProgress(targetP);
-          engine.setProgress(mappedTarget, true);
+          engine.setProgress(mappedTarget, Boolean(activeLenis));
           applyDomChoreography(targetP, mappedTarget);
           cutsceneCooldownUntil = performance.now() + 260;
         },
@@ -638,10 +678,34 @@ export function SphereShowcase({
         if (typeof controlledProgressRef.current === "number" || cutsceneActive)
           return;
         cancelWordSettle();
-        const p = self.progress;
+        const activeLenis =
+          lenisInstance ?? Lenis.get(document.documentElement);
+        const now = performance.now();
+        const currentY = activeLenis ? activeLenis.scroll : window.scrollY;
+        const dtSec = (now - lastScrollTime) / 1000;
+        if (dtSec > 0.001 && dtSec < 0.2) {
+          const instVel = (currentY - lastScrollY) / dtSec;
+          scrollVelocityPxPerSec =
+            scrollVelocityPxPerSec * 0.55 + instVel * 0.45;
+        } else if (dtSec >= 0.2) {
+          scrollVelocityPxPerSec = 0;
+        }
+        lastScrollY = currentY;
+        lastScrollTime = now;
+
+        // Read continuous float animatedScroll from Lenis (avoids Chromium 1px window.scrollY staircase)
+        let p = self.progress;
+        if (activeLenis) {
+          const scrollable = Math.max(1, st.end - st.start);
+          p = Math.max(
+            0,
+            Math.min(1, (activeLenis.scroll - st.start) / scrollable)
+          );
+        }
         const movingForward = p > lastProgress;
         const mappedP = mapScrollToEngineProgress(p);
-        engine.setProgress(mappedP);
+        // When Lenis owns smoothing, update & render synchronously in the same gsap.ticker frame
+        engine.setProgress(mappedP, Boolean(activeLenis));
         applyDomChoreography(p, mappedP);
 
         if (
