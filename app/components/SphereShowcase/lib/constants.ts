@@ -72,9 +72,8 @@ export const SPHERE_DEFAULT_CONFIG: SphereShowcaseConfig = {
     introWords: ["Innovations.", "Thinking.", "Creations."],
     revealStatement:
       "Behind every element there is a journey.\nArchitected, tested, and shipped\nwith Ownership.",
-    ctaLabel: "Continue The Journey..",
-    // TODO: Link destination (not wired yet).
-    ctaHref: "#engineering",
+    ctaLabel: "About Me",
+    ctaHref: "#about",
     ctaTarget: "_self",
   },
   palette: {
