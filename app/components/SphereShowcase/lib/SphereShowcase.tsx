@@ -696,10 +696,10 @@ export function SphereShowcase({
         // Read continuous float animatedScroll from Lenis (avoids Chromium 1px window.scrollY staircase)
         let p = self.progress;
         if (activeLenis) {
-          const scrollable = Math.max(1, st.end - st.start);
+          const scrollable = Math.max(1, self.end - self.start);
           p = Math.max(
             0,
-            Math.min(1, (activeLenis.scroll - st.start) / scrollable)
+            Math.min(1, (activeLenis.scroll - self.start) / scrollable)
           );
         }
         const movingForward = p > lastProgress;
