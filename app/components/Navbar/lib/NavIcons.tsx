@@ -76,6 +76,10 @@ export function CornerIndicator({ className = "" }: { className?: string }) {
   );
 }
 
+/**
+ * Keep 1:1 with `viewBox="0 0 13 10"` and use round caps/joins +
+ * geometricPrecision so diagonal arrow strokes stay crisp during hover nudges.
+ */
 export function ArrowIndicator({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -83,15 +87,16 @@ export function ArrowIndicator({ className = "" }: { className?: string }) {
       height="10"
       viewBox="0 0 13 10"
       fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      shapeRendering="geometricPrecision"
       aria-hidden="true"
-      className={className}
+      className={`shrink-0 ${className}`.trim()}
     >
-      <path
-        d="M0.5 5H11.5M11.5 5L7.5 1M11.5 5L7.5 9"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="square"
-      />
+      <path d="M1 5h10" />
+      <path d="m7.5 1.5 3.5 3.5-3.5 3.5" />
     </svg>
   );
 }

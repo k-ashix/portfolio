@@ -141,19 +141,20 @@
   padding: 0.95rem 1rem;
 }
 
+/* Match ArrowGlyph's 12x12 viewBox exactly so GPU-composited slides never shift onto subpixels. */
 .pixel-btn-arrow-viewport {
   position: relative;
   display: inline-block;
   overflow: hidden;
-  width: 1em;
-  height: 1em;
+  width: 12px;
+  height: 12px;
   line-height: 1;
 }
 
 .pixel-btn-arrow-track {
   display: flex;
-  width: 2em;
-  transform: translateX(-1em);
+  width: 24px;
+  transform: translateX(-12px);
   transition: transform 380ms var(--ease-calm);
   will-change: transform;
 }
@@ -162,8 +163,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1em;
-  height: 1em;
+  width: 12px;
+  height: 12px;
   flex-shrink: 0;
 }
 

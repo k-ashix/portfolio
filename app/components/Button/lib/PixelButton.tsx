@@ -18,6 +18,11 @@ export interface PixelButtonProps {
 
 // --- PUBLIC TYPES (END) ---
 
+/**
+ * Keep 12x12 1:1 with `.pixel-btn-arrow-viewport` / `.pixel-btn-arrow-face`
+ * in `PixelButton.css` and use round caps/joins + geometricPrecision so
+ * diagonal arrow strokes stay crisp during GPU-composited hover slides.
+ */
 function ArrowGlyph() {
   return (
     <svg
@@ -25,14 +30,16 @@ function ArrowGlyph() {
       height="12"
       viewBox="0 0 12 12"
       fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      shapeRendering="geometricPrecision"
       aria-hidden="true"
+      className="shrink-0"
     >
-      <path
-        d="M2.5 6H9.5M9.5 6L6.5 3M9.5 6L6.5 9"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="square"
-      />
+      <path d="M2 6h7.5" />
+      <path d="m6.5 3 3 3-3 3" />
     </svg>
   );
 }

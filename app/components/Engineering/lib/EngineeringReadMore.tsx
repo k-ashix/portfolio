@@ -171,11 +171,12 @@ export function EngineeringReadMore({
         onClick={!href ? handleOpen : undefined}
       />
 
+      {/* Keep 24px 1:1 with WorkLinkIcon viewBox so SheetStack GPU layers never resample */}
       <WorkLinkIconRow
         links={WORK_LINKS[workId]}
         workTitle={workTitle}
         showDivider={false}
-        iconSize={26}
+        iconSize={24}
         linkClassName="text-[var(--theme-fg)]"
       />
 
