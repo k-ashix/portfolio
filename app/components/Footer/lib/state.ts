@@ -54,7 +54,6 @@ export function useSlotsRotation(
   projects: FooterProject[] = DEFAULT_PROJECTS,
   enableAudio = true
 ) {
-
   const lastProjectIdRef = useRef<string | null>(null);
   const recentProjectIdsRef = useRef<string[]>([]);
 
@@ -112,7 +111,35 @@ export function useSlotsRotation(
   // Reveal strictly on mouse hover / keyboard focus (no idle auto-reveal)
   const [visibleIndex, setVisibleIndex] = useState<number | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileIndex, setMobileIndex] = useState(0);
   const playTick = useAudioTick();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  // On touch/smaller viewports (< 768px), auto-rotate the single visible slot every 2s
+  useEffect(() => {
+    if (!isMobile || projects.length <= 1) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const intervalId = window.setInterval(() => {
+      setMobileIndex((prev) => (prev + 1) % projects.length);
+    }, 2000);
+
+    return () => window.clearInterval(intervalId);
+  }, [isMobile, projects.length]);
 
   // Preload media whenever real projects are passed
   useEffect(() => {
@@ -168,6 +195,9 @@ export function useSlotsRotation(
     visibleIndex,
     hoveredIndex,
     isPointer: hoveredIndex !== null,
+    isMobile,
+    mobileProject:
+      projects.length > 0 ? projects[mobileIndex % projects.length] : null,
     onSlotEnter,
     onSlotsLeave,
   };

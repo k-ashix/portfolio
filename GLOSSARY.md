@@ -53,7 +53,7 @@ A full-width surface strip displaying a centered, scroll-revealed section headin
 _Avoid_: Title strip, heading banner, section header
 
 **Footer**:
-The main closing footer band at the bottom of the page, displaying the interactive project slots, monogram, copyright, and back-to-top control.
+The main closing footer band at the bottom of the page, displaying the interactive project slots, direct contact CTA, `Explore` and `Connect` link columns, monogram, copyright, and back-to-top control.
 _Avoid_: FooterReveal, bottom bar, showcase strip
 
 **PostFooter**:

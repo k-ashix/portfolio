@@ -467,6 +467,7 @@
   }
 
   .ss-reveal-block {
+    top: 66%;
     left: 50%;
     transform: translate3d(-50%, -50%, 0);
     width: min(88%, 420px);
@@ -474,14 +475,14 @@
 
   .ss-reveal-field-mask {
     -webkit-mask-image: radial-gradient(
-      ellipse clamp(8.5rem, 44vw, 20rem) clamp(8rem, 22svh, 15rem) at 50% 54%,
+      ellipse clamp(8.5rem, 44vw, 20rem) clamp(8rem, 22svh, 15rem) at 50% 66%,
       rgb(0 0 0 / 0) 0%,
       rgb(0 0 0 / 0.08) 42%,
       rgb(0 0 0 / 0.48) 74%,
       rgb(0 0 0 / 1) 100%
     );
     mask-image: radial-gradient(
-      ellipse clamp(8.5rem, 44vw, 20rem) clamp(8rem, 22svh, 15rem) at 50% 54%,
+      ellipse clamp(8.5rem, 44vw, 20rem) clamp(8rem, 22svh, 15rem) at 50% 66%,
       rgb(0 0 0 / 0) 0%,
       rgb(0 0 0 / 0.08) 42%,
       rgb(0 0 0 / 0.48) 74%,

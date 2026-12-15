@@ -9,7 +9,7 @@ export interface FooterProject {
 export interface FooterProps {
   /** List of projects to display and rotate through the footer slot cells */
   projects?: FooterProject[];
-  /** Copyright notice string (default: "© Copyright 2025 — 2026  ASHIX") */
+  /** Copyright notice string (default: "© Copyright 2026 — 2027  ASHIX") */
   copyrightText?: string;
   /** Whether to render floating project title above active slot card (default: false) */
   showProjectTitles?: boolean;

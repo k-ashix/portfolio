@@ -7,7 +7,6 @@
   --duration-hover: 450ms;
   --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-gentle: cubic-bezier(0.25, 1, 0.5, 1);
-  --gutter: 1.625rem;
   background-color: #000000;
   color: #ffffff;
   color-scheme: only dark;
@@ -18,13 +17,11 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0.3125rem;
-  padding-left: var(--gutter);
-  padding-right: var(--gutter);
 }
 
 @media (max-width: 767px) {
   .footer-cells {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
   }
 }
 
@@ -51,8 +48,9 @@
   color: #ffffff;
   opacity: 0;
   transform: translateY(4px);
-  transition: opacity var(--duration-footer-fade) var(--ease-cinematic),
-              transform var(--duration-footer-fade) var(--ease-cinematic);
+  transition:
+    opacity var(--duration-footer-fade) var(--ease-cinematic),
+    transform var(--duration-footer-fade) var(--ease-cinematic);
 }
 
 /* Cell Frame & Media: Seamless Deep Black, NO grey borders or dividers */
@@ -73,15 +71,17 @@
   object-fit: cover;
   opacity: 0;
   transform: scale(1.02);
-  transition: opacity var(--duration-footer-fade) var(--ease-cinematic),
-              transform calc(var(--duration-footer-fade) * 1.15) var(--ease-gentle);
+  transition:
+    opacity var(--duration-footer-fade) var(--ease-cinematic),
+    transform calc(var(--duration-footer-fade) * 1.15) var(--ease-gentle);
   will-change: opacity, transform;
 }
 
 /* When scrubbing (hovering any cell), switch transition duration to calm cinematic 450ms */
 .footer-cells.is-pointer .footer-cells__image,
 .footer-cells.is-pointer .footer-cells__video {
-  transition-duration: var(--duration-hover), calc(var(--duration-hover) * 1.15) !important;
+  transition-duration:
+    var(--duration-hover), calc(var(--duration-hover) * 1.15) !important;
 }
 
 .footer-cells.is-pointer .footer-cells__title {
@@ -95,10 +95,61 @@
   transform: scale(1);
 }
 
+/* On mobile (< 768px), motion/react AnimatePresence owns the 2s fade-in/out loop */
+.footer-cells__cell.is-mobile-active .footer-cells__image,
+.footer-cells__cell.is-mobile-active .footer-cells__video {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
 /* Hovered Cell shows title */
 .footer-cells__cell.is-hovered .footer-cells__title {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Contact CTA & Navigation Links */
+.the-footer__cta {
+  transition: color 250ms var(--ease-cinematic);
+}
+
+.the-footer__cta:active,
+.the-footer__cta[data-clicked="true"] {
+  color: var(--color-loader-accent, #fa3600);
+}
+
+.the-footer__cta-badge {
+  background-color: var(--color-loader-accent, #fa3600);
+  color: var(--color-light-tone, #f6f5f0);
+  transition:
+    background-color 250ms var(--ease-cinematic),
+    transform 250ms var(--ease-cinematic);
+}
+
+.the-footer__cta-arrow {
+  transition: transform 250ms var(--ease-cinematic);
+}
+
+.the-footer__cta:hover .the-footer__cta-arrow,
+.the-footer__cta:focus-visible .the-footer__cta-arrow {
+  transform: translateX(2px);
+}
+
+.the-footer__link {
+  transition: color 200ms var(--ease-cinematic);
+}
+
+.the-footer__link:not(.the-footer__link--pending):hover {
+  color: var(--color-loader-accent, #fa3600);
+}
+
+.the-footer__availability-italic {
+  font-family: var(--font-editorial, Georgia, serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.06em;
+  letter-spacing: -0.01em;
 }
 
 /* Back to Top Arrow */
@@ -161,15 +212,26 @@
 .the-footer__top-arrow {
   transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);
 }
+
 .the-footer__top:hover .the-footer__top-arrow {
   transform: translateY(-2px);
 }
 
 /* Fill-only focus indicators (ADR 0001) */
 .footer-cells__cell:focus-visible,
-.the-footer__top:focus-visible {
+.the-footer__top:focus-visible,
+.the-footer__cta:focus-visible,
+.the-footer__link:focus-visible {
   outline: none;
   box-shadow: none;
+}
+
+.the-footer__cta:focus-visible {
+  color: var(--color-loader-accent, #fa3600);
+}
+
+.the-footer__link:focus-visible {
+  color: var(--color-loader-accent, #fa3600);
 }
 
 .footer-cells__cell:focus-visible .footer-cells__frame {
@@ -189,7 +251,9 @@
     transition: none;
   }
 
-  .the-footer__top-arrow {
+  .the-footer__top-arrow,
+  .the-footer__cta-badge,
+  .the-footer__cta-arrow {
     transition-property: color, background-color;
     transform: none !important;
   }

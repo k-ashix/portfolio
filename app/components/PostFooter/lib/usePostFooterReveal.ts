@@ -10,7 +10,7 @@ import {
 } from "./ashixWordmark";
 
 const OVERSCROLL_THRESHOLD_PX = 280;
-const TOUCH_OVERSCROLL_THRESHOLD_PX = 140;
+const TOUCH_OVERSCROLL_THRESHOLD_PX = 90;
 const OVERSCROLL_RESET_MS = 350;
 const BOTTOM_SETTLE_MS = 350;
 const IDLE_AUTO_HIDE_MS = 3500;
@@ -206,11 +206,21 @@ export function usePostFooterReveal(reducedMotion: boolean) {
       hideModeRef.current = null;
       scheduleFinishAutoHideScroll();
     },
-    [contentOpacity, scheduleFinishAutoHideScroll, setShellHeight, stopHideWatcher]
+    [
+      contentOpacity,
+      scheduleFinishAutoHideScroll,
+      setShellHeight,
+      stopHideWatcher,
+    ]
   );
 
   const startScrollOut = useCallback(
-    (collapsedTarget: number, duration: number, easing: (t: number) => number, isProgrammatic: boolean) => {
+    (
+      collapsedTarget: number,
+      duration: number,
+      easing: (t: number) => number,
+      isProgrammatic: boolean
+    ) => {
       const lenis = getLenis();
       if (!lenis || reducedMotionRef.current) {
         window.scrollTo({ top: collapsedTarget, behavior: "instant" });
@@ -290,7 +300,10 @@ export function usePostFooterReveal(reducedMotion: boolean) {
   }, [collapseOffscreen, height, startScrollOut, stopHideWatcher]);
 
   const hide = useCallback(
-    (mode: HideMode = "programmatic", triggerKind: ScrollTriggerKind = "other") => {
+    (
+      mode: HideMode = "programmatic",
+      triggerKind: ScrollTriggerKind = "other"
+    ) => {
       if (!visibleRef.current && !isHidingRef.current) return;
 
       overscrollAccumRef.current = 0;
@@ -338,7 +351,12 @@ export function usePostFooterReveal(reducedMotion: boolean) {
         ) {
           lenis.resize();
         }
-        startScrollOut(collapsedMax, HIDE_IDLE_DURATION_S, easeInOutCubic, true);
+        startScrollOut(
+          collapsedMax,
+          HIDE_IDLE_DURATION_S,
+          easeInOutCubic,
+          true
+        );
         startHideWatcher();
         return;
       }
@@ -601,7 +619,10 @@ export function usePostFooterReveal(reducedMotion: boolean) {
             const currentHeight =
               shellRef.current?.getBoundingClientRect().height ?? height.get();
             const collapsedMax = getCollapsedMaxScroll(currentHeight);
-            if (activeLenis?.isSmooth && activeLenis.targetScroll > collapsedMax + 0.5) {
+            if (
+              activeLenis?.isSmooth &&
+              activeLenis.targetScroll > collapsedMax + 0.5
+            ) {
               activeLenis.scrollTo(collapsedMax, {
                 programmatic: hideModeRef.current === "programmatic",
                 duration: HIDE_SETTLE_DURATION_S,
