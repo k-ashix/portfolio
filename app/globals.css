@@ -26,6 +26,8 @@
   --theme-btn-inactive-bg: var(--theme-surface);
   --theme-btn-inactive-fg: var(--theme-fg);
   --theme-btn-focus-bg: light-dark(#c8c5ba, #2f2f2f);
+  --theme-selection-bg: light-dark(#c92a00, var(--color-loader-accent));
+  --theme-selection-fg: light-dark(var(--color-light-tone), var(--color-black));
   --theme-texture-opacity: 0;
 
   /* Typography roles */
@@ -78,6 +80,16 @@ body {
 
 ::-webkit-scrollbar {
   display: none;
+}
+
+::selection {
+  background-color: var(--theme-selection-bg);
+  color: var(--theme-selection-fg);
+}
+
+::-moz-selection {
+  background-color: var(--theme-selection-bg);
+  color: var(--theme-selection-fg);
 }
 
 /* --- BASE LAYOUT (END) --- */

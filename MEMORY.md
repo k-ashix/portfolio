@@ -7,6 +7,7 @@
 - **Light Shade Placeholder**: `#F5F5F0` off-white placeholder. Comments mark where the final light tone should be substituted.
 - **Pre-paint FOUC Prevention & Persistence**: `ThemeScript` runs synchronously in `<head>` to read `localStorage` (`portfolio-theme`) and sync both `document.documentElement.dataset.theme` and `<meta name="color-scheme">` before first paint.
 - **CSS Color Tokens**: `app/globals.css` uses `light-dark()` tokens keyed off `color-scheme` (`dark` on `:root`, `light` on `:root[data-theme="light"]`), and disables WebKit scrollbars (`::-webkit-scrollbar { display: none; }`).
+- **Global Text Selection**: `app/globals.css` defines `--theme-selection-bg` (`light-dark(#c92a00, var(--color-loader-accent))`) and `--theme-selection-fg` (`light-dark(var(--color-light-tone), var(--color-black))`) applied via separate `::selection` and `::-moz-selection` rules for WCAG AA contrast across both Shades without altering component-level pointer/selection behavior.
 
 ### Hero Module (`app/components/Hero/`)
 - **Server Shell + Internal Client Seams**: `Hero.tsx` renders the 3-layer masked `ASHISH KUMAR` display title, `public/ashix.png` portrait (`fetchPriority="high"`), and grain texture on the server, while delegating GSAP entrance motion (`HeroEntrance.tsx`) and theme switching (`ShadeSwitcher.tsx`) to internal client seams.
