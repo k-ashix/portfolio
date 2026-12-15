@@ -80,6 +80,7 @@ export function EngineeringProjectSheet({
         src={project.media?.src}
         alt={project.media?.alt}
         sizes="(min-width: 1024px) 44vw, 90vw"
+        seam
       />
     </div>
   );

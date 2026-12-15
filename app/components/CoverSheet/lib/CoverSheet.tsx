@@ -117,6 +117,7 @@ const CoverSheetBody = memo(function CoverSheetBody({
                   alt={section.media.alt}
                   fit="natural"
                   sizes="(min-width: 1024px) 75vw, 92vw"
+                  seam
                   className="story-media-frameless"
                 />
               </div>

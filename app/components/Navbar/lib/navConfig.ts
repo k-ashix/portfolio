@@ -16,7 +16,7 @@ export interface NavItem {
 }
 
 export const BRAND_NAME = "ASHISH KUMAR";
-export const HERO_STATUS_LABEL = "AVAILABLE FOR WORK";
+export const HERO_STATUS_LABEL = "OPEN TO NEW WORK";
 
 /**
  * Primary navigation items.

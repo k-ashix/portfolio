@@ -24,3 +24,8 @@
 ## Debugging Notes
 - Git worktree started without `node_modules`; install dependencies before running `next lint` / `next build` / `next dev`.
 - `next.config.ts` routes `*.css` through `@tailwindcss/turbopack`, which breaks CSS Module class scoping in `*.module.css` during `next dev`. Use Tailwind CSS utility classes in `Hero.tsx` paired with a plain `Hero.css` stylesheet (`import "@/app/components/Hero/Hero.css"`).
+
+### MediaFrame & MediaSeam (`app/components/MediaFrame/`)
+- **Folded Deep Module**: `MediaSeam` (`MediaSeam.tsx`, `mediaSeam.engine.ts`) lives inside `app/components/MediaFrame/lib/` and is exposed via `app/components/MediaFrame/index.ts`.
+- **Opt-In Scope**: Activated via `seam` on `MediaFrame` in `Engineering` and `CoverSheet` ("Read More") only; `About`, `Footer`, `Hero`, and `SphereShowcase` remain untouched.
+- **Theme & Scroll Adaptation**: Uses `0px` sharp corners, `light-dark(#C92A00, #FA3600)` / `light-dark(#8F4A27, #E5BFA8)` accent seam palette (matching `--color-loader-accent` / `--color-loader-tan`), tightened dolly-zoom (`scale: 1.06 -> 1`, `y: 3% -> 0%`, `travel: 0.9`, `rate: 0.55`), and auto-detects the nearest scrollable ancestor (`CoverSheet` `scrollRef`) for `IntersectionObserver` without modifying `CoverSheet`.

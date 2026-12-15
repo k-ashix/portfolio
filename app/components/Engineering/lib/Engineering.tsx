@@ -84,6 +84,7 @@ export function Engineering({
             src={media?.src}
             alt={media?.alt}
             sizes="(min-width: 1024px) 44vw, 90vw"
+            seam
           />
         </div>
       </EngineeringSheetFrame>

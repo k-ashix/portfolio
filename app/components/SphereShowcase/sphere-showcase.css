@@ -209,7 +209,7 @@
     --ss-font-body,
     var(--font-body, var(--font-inter, system-ui, -apple-system, sans-serif))
   );
-  font-size: clamp(1.1rem, 2.25vw, 2.6rem);
+  font-size: clamp(1.25rem, 2.55vw, 3.05rem);
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.025em;
@@ -402,7 +402,7 @@
   }
 
   .ss-reveal-statement {
-    font-size: clamp(1.4rem, 5.8vw, 1.9rem);
+    font-size: clamp(1.55rem, 6.2vw, 2.15rem);
   }
 
   .ss-reveal-line {

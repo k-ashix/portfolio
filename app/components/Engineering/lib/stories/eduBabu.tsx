@@ -103,6 +103,7 @@ function HowItsBuiltSection() {
             alt="Edu Babu architecture diagram"
             fit="natural"
             sizes="(min-width: 1024px) 44vw, 90vw"
+            seam
             className="story-media-frameless"
           />
         </div>

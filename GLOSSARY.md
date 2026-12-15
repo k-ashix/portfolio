@@ -67,3 +67,11 @@ _Avoid_: Ink mask, cursor spotlight, hover fill
 **LiquidText**:
 Scroll-driven focus-pull text reveal that parses `*...*` into editorial serif italics and settles once revealed per `CoverSheet` session.
 _Avoid_: BlurText, GooeyText, ScrollText
+
+**MediaFrame**:
+The sharp-cornered (`0px` radius) media container used across `About`, `Engineering`, and `CoverSheet`.
+_Avoid_: ImageBox, PhotoFrame
+
+**MediaSeam**:
+The load-gated, rising-curtain reveal inside `MediaFrame` that sweeps a monochrome luminous edge upward once media is decoded and inside the focal band, currently scoped to `Engineering` and `CoverSheet` ("Read More").
+_Avoid_: Loader, CurtainReveal, WipeEffect

@@ -15,6 +15,7 @@ import Lenis from "lenis";
 import { createSphereEngine } from "./sphere-engine";
 import {
   INTRO_BLUR_START,
+  easeOutQuad,
   mapScrollToEngineProgress,
   mergeSphereConfig,
   rangeProgress,
@@ -46,10 +47,10 @@ const FOCUS_WORD_WINDOWS: readonly {
   holdEnd: number;
   exitEnd: number;
 }[] = [
-  { enterStart: 0, enterEnd: 0, holdEnd: INTRO_BLUR_START, exitEnd: 0.125 },
-  { enterStart: 0.085, enterEnd: 0.145, holdEnd: 0.195, exitEnd: 0.255 },
-  { enterStart: 0.215, enterEnd: 0.275, holdEnd: 1, exitEnd: 1 },
-];
+    { enterStart: 0, enterEnd: 0, holdEnd: INTRO_BLUR_START, exitEnd: 0.125 },
+    { enterStart: 0.085, enterEnd: 0.145, holdEnd: 0.195, exitEnd: 0.255 },
+    { enterStart: 0.215, enterEnd: 0.275, holdEnd: 1, exitEnd: 1 },
+  ];
 
 function smoothstep01(t: number): number {
   const x = t < 0 ? 0 : t > 1 ? 1 : t;
@@ -372,9 +373,9 @@ export function SphereShowcase({
           const wordAlpha = rangeProgress(
             engineP,
             wordStart,
-            wordStart + 0.045
+            wordStart + 0.085
           );
-          const wordY = reduced ? 0 : (1 - wordAlpha) * 10;
+          const wordY = reduced ? 0 : (1 - easeOutQuad(wordAlpha)) * 18;
           const settled = engineP >= wordStart + 0.085;
           const keepHighlighted = span.dataset.keepHighlighted === "true";
           span.style.opacity = wordAlpha.toFixed(3);
@@ -906,9 +907,8 @@ export function SphereShowcase({
       style={trackStyle}
     >
       <div
-        className={`ss-sticky-viewport ${
-          canvasMode === "fixed" ? "ss-sticky-viewport--fixed" : ""
-        }`}
+        className={`ss-sticky-viewport ${canvasMode === "fixed" ? "ss-sticky-viewport--fixed" : ""
+          }`}
       >
         {/* Layer 0: Theme backdrop (with Light-Shade paper texture) fading to black for sphere */}
         <div className="ss-backdrop-light" aria-hidden="true">
@@ -986,7 +986,7 @@ export function SphereShowcase({
                           {renderRevealToken(word, accentPunctuation)}
                         </span>
                         {wordIdx < lineWords.length - 1 ||
-                        lineIdx < revealLines.length - 1
+                          lineIdx < revealLines.length - 1
                           ? " "
                           : ""}
                       </React.Fragment>

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
+import { MediaSeam } from "./MediaSeam";
 import "./MediaFrame.css";
 
 // --- PUBLIC TYPES ---
@@ -33,6 +34,12 @@ export interface MediaFrameProps {
   corners?: MediaFrameCorners;
   /** Optional fallback node rendered when `src` is omitted. */
   fallback?: ReactNode;
+  /**
+   * Opt-in rising-curtain `MediaSeam` reveal.
+   * Currently scoped to `Engineering` and `CoverSheet` ("Read More") only;
+   * may expand in future, never `Hero` or `SphereShowcase`.
+   */
+  seam?: boolean;
   className?: string;
   style?: CSSProperties;
 }
@@ -52,11 +59,23 @@ export function MediaFrame({
   fit = "cover",
   corners = "sharp",
   fallback,
+  seam = false,
   className,
   style,
 }: MediaFrameProps) {
   if (src) {
     if (fit === "natural") {
+      const imageNode = (
+        <Image
+          src={src}
+          alt={alt}
+          width={0}
+          height={0}
+          sizes={sizes}
+          className="h-auto w-full object-contain"
+        />
+      );
+
       return (
         <div
           data-media-fit="natural"
@@ -64,17 +83,26 @@ export function MediaFrame({
           style={style}
           className={`media-frame-surface relative w-full overflow-hidden ${className ?? ""}`}
         >
-          <Image
-            src={src}
-            alt={alt}
-            width={0}
-            height={0}
-            sizes={sizes}
-            className="h-auto w-full object-contain"
-          />
+          {seam ? (
+            <MediaSeam prewarmSrc={src}>
+              {imageNode}
+            </MediaSeam>
+          ) : (
+            imageNode
+          )}
         </div>
       );
     }
+
+    const coverImageNode = (
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        className="object-cover"
+      />
+    );
 
     return (
       <div
@@ -82,13 +110,13 @@ export function MediaFrame({
         data-media-corners={corners}
         className={`media-frame-surface relative w-full overflow-hidden ${aspectClassName} ${className ?? ""}`}
       >
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes={sizes}
-          className="object-cover"
-        />
+        {seam ? (
+          <MediaSeam prewarmSrc={src} fill>
+            {coverImageNode}
+          </MediaSeam>
+        ) : (
+          coverImageNode
+        )}
       </div>
     );
   }

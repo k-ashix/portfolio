@@ -138,7 +138,7 @@ export function FooterCore({
           type="button"
           onClick={scrollToTop}
           aria-label="Scroll back to top"
-          className="the-footer__top flex h-[2.125rem] w-[2.125rem] items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-200 hover:bg-white hover:text-black max-[767px]:hidden"
+          className="the-footer__top flex h-10 w-10 items-center justify-center max-[767px]:hidden"
         >
           <svg
             viewBox="0 0 12 12"

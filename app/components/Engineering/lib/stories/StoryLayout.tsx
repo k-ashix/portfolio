@@ -334,6 +334,7 @@ export function StoryMediaSplitChapter({
                 alt={imageAlt}
                 fit="natural"
                 sizes="(min-width: 1024px) 44vw, 90vw"
+                seam
                 style={mediaStyle}
                 className="story-media-frameless"
               />

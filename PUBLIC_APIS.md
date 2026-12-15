@@ -11,3 +11,7 @@
 ## `@/app/components/Hero` (`app/components/Hero/index.ts`)
 - `Hero`: Server-renderable Hero section with 3-layer masked `ASHISH KUMAR` display title, `public/ashix.png` portrait (`fetchPriority="high"`), background-only grain texture, and internal client seams for `HeroEntrance` (GSAP) and `ShadeSwitcher` (fill-only `The Dark` / `The Light` switcher).
 - `HeroProps`: `{ name?: string; subtitle?: string; className?: string }`
+
+## `@/app/components/MediaFrame` (`app/components/MediaFrame/index.ts`)
+- `MediaFrame`: Sharp-cornered (`0px`) media container supporting `fit="cover" | "natural"`, `corners="sharp" | "natural"`, `fallback`, and opt-in `seam` prop (currently enabled on `Engineering` and `CoverSheet` only).
+- `MediaFrameProps`, `MediaFrameFit`, `MediaFrameCorners`: Component prop and sizing/corner option types.
