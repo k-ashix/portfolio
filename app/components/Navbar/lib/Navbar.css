@@ -2,7 +2,8 @@
 
 .navbar-shell {
   --navbar-border: light-dark(rgba(0, 0, 0, 0.18), rgba(246, 245, 240, 0.18));
-  --navbar-surface: var(--theme-bg);
+  --navbar-surface: transparent;
+  --navbar-backdrop: blur(12px) saturate(140%);
   --navbar-text: var(--theme-muted);
   --navbar-brand: var(--theme-fg);
   --navbar-accent: var(--color-loader-accent);
@@ -16,6 +17,10 @@
     opacity 220ms ease-out;
 }
 
+.navbar-shell[data-scrolled="true"] {
+  --navbar-text: var(--theme-fg);
+}
+
 .navbar-shell[data-hidden="true"] {
   transform: translateY(-105%);
 }
@@ -23,6 +28,17 @@
 .navbar-frame {
   background-color: var(--navbar-surface);
   border: 1px solid var(--navbar-border);
+}
+
+/* Isolate backdrop-filter on ::before so .navbar-frame does not create a Backdrop Root that blocks child dropdowns */
+.navbar-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-backdrop-filter: var(--navbar-backdrop);
+  backdrop-filter: var(--navbar-backdrop);
 }
 
 .navbar-cell-divider {
@@ -125,7 +141,8 @@
   color: var(--navbar-accent);
 }
 
-@media (hover: none), (max-width: 991px) {
+@media (hover: none),
+(max-width: 991px) {
   .navbar-cell-btn {
     transition:
       background-color 220ms var(--ease-calm),
@@ -144,15 +161,30 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .navbar-shell[data-entered="true"] nav > ul > .navbar-cell-divider {
-    animation: navbar-cell-enter 320ms var(--ease-calm) both;
+  /* Use backwards-only fill so finished entrance transforms do not leave a Backdrop Root on <li> that blocks dropdown backdrop-filter */
+  .navbar-shell[data-entered="true"] nav>ul>.navbar-cell-divider {
+    animation: navbar-cell-enter 320ms var(--ease-calm) backwards;
   }
 
-  .navbar-shell[data-entered="true"] nav > ul > .navbar-cell-divider:nth-child(1) { animation-delay: 40ms; }
-  .navbar-shell[data-entered="true"] nav > ul > .navbar-cell-divider:nth-child(2) { animation-delay: 80ms; }
-  .navbar-shell[data-entered="true"] nav > ul > .navbar-cell-divider:nth-child(3) { animation-delay: 120ms; }
-  .navbar-shell[data-entered="true"] nav > ul > .navbar-cell-divider:nth-child(4) { animation-delay: 160ms; }
-  .navbar-shell[data-entered="true"] nav > ul > .navbar-cell-divider:nth-child(5) { animation-delay: 200ms; }
+  .navbar-shell[data-entered="true"] nav>ul>.navbar-cell-divider:nth-child(1) {
+    animation-delay: 40ms;
+  }
+
+  .navbar-shell[data-entered="true"] nav>ul>.navbar-cell-divider:nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .navbar-shell[data-entered="true"] nav>ul>.navbar-cell-divider:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .navbar-shell[data-entered="true"] nav>ul>.navbar-cell-divider:nth-child(4) {
+    animation-delay: 160ms;
+  }
+
+  .navbar-shell[data-entered="true"] nav>ul>.navbar-cell-divider:nth-child(5) {
+    animation-delay: 200ms;
+  }
 }
 
 @keyframes navbar-cell-enter {
@@ -160,6 +192,7 @@
     opacity: 0;
     transform: translateY(-4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -206,13 +239,15 @@
 
 .navbar-dropdown-panel {
   background-color: var(--navbar-surface);
+  -webkit-backdrop-filter: var(--navbar-backdrop);
+  backdrop-filter: var(--navbar-backdrop);
   border: 1px solid var(--navbar-border);
   box-shadow: var(--navbar-panel-shadow);
   transform-origin: top left;
 }
 
 .navbar-subitem {
-  color: var(--navbar-text);
+  color: var(--theme-fg);
   outline: none;
   box-shadow: none;
   transition:
@@ -234,10 +269,21 @@
 
 .navbar-mobile-drawer {
   background-color: var(--navbar-surface);
+  -webkit-backdrop-filter: var(--navbar-backdrop);
+  backdrop-filter: var(--navbar-backdrop);
   border-inline: 1px solid var(--navbar-border);
   border-bottom: 1px solid var(--navbar-border);
   box-shadow: var(--navbar-panel-shadow);
   transform-origin: top right;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+
+  .navbar-frame,
+  .navbar-dropdown-panel,
+  .navbar-mobile-drawer {
+    background-color: var(--theme-bg);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

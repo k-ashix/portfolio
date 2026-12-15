@@ -29,15 +29,13 @@ export function NavDirectAction({
       ? "h-full min-h-[3.75rem] flex-col justify-between"
       : "min-h-[3rem] items-center justify-between";
 
-  const sharedClasses = `pixel-fill-host navbar-cell-btn flex w-full px-3.5 py-2.5 text-left text-xs font-medium uppercase tracking-[0.06em] ${layoutClasses} ${
-    isAccent ? "navbar-cell-accent" : ""
-  }`;
+  const sharedClasses = `pixel-fill-host navbar-cell-btn flex w-full px-3.5 py-2.5 text-left text-xs font-medium uppercase tracking-[0.06em] ${layoutClasses} ${isAccent ? "navbar-cell-accent" : ""
+    }`;
 
   const arrow = isAccent ? (
     <ArrowIndicator
-      className={`navbar-arrow-indicator relative z-10 ${
-        layout === "desktop" ? "self-end" : ""
-      }`}
+      className={`navbar-arrow-indicator relative z-10 ${layout === "desktop" ? "self-end" : ""
+        }`}
     />
   ) : null;
 

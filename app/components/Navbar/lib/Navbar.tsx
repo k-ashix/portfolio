@@ -99,6 +99,7 @@ export function Navbar() {
       ref={navbarRef}
       data-hidden={shouldHide}
       data-entered={isLoaderDone}
+      data-scrolled={hasScrolledPastHero}
       onPointerEnter={() => setIsHoverWithin(true)}
       onPointerLeave={() => setIsHoverWithin(false)}
       onFocusCapture={() => setIsFocusWithin(true)}
