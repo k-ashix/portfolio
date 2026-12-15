@@ -12,7 +12,7 @@ interface HeroPortraitProps {
 }
 
 const PORTRAIT_TRANSFORM_CLASSES =
-  "block h-auto max-h-[74dvh] w-full translate-x-0 translate-y-21 scale-115 object-contain object-bottom";
+  "block h-auto max-h-[74dvh] w-full translate-x-0 translate-y-21 scale-115 select-none object-contain object-bottom";
 
 const REVEAL_DURATION_S = 1.35;
 const FEATHER_BAND_PCT = 22;
@@ -139,7 +139,7 @@ export function HeroPortrait({ name }: HeroPortraitProps) {
   return (
     <div
       ref={stackRef}
-      className="hero-portrait-stack relative grid w-full place-items-end"
+      className="hero-portrait-stack relative grid w-full select-none place-items-end"
     >
       {portraits.map(({ shade, src, className, ref }) => {
         const isActive = theme === shade;
@@ -157,6 +157,7 @@ export function HeroPortrait({ name }: HeroPortraitProps) {
               height={560}
               loading="eager"
               fetchPriority="high"
+              draggable={false}
               className={PORTRAIT_TRANSFORM_CLASSES}
             />
           </div>

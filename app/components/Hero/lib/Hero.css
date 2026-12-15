@@ -12,6 +12,30 @@
   container-type: inline-size;
 }
 
+.hero-hover-field-mask {
+  -webkit-mask-image: radial-gradient(
+    ellipse clamp(7.5rem, 34vw, 24rem) clamp(9.5rem, 36dvh, 25rem) at 50% 45%,
+    rgb(0 0 0 / 0) 0%,
+    rgb(0 0 0 / 0.08) 38%,
+    rgb(0 0 0 / 0.45) 72%,
+    rgb(0 0 0 / 1) 100%
+  );
+  mask-image: radial-gradient(
+    ellipse clamp(7.5rem, 34vw, 24rem) clamp(9.5rem, 36dvh, 25rem) at 50% 45%,
+    rgb(0 0 0 / 0) 0%,
+    rgb(0 0 0 / 0.08) 38%,
+    rgb(0 0 0 / 0.45) 72%,
+    rgb(0 0 0 / 1) 100%
+  );
+}
+
+.hero-portrait-stack,
+.hero-portrait-stack img {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
 .hero-portrait-wrap {
   width: clamp(20.5rem, 49cqi, 35.5rem);
   /* Mask + image box width (relative to .hero-stage); bump 49cqi/35.5rem to scale up */

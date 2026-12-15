@@ -75,3 +75,7 @@ _Avoid_: ImageBox, PhotoFrame
 **MediaSeam**:
 The load-gated, rising-curtain reveal inside `MediaFrame` that sweeps a monochrome luminous edge upward once media is decoded and inside the focal band, currently scoped to `Engineering` and `CoverSheet` ("Read More").
 _Avoid_: Loader, CurtainReveal, WipeEffect
+
+**HoverField**:
+The background hairline grid and cursor-reactive dot field layered above the paper texture in `Hero` and `SphereShowcase`.
+_Avoid_: DotGrid, ParticleBackground, GridOverlay

@@ -1,3 +1,4 @@
+import { HoverField } from "@/app/components/ui/HoverField";
 import { PaperTexture } from "@/app/components/ui/PaperTexture";
 import { HeroEntrance } from "./HeroEntrance";
 import { heroTargets } from "./heroTargets";
@@ -31,10 +32,11 @@ export function Hero({
       className={`hero-root relative isolate z-10 flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-5 py-10 sm:px-8 ${className ?? ""}`}
     >
       <PaperTexture />
+      <HoverField className="hero-hover-field-mask" />
 
       <div className="relative z-10 flex w-full max-w-[1120px] flex-col items-center gap-7 sm:gap-10">
         {/* 3-layer stack: solid text (z-10) -> primary portrait (z-20) -> stroke-only text (z-30) */}
-        <div className="hero-stage relative isolate grid w-full place-items-end justify-items-center">
+        <div className="hero-stage relative isolate grid w-full select-none place-items-end justify-items-center">
           <h1
             {...heroTargets.name}
             className={`${HERO_NAME_CLASSES} hero-name-solid z-10`}
@@ -65,7 +67,7 @@ export function Hero({
         >
           <p
             id={SHADE_PROMPT_ID}
-            className="hero-prompt m-0 text-xs font-normal tracking-[0.04em] sm:text-sm"
+            className="hero-prompt m-0 select-none text-xs font-normal tracking-[0.04em] sm:text-sm"
           >
             {subtitle}
           </p>

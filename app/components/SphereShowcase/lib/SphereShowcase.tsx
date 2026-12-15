@@ -12,6 +12,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
+import { HoverField } from "@/app/components/ui/HoverField";
 import { createSphereEngine } from "./sphere-engine";
 import {
   INTRO_BLUR_START,
@@ -37,6 +38,16 @@ const CUTSCENE_REVERSE_TRIGGER = 0.585;
 const CUTSCENE_REVERSE_TARGET = 0.3;
 const INTRO_EXIT_START = 0.31;
 const INTRO_EXIT_END = 0.345;
+const SPHERE_FIELD_FADE_IN_START = 0.58;
+const SPHERE_FIELD_FADE_IN_END = 0.61;
+const SPHERE_FIELD_FADE_OUT_START = 0.615;
+const SPHERE_FIELD_FADE_OUT_END = 0.675;
+const REVEAL_FIELD_FADE_IN_START = 0.69;
+const REVEAL_FIELD_FADE_IN_END = 0.86;
+const SPHERE_HOVER_FIELD_OPTIONS = {
+  lineColor: "rgba(246, 245, 240, 0.07)",
+  markColor: "rgba(246, 245, 240, 0.16)",
+} as const;
 const WORD_SETTLE_BLUR_THRESHOLD = 0.8;
 const WORD_SETTLE_DELAY_MS = 220;
 const WORD_SETTLE_DURATION_S = 0.8;
@@ -164,6 +175,8 @@ export function SphereShowcase({
   const trackRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const darkBackdropRef = useRef<HTMLDivElement>(null);
+  const sphereFieldRef = useRef<HTMLDivElement>(null);
+  const revealFieldRef = useRef<HTMLDivElement>(null);
   const introStageRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const introWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -184,6 +197,8 @@ export function SphereShowcase({
   const lastTitleHiddenRef = useRef(false);
   const lastRevealVisibleRef = useRef(false);
   const lastDarkAlphaRef = useRef(-1);
+  const lastSphereFieldAlphaRef = useRef(-1);
+  const lastRevealFieldAlphaRef = useRef(-1);
 
   const [webglUnsupported, setWebglUnsupported] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -318,6 +333,29 @@ export function SphereShowcase({
         }
       }
 
+      const sphereField = sphereFieldRef.current;
+      if (sphereField) {
+        const fadeIn = rangeProgress(
+          scrollP,
+          SPHERE_FIELD_FADE_IN_START,
+          SPHERE_FIELD_FADE_IN_END
+        );
+        const fadeOut =
+          1 -
+          rangeProgress(
+            scrollP,
+            SPHERE_FIELD_FADE_OUT_START,
+            SPHERE_FIELD_FADE_OUT_END
+          );
+        const fieldAlpha = fadeIn * fadeOut;
+        if (Math.abs(fieldAlpha - lastSphereFieldAlphaRef.current) > 1e-4) {
+          lastSphereFieldAlphaRef.current = fieldAlpha;
+          sphereField.style.opacity = fieldAlpha.toFixed(3);
+          sphereField.style.visibility =
+            fieldAlpha <= 0.01 ? "hidden" : "visible";
+        }
+      }
+
       const titleEl = titleRef.current;
       if (titleEl) {
         const exitT = rangeProgress(scrollP, INTRO_EXIT_START, INTRO_EXIT_END);
@@ -356,6 +394,22 @@ export function SphereShowcase({
       }
 
       const revealWrap = revealWrapRef.current;
+      const revealField = revealFieldRef.current;
+      if (revealField) {
+        const revealFieldAlpha = smoothstep01(
+          rangeProgress(
+            engineP,
+            REVEAL_FIELD_FADE_IN_START,
+            REVEAL_FIELD_FADE_IN_END
+          )
+        );
+        if (Math.abs(revealFieldAlpha - lastRevealFieldAlphaRef.current) > 1e-4) {
+          lastRevealFieldAlphaRef.current = revealFieldAlpha;
+          revealField.style.opacity = revealFieldAlpha.toFixed(3);
+          revealField.style.visibility =
+            revealFieldAlpha <= 0.01 ? "hidden" : "visible";
+        }
+      }
       const revealVisible = engineP >= 0.69;
       const prevRevealVisible = lastRevealVisibleRef.current;
       if (revealWrap && revealVisible !== prevRevealVisible) {
@@ -914,11 +968,32 @@ export function SphereShowcase({
         <div className="ss-backdrop-light" aria-hidden="true">
           <div className="paper-texture pointer-events-none absolute inset-0" />
         </div>
+        <HoverField className="ss-hover-field-mask" />
         <div
           ref={darkBackdropRef}
           className="ss-backdrop-dark"
           aria-hidden="true"
         />
+        <div
+          ref={sphereFieldRef}
+          className="ss-sphere-field-wrap"
+          aria-hidden="true"
+        >
+          <HoverField
+            className="ss-sphere-field-mask"
+            options={SPHERE_HOVER_FIELD_OPTIONS}
+          />
+        </div>
+        <div
+          ref={revealFieldRef}
+          className="ss-reveal-field-wrap"
+          aria-hidden="true"
+        >
+          <HoverField
+            className="ss-reveal-field-mask"
+            options={SPHERE_HOVER_FIELD_OPTIONS}
+          />
+        </div>
 
         {/* Layer 1: Centered intro headline cycles calm 3-word reveal before headset dive */}
         <div ref={introStageRef} className="ss-intro-stage">

@@ -29,6 +29,10 @@
   --theme-selection-bg: light-dark(#c92a00, var(--color-loader-accent));
   --theme-selection-fg: light-dark(var(--color-light-tone), var(--color-black));
   --theme-texture-opacity: 0;
+  --theme-field-line: light-dark(rgba(0, 0, 0, 0.07), rgba(246, 245, 240, 0.07));
+  --theme-field-mark: light-dark(rgba(0, 0, 0, 0.16), rgba(246, 245, 240, 0.16));
+  --theme-field-dot-rest: rgba(250, 54, 0, 0.32);
+  --theme-field-dot-active: var(--color-loader-accent);
 
   /* Typography roles */
   --font-display: var(--font-jost), sans-serif;
