@@ -108,6 +108,12 @@
   pointer-events: none;
 }
 
+@media (max-width: 1023px) {
+  .footer-blueprint-border {
+    display: none;
+  }
+}
+
 .footer-blueprint-border-inner {
   position: relative;
   width: 100%;
