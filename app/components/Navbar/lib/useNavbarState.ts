@@ -98,7 +98,8 @@ export function useNavbarState() {
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
       if (!navbarRef.current?.contains(event.target as Node)) {
-        closeAllMenus();
+        setOpenDropdownId(null);
+        setIsHoverPreview(false);
       }
     };
 
@@ -122,8 +123,9 @@ export function useNavbarState() {
     // Normal scroll-hide/reveal resumes automatically once the attribute is removed
     // upon exiting into adjacent sections (About, Footer, or future sections).
     const syncSuppression = () => {
-      const suppressed =
-        document.documentElement.hasAttribute("data-navbar-suppress");
+      const suppressed = document.documentElement.hasAttribute(
+        "data-navbar-suppress"
+      );
       setIsNavbarSuppressed(suppressed);
       if (suppressed) closeAllMenus();
     };
@@ -152,6 +154,7 @@ export function useNavbarState() {
     mobileSubmenuId,
     setIsFocusWithin,
     setIsHoverWithin,
+    setIsMobileMenuOpen,
     closeAllMenus,
     openDropdownOnHover: (id: string) => {
       setOpenDropdownId(id);

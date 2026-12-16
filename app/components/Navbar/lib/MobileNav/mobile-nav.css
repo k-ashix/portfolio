@@ -1,0 +1,637 @@
+/*
+ * MobileNav — extracted from ashishtewari.in (home page, mobile menu).
+ *
+ * The timings and curves below are the measured source values:
+ *   curtain       clip-path 0.70s cubic-bezier(0.65, 0, 0.35, 1)
+ *   link mask     0.90s cubic-bezier(0.16, 1, 0.30, 1), delay 0.22s + i*55ms
+ *   close mask    0.35s cubic-bezier(0.65, 0, 0.35, 1)
+ *   accordion     grid rows 0.55s cubic-bezier(0.16, 1, 0.30, 1)
+ *   footer        0.90s cubic-bezier(0.16, 1, 0.30, 1), delay 0.55s
+ *
+ * All rules are scoped to .mobile-nav so they cannot collide with host styles.
+ */
+
+.mobile-nav {
+  --mn-paper: #f4f2ee;
+  --mn-ink: #0e0e0e;
+  --mn-acc: #ff4d1f;
+  --mn-acc-2: #ff6a3d;
+  --mn-f: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mn-fm: "Spline Sans Mono Variable", ui-monospace, monospace;
+  --mn-gut: clamp(16px, 2.2vw, 32px);
+  --mn-max: 1760px;
+  --mn-r-3: 8px;
+  --mn-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --mn-ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --mn-t-ui: 0.24s;
+
+  /* The root is a fixed full-screen layer. All menu layers sit inside it, so
+     the menu always covers the full viewport, including under mobile browser
+     bars that change height. */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: var(--mn-z, 70);
+  pointer-events: none;
+  color: var(--mn-ink);
+  font-family: var(--mn-f);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-nav *,
+.mobile-nav *::before,
+.mobile-nav *::after {
+  box-sizing: border-box;
+}
+
+.mobile-nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mobile-nav button {
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.mobile-nav :focus-visible {
+  outline: 2px solid var(--mn-acc-2);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.mobile-nav ::selection {
+  color: #fff;
+  background: var(--mn-acc);
+}
+
+.mobile-nav .wrap {
+  width: 100%;
+  max-width: var(--mn-max);
+  padding: 0 var(--mn-gut);
+  margin: 0 auto;
+}
+
+/* --- Header and menu trigger --- */
+
+.mobile-nav .hd {
+  z-index: 2;
+  /* Only the trigger takes clicks in the top bar. */
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition:
+    transform 220ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 220ms ease-out,
+    visibility 0s;
+}
+
+.mobile-nav[data-hidden="true"] .hd {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-105%);
+  transition:
+    transform 220ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 220ms ease-out,
+    visibility 0s 220ms;
+}
+
+.mobile-nav[data-hidden="true"] .hd .burger {
+  pointer-events: none;
+}
+
+.mobile-nav .hd-in {
+  display: flex;
+  align-items: center;
+  height: 64px;
+}
+
+.mobile-nav .burger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  margin-left: auto;
+  pointer-events: auto;
+  padding: 0 16px;
+  color: var(--theme-fg, var(--mn-ink));
+  font: 560 13.5px/1 var(--mn-f);
+  background: var(--theme-surface, #e6e4dc);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: transform;
+  transition:
+    transform 320ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 260ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1)),
+    color 260ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 260ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (hover: hover) {
+  .mobile-nav .burger:hover {
+    background: var(--theme-surface-hover, #dad7cd);
+    transform: translate3d(0, 0, 0) scale(1.03);
+  }
+}
+
+.mobile-nav .burger:active {
+  transform: translate3d(0, 0, 0) scale(0.94);
+  transition-duration: 110ms, 180ms, 180ms, 180ms;
+}
+
+.mobile-nav .burger-labels {
+  display: inline-grid;
+  align-items: center;
+  overflow: hidden;
+  line-height: 1.15;
+}
+
+.mobile-nav .burger-labels > span {
+  grid-area: 1 / 1;
+  transition:
+    transform 260ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 200ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.mobile-nav .burger-label-open {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.mobile-nav .burger-label-close {
+  transform: translate3d(0, 100%, 0);
+  opacity: 0;
+}
+
+.mobile-nav .burger[aria-expanded="true"] .burger-label-open {
+  transform: translate3d(0, -100%, 0);
+  opacity: 0;
+}
+
+.mobile-nav .burger[aria-expanded="true"] .burger-label-close {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.mobile-nav .burger i {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 8px;
+  border-top: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transition:
+    height 260ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-bottom-color 220ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 260ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.mobile-nav .burger[aria-expanded="true"] i {
+  height: 0;
+  border-bottom-color: transparent;
+}
+
+.mobile-nav[data-open="true"] .burger {
+  color: var(--theme-fg, var(--mn-ink));
+  background: light-dark(
+    var(--theme-surface, #e6e4dc),
+    var(--theme-surface-hover, #222222)
+  );
+  border-color: transparent;
+}
+
+/* --- Fixed wordmark above the overlay --- */
+
+.mobile-nav .logo-bar {
+  z-index: 3;
+  pointer-events: none;
+  height: 64px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s var(--mn-ease),
+    visibility 0s 0.25s;
+}
+
+.mobile-nav .logo-bar .wrap {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.mobile-nav .logo {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 6px 0;
+  color: var(--mn-paper);
+  font: 660 23px/1 var(--mn-f);
+  letter-spacing: -0.065em;
+}
+
+.mobile-nav a.logo {
+  pointer-events: auto;
+}
+
+.mobile-nav[data-open="true"] .logo-bar {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.25s var(--mn-ease),
+    visibility 0s;
+}
+
+/* --- Full-screen menu panel --- */
+
+.mobile-nav .mnav {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  padding: 84px var(--mn-gut) max(22px, env(safe-area-inset-bottom));
+  color: var(--mn-paper);
+  background: var(--mn-ink);
+  overscroll-behavior: contain;
+  clip-path: inset(0 0 100%);
+  visibility: hidden;
+  pointer-events: auto;
+  position: absolute;
+  overflow: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  transition:
+    clip-path 0.7s var(--mn-ease-io),
+    visibility 0s 0.7s;
+}
+
+.mobile-nav .mnav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.mobile-nav .mnav.open {
+  clip-path: inset(0);
+  visibility: visible;
+  transition:
+    clip-path 0.7s var(--mn-ease-io),
+    visibility 0s;
+}
+
+.mobile-nav .mn-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top-level row. Links and group buttons share this size and rhythm. */
+.mobile-nav .mn-l {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 9px 0 11px;
+  color: inherit;
+  font: 560 clamp(40px, 12vw, 64px) / 1 var(--mn-f);
+  letter-spacing: -0.055em;
+  text-align: left;
+  border-bottom: 1px solid #f4f2ee1f;
+}
+
+.mobile-nav button.mn-l {
+  cursor: pointer;
+}
+
+.mobile-nav .mn-g {
+  border-bottom: 1px solid #f4f2ee1f;
+}
+
+.mobile-nav .mn-g > .mn-l {
+  border-bottom: 0;
+}
+
+/* Masked text: the inner span travels from below on open and back down on close. */
+.mobile-nav .mn-t {
+  display: block;
+  margin: -0.06em -0.12em -0.14em;
+  padding: 0.06em 0.12em 0.14em;
+  overflow: hidden;
+}
+
+.mobile-nav .mn-t > span {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 0.35s var(--mn-ease-io);
+}
+
+.mobile-nav .mnav.open .mn-t > span {
+  transform: none;
+  transition: transform 0.9s var(--mn-ease) calc(0.22s + var(--i) * 55ms);
+}
+
+.mobile-nav .mn-l sup {
+  margin-top: 0.45em;
+  color: #f4f2ee73;
+  font: 450 12px/1 var(--mn-fm);
+  letter-spacing: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.mobile-nav .mnav.open .mn-l sup {
+  opacity: 1;
+  transition: opacity 0.6s calc(0.5s + var(--i) * 55ms);
+}
+
+/* Plus sign on accordion rows. The vertical stroke rotates flat on open. */
+.mobile-nav .mn-pl {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: auto 2px auto auto;
+  position: relative;
+}
+
+.mobile-nav .mn-pl::before,
+.mobile-nav .mn-pl::after {
+  content: "";
+  width: 16px;
+  height: 1.5px;
+  background: currentColor;
+  position: absolute;
+  top: 7.25px;
+  left: 0;
+  transition: transform 0.5s var(--mn-ease);
+}
+
+.mobile-nav .mn-pl::after {
+  transform: rotate(90deg);
+}
+
+.mobile-nav .mn-g.on .mn-pl::before {
+  transform: rotate(180deg);
+}
+
+.mobile-nav .mn-g.on .mn-pl::after {
+  transform: rotate(0);
+}
+
+/* Accordion: 0fr -> 1fr keeps the row height animated without a fixed height. */
+.mobile-nav .mn-sub {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s var(--mn-ease);
+}
+
+.mobile-nav .mn-g.on .mn-sub {
+  grid-template-rows: 1fr;
+}
+
+.mobile-nav .mn-sub > div {
+  display: grid;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.mobile-nav .mn-sub-item {
+  display: grid;
+  grid-template-columns: 44px 1fr 14px;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 0;
+  color: #f4f2eee0;
+  font: 500 17px/1.2 var(--mn-f);
+  letter-spacing: -0.02em;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+.mobile-nav .mn-g.on .mn-sub-item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s 0.12s,
+    transform 0.6s var(--mn-ease) 0.12s;
+}
+
+.mobile-nav .mn-sub .mn-sub-item:first-child {
+  margin-top: 4px;
+}
+
+.mobile-nav .mn-sub img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  object-position: 50% 22%;
+  border-radius: var(--mn-r-3);
+}
+
+.mobile-nav .mn-sub-fallback {
+  display: block;
+  width: 44px;
+  height: 44px;
+  background: #f4f2ee14;
+  border-radius: var(--mn-r-3);
+}
+
+.mobile-nav .mn-ar {
+  display: block;
+  width: 12px;
+  height: 12px;
+  color: #f4f2ee73;
+}
+
+.mobile-nav .mn-ar svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+.mobile-nav .mn-sub .mn-all {
+  display: block;
+  padding: 10px 0 18px;
+  color: var(--mn-acc);
+  font: 500 14px/1 var(--mn-f);
+}
+
+/* Footer: starts 14px low and transparent, then arrives after the links. */
+.mobile-nav .mn-foot {
+  display: grid;
+  gap: 22px;
+  margin-top: auto;
+  padding-top: 28px;
+  padding-bottom: clamp(24px, 5vh, 44px);
+  /* The reference body sets this tracking; the footer inherits it. */
+  letter-spacing: -0.008em;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+
+.mobile-nav .mnav.open .mn-foot {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s 0.55s,
+    transform 0.9s var(--mn-ease) 0.55s;
+}
+
+.mobile-nav .mn-foot .btn {
+  justify-self: start;
+}
+
+/* Orange pill button with the sliding arrow icon. */
+.mobile-nav .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 6px 0 22px;
+  color: #fff;
+  font: 560 14.5px/1 var(--mn-f);
+  letter-spacing: -0.014em;
+  white-space: nowrap;
+  background: var(--mn-ink);
+  border-radius: 999px;
+  position: relative;
+  transition: background-color var(--mn-t-ui) var(--mn-ease);
+}
+
+.mobile-nav .btn.acc {
+  background: var(--mn-acc);
+}
+
+.mobile-nav a.btn.acc:hover {
+  background: var(--mn-acc-2);
+}
+
+.mobile-nav .btn .ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--mn-ink);
+  background: var(--color-light-tone, #f6f5f0);
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+}
+
+.mobile-nav .btn.acc .ic {
+  color: var(--mn-acc);
+}
+
+.mobile-nav .btn .ic svg {
+  width: 13px;
+  height: 13px;
+  position: absolute;
+  transition: transform 0.42s var(--mn-ease);
+}
+
+.mobile-nav a.btn:hover .ic svg:first-child {
+  transform: translate(28px);
+}
+
+.mobile-nav a.btn:hover .ic svg + svg {
+  transform: none;
+}
+
+.mobile-nav .mn-meta {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  gap: 18px;
+  color: var(--mn-paper);
+}
+
+.mobile-nav .mn-meta .mono {
+  display: block;
+  margin-bottom: 6px;
+  color: #f4f2ee6b;
+  font: 450 12.5px/1.4 var(--mn-fm);
+  letter-spacing: -0.01em;
+}
+
+.mobile-nav .mn-meta p {
+  margin: 0;
+  width: 100%;
+}
+
+.mobile-nav .mn-meta a {
+  display: block;
+  width: 100%;
+  font: 560 clamp(17px, 5.7vw, 44px) / 1.05 var(--mn-f);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  transition: color 180ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.mobile-nav .mn-meta a:hover,
+.mobile-nav .mn-meta a:focus-visible {
+  color: var(--mn-paper);
+}
+
+.mobile-nav .mn-meta a:active {
+  color: var(--color-loader-accent, #fa3600);
+}
+
+/* --- Breakpoints and motion preferences --- */
+
+/* Mobile and tablet: 0-1023px. Desktop: 1024px and wider (lg+). */
+@media (min-width: 1024px) {
+  .mobile-nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav .burger,
+  .mobile-nav .burger:hover,
+  .mobile-nav .burger:active,
+  .mobile-nav .burger-labels > span {
+    transform: none !important;
+  }
+
+  .mobile-nav .hd,
+  .mobile-nav .mnav,
+  .mobile-nav .mn-t > span,
+  .mobile-nav .mn-foot,
+  .mobile-nav .mn-sub,
+  .mobile-nav .mn-sub-item,
+  .mobile-nav .mn-l sup,
+  .mobile-nav .mn-pl::before,
+  .mobile-nav .mn-pl::after,
+  .mobile-nav .burger,
+  .mobile-nav .burger i,
+  .mobile-nav .burger-labels > span,
+  .mobile-nav .btn,
+  .mobile-nav .btn .ic svg,
+  .mobile-nav .logo-bar {
+    transition-duration: 10ms !important;
+    transition-delay: 0s !important;
+  }
+}
