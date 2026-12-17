@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useSyncExternalStore,
 } from "react";
 import type { ReactNode } from "react";
@@ -28,6 +29,7 @@ export interface ThemeProviderProps {
 
 const STORAGE_KEY = "portfolio-theme";
 const THEME_EVENT = "portfolio-theme-change";
+const THEME_SWITCH_DURATION_MS = 850;
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
@@ -78,11 +80,43 @@ export function ThemeProvider({
     getServerSnapshot,
   );
 
+  const switchTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
     syncDocumentTheme(theme);
   }, [theme]);
 
+  useEffect(() => {
+    return () => {
+      if (switchTimerRef.current !== null) {
+        window.clearTimeout(switchTimerRef.current);
+        switchTimerRef.current = null;
+      }
+      delete document.documentElement.dataset.themeSwitching;
+    };
+  }, []);
+
   const setTheme = useCallback((shade: ThemeShade) => {
+    const currentShade = document.documentElement.dataset.theme;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (switchTimerRef.current !== null) {
+      window.clearTimeout(switchTimerRef.current);
+      switchTimerRef.current = null;
+    }
+
+    if (currentShade !== shade && !reducedMotion) {
+      document.documentElement.dataset.themeSwitching = "true";
+      switchTimerRef.current = window.setTimeout(() => {
+        delete document.documentElement.dataset.themeSwitching;
+        switchTimerRef.current = null;
+      }, THEME_SWITCH_DURATION_MS);
+    } else {
+      delete document.documentElement.dataset.themeSwitching;
+    }
+
     try {
       window.localStorage.setItem(STORAGE_KEY, shade);
     } catch {

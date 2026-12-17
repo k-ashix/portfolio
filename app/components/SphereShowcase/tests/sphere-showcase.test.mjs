@@ -25,6 +25,23 @@ registerHooks({
     if (specifier === "next/link") {
       return { shortCircuit: true, url: "virtual:next-link" };
     }
+    if (specifier === "next/image") {
+      return { shortCircuit: true, url: "virtual:next-image" };
+    }
+    if (specifier.startsWith("@/")) {
+      const targetBase = path.join(ROOT, specifier.slice(2));
+      for (const candidate of [
+        targetBase,
+        `${targetBase}.ts`,
+        `${targetBase}.tsx`,
+        path.join(targetBase, "index.ts"),
+        path.join(targetBase, "index.tsx"),
+      ]) {
+        if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+          return { shortCircuit: true, url: pathToFileURL(candidate).href };
+        }
+      }
+    }
     if (
       (specifier.startsWith("./") || specifier.startsWith("../")) &&
       !path.extname(specifier) &&
@@ -60,6 +77,13 @@ registerHooks({
         shortCircuit: true,
         format: "module",
         source: `export default function Link(props) { return props; }`,
+      };
+    }
+    if (url === "virtual:next-image") {
+      return {
+        shortCircuit: true,
+        format: "module",
+        source: `export default function Image(props) { return props; }`,
       };
     }
     if (url.endsWith(".ts") || url.endsWith(".tsx")) {
@@ -105,6 +129,8 @@ test("1. Public entry point exposes minimal plug-and-play Next.js surface", () =
   assert.deepEqual(exportedKeys, [
     "SPHERE_DEFAULT_CONFIG",
     "SSOT_SLIDES",
+    "SphareShowcaseCard",
+    "SphareShowcaseStage",
     "SphereShowcase",
     "createSphereEngine",
   ]);
@@ -153,21 +179,22 @@ test("3. CSS uses portfolio font tokens (--font-display, --font-editorial, --fon
     path.join(ROOT, "app/components/SphereShowcase/sphere-showcase.css"),
     "utf-8"
   );
+  const normalizedCss = css.replace(/\(\s+/g, "(").replace(/\s+/g, " ");
   assert.equal(
     css.includes("@font-face"),
     false,
     "CSS must not hardcode @font-face rules"
   );
   assert.ok(
-    css.includes("var(--ss-font-display, var(--font-display"),
+    normalizedCss.includes("var(--ss-font-display, var(--font-display"),
     "Display font must prioritize user override over portfolio --font-display"
   );
   assert.ok(
-    css.includes("var(--ss-font-editorial, var(--font-editorial"),
+    normalizedCss.includes("var(--ss-font-editorial, var(--font-editorial"),
     "Editorial font must prioritize user override over portfolio --font-editorial"
   );
   assert.ok(
-    css.includes("var(--ss-font-body, var(--font-body"),
+    normalizedCss.includes("var(--ss-font-body, var(--font-body"),
     "Body font must prioritize user override over portfolio --font-body"
   );
 });

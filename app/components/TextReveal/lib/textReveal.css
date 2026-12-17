@@ -67,12 +67,27 @@
    * it here rather than from JS means the first paint already matches the first
    * animated frame, so there is no black flash while fonts load.
    */
-  color: rgba(255, 84, 0, 0.45);
+  color: var(--theme-reveal-rest);
+}
+
+.text-reveal-unit {
+  --r-h: 0%;
+  --r-s: 0%;
+  color: color-mix(
+    in srgb,
+    color-mix(
+        in srgb,
+        var(--theme-reveal-rest) calc(100% - var(--r-h)),
+        var(--theme-reveal-heat) var(--r-h)
+      )
+      calc(100% - var(--r-s)),
+    var(--text-reveal-ink, var(--theme-fg)) var(--r-s)
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
   /* Show the finished text, no animation, no split. */
   .textReveal {
-    color: var(--text-reveal-ink, #000000);
+    color: var(--text-reveal-ink, var(--theme-fg));
   }
 }

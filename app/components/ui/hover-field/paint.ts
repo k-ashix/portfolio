@@ -23,6 +23,8 @@ export interface DotPainter {
   readonly canvasHeight: number;
   /** Clear the canvas and draw every dot at rest. */
   paintRest(): void;
+  /** Update the rest/active color ramp and repaint in place without resetting trail state. */
+  updateColors(nextRestColor: Rgba, nextActiveColor: Rgba): void;
   /** Advance the trail by one frame. Returns true while any dot is still moving. */
   step(now: number, trail: TrailPoint[], trailMs: number): boolean;
 }
@@ -165,15 +167,26 @@ export function createDotPainter(
   const push = dots.push;
   const drawPadding = Math.ceil(dots.activeSize / 2 + push + 2);
 
+  let activeRestAlpha = restColor.a;
   const palette: string[] = [];
   const radii: number[] = [];
+
+  function populatePalette(nextRest: Rgba, nextActive: Rgba) {
+    activeRestAlpha = nextRest.a;
+    palette.length = 0;
+    for (let step = 0; step < LEVELS; step++) {
+      const t = step / (LEVELS - 1);
+      const r = Math.round(nextRest.r + (nextActive.r - nextRest.r) * t);
+      const g = Math.round(nextRest.g + (nextActive.g - nextRest.g) * t);
+      const b = Math.round(nextRest.b + (nextActive.b - nextRest.b) * t);
+      const a = nextRest.a + (nextActive.a - nextRest.a) * t;
+      palette.push(`rgba(${r},${g},${b},${round3(a)})`);
+    }
+  }
+
+  populatePalette(restColor, activeColor);
   for (let step = 0; step < LEVELS; step++) {
     const t = step / (LEVELS - 1);
-    const r = Math.round(restColor.r + (activeColor.r - restColor.r) * t);
-    const g = Math.round(restColor.g + (activeColor.g - restColor.g) * t);
-    const b = Math.round(restColor.b + (activeColor.b - restColor.b) * t);
-    const a = restColor.a + (activeColor.a - restColor.a) * t;
-    palette.push(`rgba(${r},${g},${b},${round3(a)})`);
     radii.push(
       Math.max(0, dots.restSize + (dots.activeSize - dots.restSize) * t) / 2
     );
@@ -199,7 +212,7 @@ export function createDotPainter(
     context.clearRect(left, top, right - left, bottom - top);
 
     for (let bucket = 0; bucket < LEVELS; bucket++) {
-      if (bucket === 0 && restColor.a <= 0) continue;
+      if (bucket === 0 && activeRestAlpha <= 0) continue;
       const radius = radii[bucket];
       if (radius <= 0) continue;
 
@@ -234,6 +247,11 @@ export function createDotPainter(
   }
 
   function paintRest() {
+    drawRegion(0, 0, width, height);
+  }
+
+  function updateColors(nextRestColor: Rgba, nextActiveColor: Rgba) {
+    populatePalette(nextRestColor, nextActiveColor);
     drawRegion(0, 0, width, height);
   }
 
@@ -420,6 +438,7 @@ export function createDotPainter(
     canvasWidth: width,
     canvasHeight: height,
     paintRest,
+    updateColors,
     step,
   };
 }

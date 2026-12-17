@@ -67,7 +67,7 @@ function FooterLinkColumn({
                   </Link>
                 )
               ) : (
-                <span className="the-footer__link the-footer__link--pending inline-block cursor-default text-[0.9375rem] font-medium leading-snug text-white/45">
+                <span className="the-footer__link the-footer__link--pending inline-block cursor-default text-[0.9375rem] font-medium leading-snug text-white/60">
                   {item.label}
                 </span>
               )}
@@ -231,6 +231,7 @@ export function FooterCore({
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={!showProjectTitles ? project.name : undefined}
               onClick={(e) => {
                 if (onProjectClick) {
                   e.preventDefault();
@@ -249,21 +250,21 @@ export function FooterCore({
 
       {/* Contact & Navigation Band (aligns with 4-column slot grid on desktop) */}
       <div className="the-footer__content z-10 mt-6 grid grid-cols-1 gap-8 px-[1.625rem] md:grid-cols-4 md:items-start md:gap-[0.3125rem]">
-        <div className="flex flex-col gap-3.5 md:col-span-2 md:pr-8">
+        <div className="flex min-w-0 flex-col gap-3.5 md:col-span-2 md:pr-8">
           <a
             href={`mailto:${FOOTER_CONTACT.email}`}
             onClick={handleEmailClick}
             data-clicked={emailClicked ? "true" : undefined}
-            className="the-footer__cta inline-flex w-fit items-center gap-4 text-[clamp(1.5rem,2.6vw,2.375rem)] font-medium leading-tight tracking-[-0.02em] text-white"
+            className="the-footer__cta inline-flex max-w-full w-fit items-center gap-2.5 text-[clamp(0.9375rem,4.4vw,1.5rem)] font-medium leading-tight tracking-[-0.02em] text-white sm:gap-3 md:gap-4 md:text-[clamp(1.5rem,2.6vw,2.375rem)]"
           >
-            <span>{FOOTER_CONTACT.email}</span>
+            <span className="min-w-0">{FOOTER_CONTACT.email}</span>
             <span
               aria-hidden="true"
-              className="the-footer__cta-badge inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none md:h-10 md:w-10"
+              className="the-footer__cta-badge inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-none sm:h-8 sm:w-8 md:h-10 md:w-10"
             >
               <svg
                 viewBox="0 0 12 12"
-                className="the-footer__cta-arrow h-3.5 w-3.5 fill-none stroke-current stroke-[1.5]"
+                className="the-footer__cta-arrow h-3 w-3 fill-none stroke-current stroke-[1.5] md:h-3.5 md:w-3.5"
               >
                 <path
                   d="M2 6H10M10 6L6.5 2.5M10 6L6.5 9.5"
@@ -294,12 +295,12 @@ export function FooterCore({
       </div>
 
       {/* Bottom Bar: Copyright & Back to Top */}
-      <div className="the-footer__bottom-row z-10 mt-6 flex items-end justify-between border-t border-white/10 px-[1.625rem] pt-6">
+      <div className="the-footer__bottom-row z-10 mt-6 flex items-end justify-between px-[1.625rem] pt-6">
         <div className="flex max-w-sm flex-col gap-2.5 pl-2 sm:pl-0">
           {SHOW_FOOTER_LOGO && (
             <div className="the-footer__logo">{brandLogo || <UiLogo />}</div>
           )}
-          <p className="the-footer__copyright whitespace-pre-line text-[0.75rem] font-normal leading-[1.0625rem] tracking-tight text-white/80">
+          <p className="the-footer__copyright whitespace-pre-line text-[0.6875rem] font-normal leading-4 tracking-tight text-white/80">
             {copyrightText}
           </p>
         </div>
@@ -312,6 +313,7 @@ export function FooterCore({
         >
           <svg
             viewBox="0 0 12 12"
+            aria-hidden="true"
             className="the-footer__top-arrow h-3 w-3 fill-none stroke-current stroke-[1.5]"
           >
             <path

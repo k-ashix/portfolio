@@ -8,16 +8,73 @@
 - `ThemeScriptProps`: `{ defaultTheme?: ThemeShade }`
 - `useTheme()`: Hook returning `ThemeContextValue` (throws if used outside `ThemeProvider`).
 
+## `@/app/components/About` (`app/components/About/index.ts`)
+- `About`: Section below `Hero` presenting Ashish Kumar's `MeshSimulation` stage, scroll-revealed headline, and `Contributions` strip.
+- Public types: `AboutProps`, `AboutCopy`, `AboutMedia`, `ContributionItem`.
+
+## `@/app/components/Button` (`app/components/Button/index.ts`)
+- `PixelButton`: Bordered pixel-fill CTA button with directional reveal animation.
+- `usePixelFill`: Hook driving pointer-tracked pixel-fill sweep on any interactive host element.
+- Public types: `PixelButtonProps`.
+
+## `@/app/components/CoverSheet` (`app/components/CoverSheet/index.ts`)
+- `CoverSheet`: Full-viewport lateral sheet with scoped `Lenis` scrolling and boundary overscroll transitions.
+- Public types: `CoverSheetDirection`, `CoverSheetMedia`, `CoverSheetProps`, `CoverSheetSection`.
+
+## `@/app/components/Engineering` (`app/components/Engineering/index.ts`)
+- `Engineering`, `DEFAULT_ENGINEERING_TITLE`, `DEFAULT_ENGINEERING_EYEBROW`: Section presenting the intro sheet and stacked project sheets (`ENGINEERING_PROJECTS`).
+- Public types: `EngineeringProps`, `EngineeringMedia`, `EngineeringProject`, `EngineeringProjectMedia`, `EngineeringProjectCta`.
+
+## `@/app/components/Footer` (`app/components/Footer/index.ts`)
+- `Footer`: Main closing footer band (`FooterCore`) with interactive project slots, CTA, `Explore` and `Connect` columns, monogram, copyright, and back-to-top control.
+- Public types: `FooterProject`, `FooterProps`.
+
 ## `@/app/components/Hero` (`app/components/Hero/index.ts`)
-- `Hero`: Server-renderable Hero section with 3-layer masked `ASHISH KUMAR` display title, `/ashix.dark.png` & `/ashix.light.png` portraits (`fetchPriority="high"`), background-only grain texture, `HoverField`, and internal client seams for `HeroEntrance` (GSAP) and `ShadeSwitcher` (fill-only `The Dark` / `The Light` switcher).
+- `Hero`: Server-renderable Hero section with 3-layer masked `ASHISH KUMAR` display title, `/ashix.dark.png` & `/ashix.light.png` portraits (`fetchPriority="high"` on the active Shade portrait, pre-decoded after mount), background-only grain texture, `HoverField`, and internal client seams for `HeroEntrance` (GSAP) and `ShadeSwitcher` (fill-only `The Dark` / `The Light` switcher).
 - `HeroProps`: `{ name?: string; subtitle?: string; className?: string }`
+
+## `@/app/components/LiquidText` (`app/components/LiquidText/index.ts`)
+- `LiquidText`, `useLiquidText`, `useLiquidClickReveal`, `LIQUID`, `LIQUID_SIZES`, `LIQUID_TONES`, `LIQUID_VARIANTS`, `LIQUID_VARIANT_NAMES`: Scroll-driven focus-pull text reveal and variant tokens.
+- Public types: `LiquidTextProps`, `LiquidSize`, `LiquidTone`, `LiquidVariant`, `LiquidVariantSpec`, `LiquidEngine`, `LiquidEngineOptions`, `LiquidReveal`, `LiquidRange`.
 
 ## `@/app/components/MediaFrame` (`app/components/MediaFrame/index.ts`)
 - `MediaFrame`: Sharp-cornered (`0px`) media container supporting `fit="cover" | "natural"`, `corners="sharp" | "natural"`, `fallback`, and opt-in `seam` prop (currently enabled on `Engineering` and `CoverSheet` only).
 - `MediaFrameProps`, `MediaFrameFit`, `MediaFrameCorners`: Component prop and sizing/corner option types.
 
-## `@/app/components/ui/HoverField` (`app/components/ui/HoverField.tsx`)
-- `HoverField`: Client background layer rendering a theme-reactive hairline grid and cursor-reactive dot field (`--color-loader-accent` dots, `--theme-field-line` / `--theme-field-mark` hairlines) that automatically updates on `data-theme` Shade switches and viewport breakpoints.
+## `@/app/components/MeshSimulation` (`app/components/MeshSimulation/index.ts`)
+- `MeshSimulation`: Interactive 3D Three.js particle simulation cycling through 3 formations when visible in the viewport.
+- Public types: `MeshSimulationProps`, `MeshSignalId`.
+
+## `@/app/components/Navbar` (`app/components/Navbar/index.ts`)
+- `Navbar`: Fixed hairline-grid desktop and mobile navigation bar with auto-hide on downward scroll.
+
+## `@/app/components/PageLoader` (`app/components/PageLoader.tsx`)
+- `PageLoader`, `useLoader`: Full-viewport split-curtain page loader and readiness context (`LoaderPhase`, `LoaderContextValue`, `PageLoaderProps`).
+
+## `@/app/components/PostFooter` (`app/components/PostFooter/index.ts`)
+- `PostFooter`: Hidden-by-default `ASHIX` wordmark plate revealed on bottom overscroll with `PointerInk`.
+- Public types: `PostFooterProps`.
+
+## `@/app/components/SheetStack` (`app/components/SheetStack/index.ts`)
+- `SheetStack`: Scroll-driven sticky sheet stack container with desktop depth dimming.
+- Public types: `SheetStackProps`, `SheetItem`.
+
+## `@/app/components/TextReveal` (`app/components/TextReveal/index.ts`)
+- `TextReveal`: Scroll-scrubbed or mount-driven `SplitText` color-wave reveal component (used inside `TitleBand`).
+- Public types: `TextRevealElement`, `TextRevealProps`, `TextRevealSplitBy`, `TextRevealTrigger`.
+
+## `@/app/components/TitleBand` (`app/components/TitleBand/index.ts`)
+- `TitleBand`: Full-width surface strip displaying a centered `TextReveal` section heading.
+- Public types: `TitleBandProps`.
+
+## `@/app/components/Tooltip` (`app/components/Tooltip/index.ts`)
+- `Tooltip`: Fill-only hover/focus tooltip wrapper.
+- Public types: `TooltipPlacement`, `TooltipProps`.
+
+## `@/app/components/ui` (`HoverField.tsx`, `PaperTexture.tsx`, `SmoothScroll.tsx`)
+- `HoverField`: Client background layer rendering a theme-reactive hairline grid and cursor-reactive dot field (`--theme-field-dot-active` / `--theme-field-dot-rest` dots, `--theme-field-line` / `--theme-field-mark` hairlines) that updates in place on `data-theme` Shade switches.
+- `PaperTexture`: Full-bleed SVG noise overlay driven by `--theme-texture-opacity`.
+- `SmoothScroll`, `useSmoothScroll`: Lenis smooth-scroll provider synced to `gsap.ticker`.
 - `HoverFieldProps`, `HoverFieldOptions`, `DotsOptions`, `GridEdge`, `BottomEdge`: Component and configuration option types.
 
 ## `@/app/components/SphereShowcase` (`app/components/SphereShowcase/index.ts`)

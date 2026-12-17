@@ -17,7 +17,6 @@ import {
   REVEAL_SETTLE,
   REVEAL_START_RATIO,
   SCRUB_SMOOTHING,
-  TEXT_REVEAL_COLORS,
 } from "./constants";
 import type { TextRevealSplitBy, TextRevealTrigger } from "./types";
 
@@ -65,27 +64,13 @@ function resolveUnit(text: string, splitBy: TextRevealSplitBy): SplitUnit {
  * Units are addressed in DOM order, which is what makes a scrubbed run travel
  * top to bottom rather than lighting up scattered pieces of the block.
  */
-function resolveInkColor(el: HTMLElement): string {
-  const probe = document.createElement("span");
-  probe.style.color = "var(--text-reveal-ink, #000000)";
-  probe.style.display = "none";
-  el.appendChild(probe);
-  const resolved = window.getComputedStyle(probe).color.trim();
-  probe.remove();
-  return resolved || TEXT_REVEAL_COLORS.ink;
-}
-
-function buildTimeline(
-  items: HTMLElement[],
-  stagger: number,
-  inkColor: string
-) {
+function buildTimeline(items: HTMLElement[], stagger: number) {
   return gsap
     .timeline()
     .to(
       items,
       {
-        color: TEXT_REVEAL_COLORS.accent,
+        "--r-h": "100%",
         scale: REVEAL_HEAT.scale,
         // Function-based: GSAP evaluates this once per unit.
         rotation: () => gsap.utils.random(-REVEAL_HEAT.tilt, REVEAL_HEAT.tilt),
@@ -98,7 +83,7 @@ function buildTimeline(
     .to(
       items,
       {
-        color: inkColor,
+        "--r-s": "100%",
         scale: 1,
         rotation: 0,
         duration: REVEAL_SETTLE.duration,
@@ -114,12 +99,8 @@ function buildTimeline(
  * `timeScale` keeps every duration and ease in proportion; only the wall-clock
  * playback rate changes.
  */
-function buildClockTimeline(
-  items: HTMLElement[],
-  stagger: number,
-  inkColor: string
-) {
-  const timeline = buildTimeline(items, stagger, inkColor);
+function buildClockTimeline(items: HTMLElement[], stagger: number) {
+  const timeline = buildTimeline(items, stagger);
   const total = timeline.duration();
   if (total > MAX_REVEAL_SECONDS)
     timeline.timeScale(total / MAX_REVEAL_SECONDS);
@@ -213,7 +194,12 @@ export function useTextReveal({
       teardown();
 
       const unit = resolveUnit(text, splitBy);
-      split = new SplitText(root, { type: SPLIT_TYPE[unit] });
+      const unitClassKey = `${unit}Class`;
+      split = new SplitText(root, {
+        type: SPLIT_TYPE[unit],
+        [unitClassKey]: "text-reveal-unit",
+        aria: "none",
+      });
       const items = split[unit] as HTMLElement[];
       if (!items.length) {
         teardown();
@@ -229,21 +215,17 @@ export function useTextReveal({
         MAX_STAGGER_UNITS
       );
 
-      const inkColor = resolveInkColor(root);
-
       context = gsap.context(() => {
-        // Frame zero of the reference: muted orange, no tilt, no shadow. This is
-        // a paint change only — the line breaks were already laid out above.
         gsap.set(items, {
-          color: TEXT_REVEAL_COLORS.accentMuted,
+          "--r-h": "0%",
+          "--r-s": "0%",
           scale: 1,
           rotation: 0,
           force3D: true,
-          willChange: "transform, color",
         });
 
         if (trigger === "on-mount") {
-          const timeline = buildClockTimeline(items, stagger, inkColor);
+          const timeline = buildClockTimeline(items, stagger);
           // "On mount" still means "as soon as it can be seen": mounted below
           // the fold, the reveal would otherwise play out to nobody. Frame zero
           // is already painted, so holding it until the block reaches the
@@ -273,7 +255,7 @@ export function useTextReveal({
           start: range.start,
           end: range.end,
           scrub: SCRUB_SMOOTHING,
-          animation: buildTimeline(items, stagger, inkColor),
+          animation: buildTimeline(items, stagger),
         });
       }, root);
 
@@ -283,15 +265,6 @@ export function useTextReveal({
     // Split only once the real faces are in place, otherwise the line breaks are
     // measured against the fallback font and stay wrong after the swap.
     document.fonts.ready.then(build);
-
-    // Re-resolve theme-dependent `--text-reveal-ink` immediately when Shade changes.
-    const themeObserver = new MutationObserver(() => {
-      if (!disposed) build();
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
 
     // Width changes invalidate the split (line breaks, char positions). Height
     // changes are ignored: they are produced by the split itself and by the
@@ -308,7 +281,6 @@ export function useTextReveal({
     return () => {
       disposed = true;
       window.clearTimeout(debounceId);
-      themeObserver.disconnect();
       observer.disconnect();
       teardown();
     };

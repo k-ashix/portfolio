@@ -34,7 +34,7 @@ export function ShadeSwitcher({ labelledBy }: ShadeSwitcherProps) {
             type="button"
             onClick={() => handleSelectShade(id)}
             aria-pressed={isActive}
-            className={`hero-shade-btn min-h-[2.25rem] cursor-pointer rounded-full px-5 py-2 text-xs font-semibold tracking-[0.02em] sm:text-sm ${
+            className={`hero-shade-btn min-h-[2.25rem] cursor-pointer select-none rounded-full px-5 py-2 text-xs font-semibold tracking-[0.02em] sm:text-sm ${
               isActive ? "hero-shade-btn-active" : ""
             }`}
           >

@@ -10,12 +10,6 @@
   background-color: transparent;
 }
 
-.about-media-surface {
-  background-color: transparent;
-  border: 1px solid light-dark(rgba(0, 0, 0, 0.18), rgba(246, 245, 240, 0.18));
-  color: var(--theme-muted);
-}
-
 .about-contributions-surface {
   --contrib-border: light-dark(rgba(0, 0, 0, 0.18), rgba(246, 245, 240, 0.18));
   background-color: transparent;
@@ -57,14 +51,9 @@
   }
 }
 
-.about-headline {
-  --text-reveal-ink: var(--theme-fg);
-  --text-reveal-measure: none;
-}
-
 .about-headline-line {
   display: block;
-  color: rgba(255, 84, 0, 0.45);
+  color: var(--theme-reveal-rest);
 }
 
 @media (min-width: 640px) {
@@ -108,7 +97,7 @@
     color: var(--theme-fg);
   }
   .about-headline-primary .about-since-dot {
-    color: var(--color-loader-accent);
+    color: var(--theme-reveal-heat);
   }
 }
 
@@ -163,10 +152,6 @@
   box-shadow: none;
   color: var(--theme-fg);
   background-color: var(--theme-btn-focus-bg);
-}
-
-.about-contrib-divider {
-  background-color: light-dark(rgba(0, 0, 0, 0.18), rgba(246, 245, 240, 0.2));
 }
 
 /* --- ABOUT SECTION LAYER & SURFACE STYLES (END) --- */

@@ -170,13 +170,16 @@ export function createMeshEngine({
   });
 
   const initialPalette = getPalette();
+  const targetCrestColor = toThreeColor(initialPalette.crestColor);
+  const targetTroughColor = toThreeColor(initialPalette.troughColor);
+  const targetWarmColor = toThreeColor(initialPalette.warmColor);
   const uniforms = {
     uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
     uBaseSize: { value: 2.6 },
     uCameraZ: { value: CAMERA_Z },
-    uCrestColor: { value: toThreeColor(initialPalette.crestColor) },
-    uTroughColor: { value: toThreeColor(initialPalette.troughColor) },
-    uWarmColor: { value: toThreeColor(initialPalette.warmColor) },
+    uCrestColor: { value: targetCrestColor.clone() },
+    uTroughColor: { value: targetTroughColor.clone() },
+    uWarmColor: { value: targetWarmColor.clone() },
   };
 
   const material = new THREE.ShaderMaterial({
@@ -195,7 +198,7 @@ export function createMeshEngine({
   let height = 0;
   let rafId = 0;
   let isDestroyed = false;
-  let isVisible = true;
+  let isVisible = false;
   let isReducedMotion = reducedMotion;
   let activeSignal: MeshSignalId = initialSignal;
   const startTime = performance.now();
@@ -221,11 +224,16 @@ export function createMeshEngine({
     scale: 1,
   };
 
-  function syncPaletteUniforms() {
+  function syncPaletteTargets(snap: boolean) {
     const palette = getPalette();
-    uniforms.uCrestColor.value.copy(toThreeColor(palette.crestColor));
-    uniforms.uTroughColor.value.copy(toThreeColor(palette.troughColor));
-    uniforms.uWarmColor.value.copy(toThreeColor(palette.warmColor));
+    targetCrestColor.copy(toThreeColor(palette.crestColor));
+    targetTroughColor.copy(toThreeColor(palette.troughColor));
+    targetWarmColor.copy(toThreeColor(palette.warmColor));
+    if (snap) {
+      uniforms.uCrestColor.value.copy(targetCrestColor);
+      uniforms.uTroughColor.value.copy(targetTroughColor);
+      uniforms.uWarmColor.value.copy(targetWarmColor);
+    }
   }
 
   function resize() {
@@ -322,6 +330,11 @@ export function createMeshEngine({
       attr.needsUpdate = true;
     });
 
+    const colorBlend = snap ? 1 : clamp(1 - Math.exp(-5.5 * dtSeconds), 0, 1);
+    uniforms.uCrestColor.value.lerp(targetCrestColor, colorBlend);
+    uniforms.uTroughColor.value.lerp(targetTroughColor, colorBlend);
+    uniforms.uWarmColor.value.lerp(targetWarmColor, colorBlend);
+
     const rotBlend = snap ? 1 : clamp(1 - Math.exp(-4.5 * dtSeconds), 0, 1);
     points.rotation.x = lerp(
       points.rotation.x,
@@ -417,8 +430,10 @@ export function createMeshEngine({
   canvas.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
   resize();
-  syncPaletteUniforms();
-  startLoop();
+  syncPaletteTargets(true);
+  if (isReducedMotion) {
+    startLoop();
+  }
 
   return {
     setSignal(next: MeshSignalId) {
@@ -434,7 +449,7 @@ export function createMeshEngine({
       startLoop();
     },
     redrawStatic() {
-      syncPaletteUniforms();
+      syncPaletteTargets(isReducedMotion);
       if (isReducedMotion) {
         drawFrame(STATIC_PREVIEW_TIME, 0.016, true);
       }

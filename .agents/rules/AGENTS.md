@@ -80,7 +80,7 @@ Every component directory under `app/components/` operates as a deep module (see
   - White/light surfaces currently use an off-white placeholder (`#F5F5F0`) with explicit comments marking it as a placeholder tone to be finalized later.
 - **Texture Separation**: Background layers may carry subtle texture; typography and foreground portrait/media assets must remain completely free of texture.
 - **Typography**: Use the local `Jost` font family (`assets/fonts/jost/`), with weight `900` (`Jost-900-Black.ttf`) for Hero display typography, alongside `app/fonts.ts` tokens.
-- **Opt-In Modules**: `app/components/TextReveal` — only use this module when explicitly told.
+- **Opt-In Modules**: `app/components/TextReveal` — only use this module inside `TitleBand` (used by `About` and `Engineering`) or when explicitly told.
 
 ---
 

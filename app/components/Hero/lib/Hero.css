@@ -4,8 +4,8 @@
   background-color: var(--theme-bg);
   color: var(--theme-fg);
   transition:
-    background-color 0.95s var(--ease-calm),
-    color 0.95s var(--ease-calm);
+    background-color var(--theme-transition-duration) var(--ease-calm),
+    color var(--theme-transition-duration) var(--ease-calm);
 }
 
 .hero-stage {
@@ -64,32 +64,39 @@
 
 .hero-name-solid {
   color: var(--theme-fg);
-  transition: color 0.95s var(--ease-calm);
+  transition: color var(--theme-transition-duration) var(--ease-calm);
 }
 
 .hero-name-stroke {
   color: transparent;
   -webkit-text-stroke: clamp(0.75px, 0.08cqi, 1.15px) var(--theme-fg);
   /* Top-layer outline thickness over portrait */
-  transition: -webkit-text-stroke-color 0.95s var(--ease-calm);
+  transition: -webkit-text-stroke-color var(--theme-transition-duration) var(--ease-calm);
 }
 
 .hero-prompt {
   font-family: var(--font-jost), sans-serif;
   color: var(--theme-muted);
+  transition: color var(--theme-transition-duration) var(--ease-calm);
 }
 
 .hero-shade-btn {
   font-family: var(--font-jost), sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
   border: none;
   outline: none;
   box-shadow: none;
   background-color: var(--theme-btn-inactive-bg);
   color: var(--theme-btn-inactive-fg);
+  transition:
+    background-color var(--theme-transition-duration) var(--ease-calm),
+    color var(--theme-transition-duration) var(--ease-calm);
 }
 
 .hero-shade-btn:hover {
   background-color: var(--theme-surface-hover);
+  transition-duration: 180ms;
 }
 
 .hero-shade-btn:focus {
@@ -101,6 +108,7 @@
   outline: none;
   box-shadow: none;
   background-color: var(--theme-btn-focus-bg);
+  transition-duration: 0ms;
 }
 
 .hero-shade-btn-active,
@@ -113,6 +121,7 @@
   outline: none;
   box-shadow: none;
   background-color: var(--theme-btn-active-focus-bg);
+  transition-duration: 0ms;
 }
 
 /* Pre-hydration Shade visibility (disabled once HeroPortrait sets data-hydrated) */
@@ -144,7 +153,9 @@
 
   .hero-root,
   .hero-name-solid,
-  .hero-name-stroke {
+  .hero-name-stroke,
+  .hero-prompt,
+  .hero-shade-btn {
     transition: none !important;
   }
 

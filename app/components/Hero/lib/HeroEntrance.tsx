@@ -44,6 +44,7 @@ export function HeroEntrance({ children, className }: HeroEntranceProps) {
   return (
     <motion.section
       ref={scope}
+      aria-label="Introduction"
       className={className}
       initial={{ clipPath: "inset(50% 0% 50% 0%)" }}
       animate={

@@ -31,6 +31,7 @@ export function MeshSimulation({
 }: MeshSimulationProps) {
   const [activeSignal, setActiveSignal] = useState<MeshSignalId>(initialSignal);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const [isInView, setIsInView] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<ReturnType<typeof createMeshEngine> | null>(null);
 
@@ -39,7 +40,6 @@ export function MeshSimulation({
     if (!canvas) return;
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setIsReducedMotion(motionQuery.matches);
 
     const engine = createMeshEngine({
       canvas,
@@ -63,9 +63,18 @@ export function MeshSimulation({
       attributeFilter: ["data-theme"],
     });
 
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        setIsInView(entries[0]?.isIntersecting ?? false);
+      },
+      { threshold: 0.05 },
+    );
+    visibilityObserver.observe(canvas);
+
     return () => {
       motionQuery.removeEventListener("change", onMotionChange);
       themeObserver.disconnect();
+      visibilityObserver.disconnect();
       engine.destroy();
       engineRef.current = null;
     };
@@ -76,22 +85,37 @@ export function MeshSimulation({
   }, [activeSignal]);
 
   useEffect(() => {
-    if (cycleIntervalMs <= 0 || isReducedMotion) return;
+    if (
+      !isInView ||
+      cycleIntervalMs <= 0 ||
+      isReducedMotion ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
 
     const timer = window.setInterval(() => {
       setActiveSignal(getNextSignal);
     }, cycleIntervalMs);
 
     return () => window.clearInterval(timer);
-  }, [cycleIntervalMs, isReducedMotion]);
+  }, [cycleIntervalMs, isInView, isReducedMotion]);
 
   return (
     <div
       className={className ? `mesh-stage ${className}` : "mesh-stage"}
+      role="button"
+      tabIndex={0}
+      aria-label="Cycle particle simulation pattern"
       onClick={() => setActiveSignal(getNextSignal)}
-      aria-hidden="true"
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setActiveSignal(getNextSignal);
+        }
+      }}
     >
-      <canvas ref={canvasRef} className="mesh-canvas" />
+      <canvas ref={canvasRef} className="mesh-canvas" aria-hidden="true" />
     </div>
   );
 }

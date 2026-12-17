@@ -14,7 +14,7 @@ interface HeroPortraitProps {
 const PORTRAIT_TRANSFORM_CLASSES =
   "block h-auto max-h-[74dvh] w-full translate-x-0 translate-y-21 scale-115 select-none object-contain object-bottom";
 
-const REVEAL_DURATION_S = 1.35;
+const REVEAL_DURATION_S = 0.95;
 const FEATHER_BAND_PCT = 22;
 const REVEAL_START_PCT = -FEATHER_BAND_PCT;
 const REVEAL_END_PCT = 100;
@@ -66,10 +66,23 @@ export function HeroPortrait({ name }: HeroPortraitProps) {
     if (stackRef.current) {
       stackRef.current.dataset.hydrated = "true";
     }
-    if (prevThemeRef.current !== null) return;
-    prevThemeRef.current = theme;
-    applySettledShade(theme);
+    if (prevThemeRef.current === null) {
+      prevThemeRef.current = theme;
+      applySettledShade(theme);
+    }
   }, [theme, applySettledShade]);
+
+  // Pre-decode both portrait variants after mount so first Shade switch has zero decode pop
+  useEffect(() => {
+    const imgs = stackRef.current?.querySelectorAll<HTMLImageElement>("img");
+    if (!imgs) return;
+    imgs.forEach((img) => {
+      img.loading = "eager";
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {});
+      }
+    });
+  }, []);
 
   // Smooth, interruptible 60fps vertical exposure wash on Shade switch
   useEffect(() => {
@@ -155,8 +168,9 @@ export function HeroPortrait({ name }: HeroPortraitProps) {
               alt={isActive ? name : ""}
               width={560}
               height={560}
-              loading="eager"
-              fetchPriority="high"
+              loading={isActive ? "eager" : "lazy"}
+              fetchPriority={isActive ? "high" : "low"}
+              decoding={isActive ? "sync" : "async"}
               draggable={false}
               className={PORTRAIT_TRANSFORM_CLASSES}
             />

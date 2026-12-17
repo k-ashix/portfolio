@@ -98,6 +98,7 @@ export function mountHoverField(
   let frameId = 0;
   let pendingPointer: { x: number; y: number } | null = null;
   let visible = true;
+  let themeDirty = false;
   let destroyed = false;
   let dprQuery: MediaQueryList | null = null;
   const trail: TrailPoint[] = [];
@@ -157,6 +158,10 @@ export function mountHoverField(
 
   function onPointerMove(event: PointerEvent) {
     if (destroyed || !visible || !isInteractive()) return;
+    const parentStyle = layer.parentElement?.style;
+    if (parentStyle && (parentStyle.visibility === "hidden" || parentStyle.opacity === "0")) {
+      return;
+    }
     // The field is a mouse-hover effect: touch, pen, and held mouse buttons do nothing.
     if (event.pointerType !== "mouse" || event.buttons !== 0) return;
 
@@ -281,13 +286,45 @@ export function mountHoverField(
 
   const intersectionObserver = new IntersectionObserver((entries) => {
     visible = entries[0]?.isIntersecting ?? true;
-    if (!visible) pendingPointer = null;
+    if (!visible) {
+      pendingPointer = null;
+    } else if (themeDirty) {
+      themeDirty = false;
+      updateThemeColors();
+    }
   });
   intersectionObserver.observe(layer);
 
-  // Re-resolve CSS tokens and repaint canvas dots whenever document Shade changes.
+  function updateThemeColors() {
+    if (destroyed) return;
+    if (!visible) {
+      themeDirty = true;
+      return;
+    }
+    themeDirty = false;
+    layer.style.background = resolved.background;
+    linePath.style.stroke = resolved.lineColor;
+    markPath.style.stroke = resolved.markColor;
+
+    if (painter !== null) {
+      const dots = resolved.dots;
+      const restColor: Rgba = resolveColor(
+        probe,
+        dots.restColor,
+        "rgba(250, 54, 0, 0.32)"
+      );
+      const activeColor: Rgba = resolveColor(
+        probe,
+        dots.activeColor,
+        "#fa3600"
+      );
+      painter.updateColors(restColor, activeColor);
+    }
+  }
+
+  // Re-resolve CSS tokens and repaint canvas dots in place when Shade changes.
   const themeObserver = new MutationObserver(() => {
-    rebuild();
+    updateThemeColors();
   });
   themeObserver.observe(document.documentElement, {
     attributes: true,

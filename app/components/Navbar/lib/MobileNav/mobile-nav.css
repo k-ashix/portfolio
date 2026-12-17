@@ -12,7 +12,7 @@
  */
 
 .mobile-nav {
-  --mn-paper: #f4f2ee;
+  --mn-paper: var(--color-light-tone, #f5f5f0);
   --mn-ink: #0e0e0e;
   --mn-acc: #ff4d1f;
   --mn-acc-2: #ff6a3d;
@@ -60,10 +60,18 @@
   cursor: pointer;
 }
 
+.mobile-nav :focus,
 .mobile-nav :focus-visible {
-  outline: 2px solid var(--mn-acc-2);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline: none;
+  box-shadow: none;
+}
+
+.mobile-nav .burger:focus-visible,
+.mobile-nav .mn-g > button:focus-visible,
+.mobile-nav .mn-row > a:focus-visible,
+.mobile-nav .mn-sub-item:focus-visible,
+.mobile-nav .logo:focus-visible {
+  background-color: rgba(245, 245, 240, 0.14);
 }
 
 .mobile-nav ::selection {
@@ -129,15 +137,14 @@
   color: var(--theme-fg, var(--mn-ink));
   font: 560 13.5px/1 var(--mn-f);
   background: var(--theme-surface, #e6e4dc);
-  border: 1px solid transparent;
+  border: 0;
   border-radius: 999px;
   transform: translate3d(0, 0, 0) scale(1);
   will-change: transform;
   transition:
     transform 320ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1)),
     background-color 260ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1)),
-    color 260ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1)),
-    border-color 260ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1));
+    color 260ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 @media (hover: hover) {
@@ -149,7 +156,7 @@
 
 .mobile-nav .burger:active {
   transform: translate3d(0, 0, 0) scale(0.94);
-  transition-duration: 110ms, 180ms, 180ms, 180ms;
+  transition-duration: 110ms, 180ms, 180ms;
 }
 
 .mobile-nav .burger-labels {
@@ -535,7 +542,7 @@
   width: 36px;
   height: 36px;
   color: var(--mn-ink);
-  background: var(--color-light-tone, #f6f5f0);
+  background: var(--color-light-tone, #f5f5f0);
   border-radius: 50%;
   position: relative;
   overflow: hidden;
@@ -590,9 +597,13 @@
   transition: color 180ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-.mobile-nav .mn-meta a:hover,
+.mobile-nav .mn-meta a:hover {
+  color: var(--mn-paper);
+}
+
 .mobile-nav .mn-meta a:focus-visible {
   color: var(--mn-paper);
+  background-color: rgba(245, 245, 240, 0.14);
 }
 
 .mobile-nav .mn-meta a:active {

@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useMemo,
   useRef,
   type CSSProperties,
   type HTMLAttributes,
@@ -45,12 +46,14 @@ export function HoverField({
 }: HoverFieldProps) {
   const elementRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<HoverFieldController | null>(null);
+  const initialOptionsRef = useRef(options);
+  const isFirstOptionsSyncRef = useRef(true);
 
   useEffect(() => {
     const element = elementRef.current;
     if (element === null) return;
 
-    const controller = mountHoverField(element);
+    const controller = mountHoverField(element, initialOptionsRef.current);
     controllerRef.current = controller;
 
     return () => {
@@ -60,15 +63,24 @@ export function HoverField({
   }, []);
 
   useEffect(() => {
+    if (isFirstOptionsSyncRef.current) {
+      isFirstOptionsSyncRef.current = false;
+      return;
+    }
     controllerRef.current?.update(options);
   }, [options]);
+
+  const mergedStyle = useMemo<CSSProperties>(
+    () => (style ? { ...BASE_STYLE, ...style, pointerEvents: "none" } : BASE_STYLE),
+    [style]
+  );
 
   return (
     <div
       ref={elementRef}
       aria-hidden="true"
       className={className}
-      style={{ ...BASE_STYLE, ...style, pointerEvents: "none" }}
+      style={mergedStyle}
       {...rest}
     />
   );

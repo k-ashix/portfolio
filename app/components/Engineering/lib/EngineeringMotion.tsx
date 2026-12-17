@@ -5,82 +5,26 @@ import type { ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { buildSplitColorWave } from "@/app/lib/split-wave";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-const HEADLINE_ACCENT = "#FF5400";
-const HEADLINE_ACCENT_MUTED = "rgba(255, 84, 0, 0.45)";
-
-interface InkTarget {
-  el: HTMLElement;
-  ink: string;
-}
-
-function resolveThemeColor(el: HTMLElement, token: string): string {
-  const probe = document.createElement("span");
-  probe.style.color = `var(${token})`;
-  probe.style.display = "none";
-  el.appendChild(probe);
-  const resolved = window.getComputedStyle(probe).color.trim();
-  probe.remove();
-  return resolved;
-}
-
-function resolveTargetInk(
-  el: HTMLElement,
-  fgInk: string,
-  mutedInk: string,
-  accentInk: string
-): string {
-  const inkKey = el.closest<HTMLElement>("[data-headline-ink]")?.dataset
-    .headlineInk;
-  if (inkKey === "accent") return accentInk;
-  if (inkKey === "muted") return mutedInk;
-  return fgInk;
-}
-
 function buildWaveTimeline(
   triggerEl: HTMLElement,
-  targets: InkTarget[],
+  targets: HTMLElement[],
   start: string,
   end: string
 ) {
-  const els = targets.map((t) => t.el);
-  const stagger = 0.08;
-  const heatDuration = 0.28;
-  const settleDuration = 0.34;
-
-  gsap.set(els, { color: HEADLINE_ACCENT_MUTED });
-
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: triggerEl,
-      start,
-      end,
-      scrub: true,
-      invalidateOnRefresh: true,
-    },
-  });
-
-  targets.forEach((target, idx) => {
-    const startAt = idx * stagger;
-    tl.to(
-      target.el,
-      {
-        color: HEADLINE_ACCENT,
-        duration: heatDuration,
-        ease: "sine.out",
-      },
-      startAt
-    ).to(
-      target.el,
-      {
-        color: target.ink,
-        duration: settleDuration,
-        ease: "sine.inOut",
-      },
-      startAt + heatDuration
-    );
+  buildSplitColorWave({
+    trigger: triggerEl,
+    targets,
+    start,
+    end,
+    scrub: true,
+    stagger: 0.08,
+    heatDuration: 0.28,
+    settleDuration: 0.34,
+    invalidateOnRefresh: true,
   });
 }
 
@@ -119,10 +63,6 @@ export function EngineeringMotion({
       if (disposed) return;
       teardownReveals();
 
-      const fgInk = resolveThemeColor(root, "--theme-fg");
-      const mutedInk = resolveThemeColor(root, "--theme-muted");
-      const accentInk = resolveThemeColor(root, "--color-loader-accent");
-
       const copyBlock = root.querySelector<HTMLElement>(
         "[data-engineering-copy]"
       );
@@ -130,25 +70,23 @@ export function EngineeringMotion({
         root.querySelectorAll<HTMLElement>("[data-engineering-headline-line]")
       );
 
-      const introTargets: InkTarget[] = [];
+      const introTargets: HTMLElement[] = [];
       if (copyBlock && lines.length > 0) {
         for (const line of lines) {
           const split = new SplitText(line, {
             type: "chars,words",
             tag: "span",
-            charsClass: "engineering-headline-char",
+            charsClass: "engineering-headline-char reveal-color-unit",
+            aria: "none",
           });
           splits.push(split);
           for (const ch of split.chars as HTMLElement[]) {
-            introTargets.push({
-              el: ch,
-              ink: resolveTargetInk(ch, fgInk, mutedInk, accentInk),
-            });
+            introTargets.push(ch);
           }
         }
       }
 
-      const projectGroups: { trigger: HTMLElement; targets: InkTarget[] }[] =
+      const projectGroups: { trigger: HTMLElement; targets: HTMLElement[] }[] =
         [];
       const projectCopies = Array.from(
         root.querySelectorAll<HTMLElement>("[data-engineering-project-copy]")
@@ -159,33 +97,31 @@ export function EngineeringMotion({
             "[data-engineering-project-reveal]"
           )
         );
-        const targets: InkTarget[] = [];
+        const targets: HTMLElement[] = [];
         for (const el of revealEls) {
           const mode = el.dataset.engineeringProjectReveal;
+          const ariaMode = el.tagName === "H3" ? "auto" : "none";
           if (mode === "chars") {
             const split = new SplitText(el, {
               type: "chars,words",
               tag: "span",
-              charsClass: "engineering-headline-char",
+              charsClass: "engineering-headline-char reveal-color-unit",
+              aria: ariaMode,
             });
             splits.push(split);
             for (const ch of split.chars as HTMLElement[]) {
-              targets.push({
-                el: ch,
-                ink: resolveTargetInk(ch, fgInk, mutedInk, accentInk),
-              });
+              targets.push(ch);
             }
           } else {
             const split = new SplitText(el, {
               type: "words",
               tag: "span",
+              wordsClass: "reveal-color-unit",
+              aria: ariaMode,
             });
             splits.push(split);
             for (const word of split.words as HTMLElement[]) {
-              targets.push({
-                el: word,
-                ink: resolveTargetInk(word, fgInk, mutedInk, accentInk),
-              });
+              targets.push(word);
             }
           }
         }
@@ -221,17 +157,8 @@ export function EngineeringMotion({
 
     document.fonts.ready.then(buildReveals);
 
-    const themeObserver = new MutationObserver(() => {
-      if (!disposed) buildReveals();
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-
     return () => {
       disposed = true;
-      themeObserver.disconnect();
       teardownReveals();
     };
   }, []);

@@ -121,7 +121,7 @@
 
 .the-footer__cta-badge {
   background-color: var(--color-loader-accent, #fa3600);
-  color: var(--color-light-tone, #f6f5f0);
+  color: var(--color-light-tone, #f5f5f0);
   transition:
     background-color 250ms var(--ease-cinematic),
     transform 250ms var(--ease-cinematic);
@@ -157,10 +157,10 @@
   --footer-wipe-pos: 0%;
   position: relative;
   isolation: isolate;
-  border: 1px solid rgba(246, 245, 240, 0.22);
+  border: 0;
   border-radius: 0;
-  background-color: transparent;
-  color: var(--color-light-tone, #f6f5f0);
+  background-color: #161616;
+  color: var(--color-light-tone, #f5f5f0);
   transition: color 250ms ease-out;
 }
 
@@ -206,7 +206,7 @@
 .the-footer__top:hover,
 .the-footer__top:focus-visible {
   --footer-wipe-pos: 50%;
-  color: var(--color-light-tone, #f6f5f0);
+  color: var(--color-light-tone, #f5f5f0);
 }
 
 .the-footer__top-arrow {
@@ -228,10 +228,12 @@
 
 .the-footer__cta:focus-visible {
   color: var(--color-loader-accent, #fa3600);
+  background-color: #161616;
 }
 
 .the-footer__link:focus-visible {
   color: var(--color-loader-accent, #fa3600);
+  background-color: #161616;
 }
 
 .footer-cells__cell:focus-visible .footer-cells__frame {

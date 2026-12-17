@@ -1,6 +1,42 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
+import fs from "node:fs";
+import * as nodeModule from "node:module";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+interface ResolveHookContext {
+  parentURL?: string;
+}
+
+type ResolveHook = (
+  specifier: string,
+  context: ResolveHookContext,
+  nextResolve: (specifier: string, context: ResolveHookContext) => unknown
+) => unknown;
+
+const registerHooks = (
+  nodeModule as { registerHooks?: (hooks: { resolve: ResolveHook }) => void }
+).registerHooks;
+
+registerHooks?.({
+  resolve(specifier, context, nextResolve) {
+    if (
+      (specifier.startsWith("./") || specifier.startsWith("../")) &&
+      !specifier.endsWith(".ts") &&
+      context.parentURL?.startsWith("file:")
+    ) {
+      const parentDir = path.dirname(fileURLToPath(context.parentURL));
+      const candidate = path.resolve(parentDir, `${specifier}.ts`);
+      if (fs.existsSync(candidate)) {
+        return { shortCircuit: true, url: pathToFileURL(candidate).href };
+      }
+    }
+    return nextResolve(specifier, context);
+  },
+});
+
+const {
   DEFAULT_LOOKAHEAD_COUNT,
   SEAM_SETTLE_EASE,
   computeSeamTimings,
@@ -10,7 +46,9 @@ import {
   resolveSeamPalette,
   selectLookaheadIndices,
   transitionMediaSeam,
-} from "../engine";
+} = (await import(
+  new URL("../engine.ts", import.meta.url).href
+)) as typeof import("../engine");
 
 test("lifecycle: gates reveal until BOTH viewport entered and media ready", () => {
   let state = createInitialMediaSeamState({ mediaReady: false });
