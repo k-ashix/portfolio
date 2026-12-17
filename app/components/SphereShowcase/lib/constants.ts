@@ -13,6 +13,15 @@ export const SSOT_SLIDES: SphereSlideItem[] = Array.from(
       id: `slide-${num}`,
       src: `/assets/sphere-showcase/slides/${num}.jpg`,
       alt: `Showcase slide ${num}`,
+      eyebrow: `${String(num).padStart(2, "0")} — Showcase Study`,
+      title: `Showcase Study ${String(num).padStart(2, "0")}`,
+      subtitle: "Interactive 3D Case Study Skeleton",
+      description:
+        "Placeholder story summary for this sphere panel. Replace with the project overview, architecture notes, and key outcomes.",
+      storyParagraphs: [
+        "Each card carries its own self-contained story sequence that emerges from behind the hero frame and tucks cleanly back before the return wave.",
+        "Use this skeleton to add project context, design decisions, and engineering trade-offs tailored to each slide.",
+      ],
     };
   }
 );

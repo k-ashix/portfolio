@@ -19,3 +19,10 @@
 ## `@/app/components/ui/HoverField` (`app/components/ui/HoverField.tsx`)
 - `HoverField`: Client background layer rendering a theme-reactive hairline grid and cursor-reactive dot field (`--color-loader-accent` dots, `--theme-field-line` / `--theme-field-mark` hairlines) that automatically updates on `data-theme` Shade switches and viewport breakpoints.
 - `HoverFieldProps`, `HoverFieldOptions`, `DotsOptions`, `GridEdge`, `BottomEdge`: Component and configuration option types.
+
+## `@/app/components/SphereShowcase` (`app/components/SphereShowcase/index.ts`)
+- `SphereShowcase`: Scroll-driven 3D headset -> Fibonacci slide sphere -> statement reveal section with raycasted panel click-to-open card story overlay.
+- `SphareShowcaseStage` & `SphareShowcaseCard`: Shared WebGL2 ribbon-wave stage provider and card overlay with emerge-from-behind-card story reveal and tuck-before-close choreography.
+- `createSphereEngine`: Imperative Three.js sphere engine handle (`setProgress`, `setReducedMotion`, `setPaused`, `updateSlides`, `updateConfig`, `resize`, `destroy`).
+- `SPHERE_DEFAULT_CONFIG`, `SSOT_SLIDES`: Default configuration and future-ready slide + story skeleton manifest.
+- Public types: `CanvasMode`, `SphereEngineHandle`, `SphereFonts`, `SpherePalette`, `SpherePanelClickPayload`, `SphereShowcaseConfig`, `SphereShowcaseCopy`, `SphereShowcaseProps`, `SphereSlideItem`, `SphereStoryImage`, `DomRectLike`, `SphareRibbonConfig`, `SphareScrollSource`, `SphareLenisLike`, `SphareCustomScrollSource`, `SphareShowcaseCardProps`, `SphareShowcaseStageProps`.

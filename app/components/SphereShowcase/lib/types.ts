@@ -1,6 +1,15 @@
 import type { ReactNode } from "react";
 
 // --- PUBLIC DOMAIN TYPES ---
+export interface SphereStoryImage {
+  /** Image URL or path rendered inside the card's scrollable story column */
+  src: string;
+  /** Accessible description for the inline story image */
+  alt: string;
+  /** Optional caption rendered beneath the inline story image */
+  caption?: string;
+}
+
 export interface SphereSlideItem {
   /** Unique slide identifier used as key and telemetry handle */
   id: string;
@@ -8,6 +17,32 @@ export interface SphereSlideItem {
   src: string;
   /** Descriptive label for accessibility and debugging */
   alt: string;
+  /** Optional eyebrow label shown above the story title */
+  eyebrow?: string;
+  /** Optional showcase heading for the opened story panel */
+  title?: string;
+  /** Optional secondary subtitle beneath the heading */
+  subtitle?: string;
+  /** Optional lead summary paragraph above story blocks */
+  description?: string;
+  /** Optional ordered story paragraphs rendered inside the card's scrollable story column */
+  storyParagraphs?: readonly string[];
+  /** Optional inline story images rendered inside the story column */
+  storyImages?: readonly SphereStoryImage[];
+}
+
+export interface SpherePanelClickPayload {
+  /** Slide metadata associated with the clicked 3D sphere panel */
+  slide: SphereSlideItem;
+  /** Fibonacci lattice slot index (0..panelCount-1) */
+  slotIndex: number;
+  /** Viewport bounding box of the clicked 3D panel at click time */
+  originRect: {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
 }
 
 export interface SphereShowcaseCopy {
@@ -116,6 +151,10 @@ export interface SphereEngineHandle {
   setProgress: (progress: number, immediate?: boolean) => void;
   /** Restrict mouse tilt under reduced-motion preference */
   setReducedMotion: (reduced: boolean) => void;
+  /** Pause or resume idle sphere spin & pointer parallax (e.g. while a card modal is open) */
+  setPaused: (paused: boolean) => void;
+  /** Enable or disable panel hover/click raycasting (e.g. when scrolled away from resting sphere) */
+  setInteractive: (enabled: boolean) => void;
   /** Hot-swap slide textures at runtime without tearing down the WebGL context */
   updateSlides: (slides: SphereSlideItem[]) => void;
   /** Update dynamic runtime configuration (spin speed, RGB shift) without recreating WebGL */

@@ -32,6 +32,7 @@ import {
 } from "./sphere-math";
 import type {
   SphereEngineHandle,
+  SpherePanelClickPayload,
   SphereShowcaseConfig,
   SphereSlideItem,
 } from "./types";
@@ -40,6 +41,8 @@ import type {
 interface EngineCallbacks {
   onReady?: () => void;
   onWebGLError?: (reason: string) => void;
+  onPanelClick?: (payload: SpherePanelClickPayload) => void;
+  onPanelHoverChange?: (hovering: boolean) => void;
   visibilityTarget?: HTMLElement | null;
 }
 
@@ -101,10 +104,23 @@ export function createSphereEngine(
   let currentProgress = 0;
   let spinY = 0;
   let currentSpinSpeed = 0;
+  let isPaused = false;
+  let isInteractive = true;
+  let lastProgressChangeAt = 0;
   let needsImmediateSnap = true;
   let needsRender = false;
   let hadVisibleObjects = false;
   let currentAspect = 1;
+
+  const raycaster = new THREE.Raycaster();
+  const ndcPointer = new THREE.Vector2();
+  const cornerVec = new THREE.Vector3();
+  let currentResolvedSlides: SphereSlideItem[] = resolveSlideTextures(
+    config.slides,
+    config.panelCount
+  );
+  let pointerDownPos: { x: number; y: number } | null = null;
+  let isHoveringPanel = false;
 
   let targetParallaxX = 0;
   let targetParallaxY = 0;
@@ -203,6 +219,7 @@ export function createSphereEngine(
     if (!booted || !renderer || !placeholderPanelMaterial || disposed) return;
     const r = renderer;
     const resolved = resolveSlideTextures(slides, config.panelCount);
+    currentResolvedSlides = resolved;
     const uniqueUrls = Array.from(new Set(resolved.map((item) => item.src)));
     const uniqueSet = new Set(uniqueUrls);
     const epoch = ++slideLoadEpoch;
@@ -464,6 +481,7 @@ export function createSphereEngine(
     if (!booted || disposed || !isInRenderZone || !isTabVisible) return false;
     const progressSettled = Math.abs(targetProgress - currentProgress) <= 1e-4;
     const spinActive =
+      !isPaused &&
       Boolean(sphereGroup?.visible) &&
       (Math.abs(currentSpinSpeed) > 1e-4 ||
         (isInCoreViewport && config.idleSpinSpeed !== 0));
@@ -582,6 +600,7 @@ export function createSphereEngine(
     for (let i = 0; i < config.panelCount; i++) {
       const mesh = new THREE.Mesh(panelGeometry, placeholderPanelMaterial);
       mesh.name = `IMAGE_3D[${i}]`;
+      mesh.userData.slotIndex = i;
 
       const lx = lattice[i * 3];
       const ly = lattice[i * 3 + 1];
@@ -707,24 +726,160 @@ export function createSphereEngine(
     syncLoopState();
   }
 
-  function handlePointerMove(e: PointerEvent) {
+  function setPanelHover(next: boolean) {
+    if (isHoveringPanel === next) return;
+    isHoveringPanel = next;
+    callbacks.onPanelHoverChange?.(next);
+  }
+
+  function raycastPanelAt(
+    clientX: number,
+    clientY: number
+  ): THREE.Mesh | null {
+    const now = typeof performance !== "undefined" ? performance.now() : 0;
+    const isSettled =
+      Math.abs(targetProgress - currentProgress) <= 0.002 &&
+      now - lastProgressChangeAt >= 120;
     if (
-      getIsMobile() ||
-      reducedMotion ||
+      disposed ||
+      !booted ||
+      isPaused ||
+      !isInteractive ||
+      !isSettled ||
+      !sphereGroup?.visible ||
+      !camera ||
       !isInCoreViewport ||
-      !isTabVisible ||
-      !booted
-    )
-      return;
-    const { width, height } = getSize();
-    targetParallaxX = computeMouseParallaxAngle(
-      e.clientY / Math.max(1, height)
+      currentProgress < 0.435 ||
+      currentProgress > 0.51 ||
+      panelMeshes.length === 0
+    ) {
+      return null;
+    }
+
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    if (
+      clientX < rect.left ||
+      clientX > rect.right ||
+      clientY < rect.top ||
+      clientY > rect.bottom
+    ) {
+      return null;
+    }
+
+    ndcPointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    ndcPointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    camera.updateMatrixWorld();
+    sphereGroup.updateMatrixWorld(true);
+    raycaster.setFromCamera(ndcPointer, camera);
+
+    const hits = raycaster.intersectObjects(panelMeshes, false);
+    return (hits[0]?.object as THREE.Mesh | undefined) ?? null;
+  }
+
+  function computePanelOriginRect(mesh: THREE.Mesh) {
+    const rect = canvas.getBoundingClientRect();
+    const halfW = DATA_SPHERE_3D.panelWidth * 0.5;
+    const halfH = DATA_SPHERE_3D.panelHeight * 0.5;
+    const cornerZ = computePanelVertexZ(
+      halfW,
+      halfH,
+      DATA_SPHERE_3D.curvatureFactor
     );
-    targetParallaxY = computeMouseParallaxAngle(e.clientX / Math.max(1, width));
+    const localCorners: readonly [number, number, number][] = [
+      [-halfW, -halfH, cornerZ],
+      [halfW, -halfH, cornerZ],
+      [halfW, halfH, cornerZ],
+      [-halfW, halfH, cornerZ],
+    ];
+
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+
+    for (const [cx, cy, cz] of localCorners) {
+      cornerVec.set(cx, cy, cz).applyMatrix4(mesh.matrixWorld);
+      cornerVec.project(camera!);
+      const sx = rect.left + (cornerVec.x + 1) * 0.5 * rect.width;
+      const sy = rect.top + (1 - cornerVec.y) * 0.5 * rect.height;
+      if (sx < minX) minX = sx;
+      if (sx > maxX) maxX = sx;
+      if (sy < minY) minY = sy;
+      if (sy > maxY) maxY = sy;
+    }
+
+    return {
+      left: minX,
+      top: minY,
+      width: Math.max(16, maxX - minX),
+      height: Math.max(16, maxY - minY),
+    };
+  }
+
+  function handlePointerMove(e: PointerEvent) {
+    if (!isTabVisible || !booted || !isInCoreViewport || isPaused) {
+      setPanelHover(false);
+      return;
+    }
+    if (!getIsMobile() && !reducedMotion) {
+      const { width, height } = getSize();
+      targetParallaxX = computeMouseParallaxAngle(
+        e.clientY / Math.max(1, height)
+      );
+      targetParallaxY = computeMouseParallaxAngle(
+        e.clientX / Math.max(1, width)
+      );
+      syncLoopState();
+    }
+    setPanelHover(Boolean(raycastPanelAt(e.clientX, e.clientY)));
+  }
+
+  function handlePointerDown(e: PointerEvent) {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (isPaused || !isInCoreViewport || !booted) return;
+    pointerDownPos = { x: e.clientX, y: e.clientY };
+  }
+
+  function handlePointerUp(e: PointerEvent) {
+    const down = pointerDownPos;
+    pointerDownPos = null;
+    if (!down || isPaused || !isInCoreViewport || !booted) return;
+
+    const dx = e.clientX - down.x;
+    const dy = e.clientY - down.y;
+    if (dx * dx + dy * dy > 64) return;
+
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("a, button, [role='dialog']")) return;
+
+    const hitMesh = raycastPanelAt(e.clientX, e.clientY);
+    if (!hitMesh) return;
+
+    const slotIndex =
+      typeof hitMesh.userData.slotIndex === "number"
+        ? hitMesh.userData.slotIndex
+        : 0;
+    const slide = currentResolvedSlides[slotIndex] ?? config.slides[0];
+    if (!slide) return;
+
+    isPaused = true;
+    currentSpinSpeed = 0;
+    targetParallaxX = currentParallaxX;
+    targetParallaxY = currentParallaxY;
+    setPanelHover(false);
     syncLoopState();
+
+    callbacks.onPanelClick?.({
+      slide,
+      slotIndex,
+      originRect: computePanelOriginRect(hitMesh),
+    });
   }
 
   function handlePointerBlur() {
+    pointerDownPos = null;
+    setPanelHover(false);
     if (targetParallaxX === 0 && targetParallaxY === 0) return;
     targetParallaxX = 0;
     targetParallaxY = 0;
@@ -819,6 +974,12 @@ export function createSphereEngine(
     window.addEventListener("pointermove", handlePointerMove, {
       passive: true,
     });
+    window.addEventListener("pointerdown", handlePointerDown, {
+      passive: true,
+    });
+    window.addEventListener("pointerup", handlePointerUp, {
+      passive: true,
+    });
     window.addEventListener("blur", handlePointerBlur);
     window.addEventListener("resize", resize, { passive: true });
   }
@@ -856,6 +1017,7 @@ export function createSphereEngine(
     // Fan coast-down / ramp-up: velocity eases naturally to 0 instead of snapping
     if (sphereGroup) {
       const desiredSpin =
+        !isPaused &&
         !reducedMotion &&
         sphereGroup.visible &&
         isInCoreViewport &&
@@ -922,7 +1084,13 @@ export function createSphereEngine(
   return {
     setProgress(next: number, immediate: boolean = false) {
       if (disposed) return;
-      targetProgress = clamp01(next);
+      const clamped = clamp01(next);
+      if (Math.abs(clamped - targetProgress) > 0.0005) {
+        lastProgressChangeAt =
+          typeof performance !== "undefined" ? performance.now() : 0;
+        setPanelHover(false);
+      }
+      targetProgress = clamped;
       if (targetProgress >= 0.05 && booted) {
         ensureSlidesLoaded();
       }
@@ -959,6 +1127,22 @@ export function createSphereEngine(
         needsImmediateSnap = true;
       }
       syncLoopState();
+    },
+    setPaused(paused: boolean) {
+      isPaused = paused;
+      if (paused) {
+        currentSpinSpeed = 0;
+        targetParallaxX = currentParallaxX;
+        targetParallaxY = currentParallaxY;
+        setPanelHover(false);
+      }
+      syncLoopState();
+    },
+    setInteractive(enabled: boolean) {
+      isInteractive = enabled;
+      if (!enabled) {
+        setPanelHover(false);
+      }
     },
     updateSlides(nextSlides: SphereSlideItem[]) {
       if (disposed) return;
@@ -1000,6 +1184,8 @@ export function createSphereEngine(
 
       if (typeof window !== "undefined") {
         window.removeEventListener("pointermove", handlePointerMove);
+        window.removeEventListener("pointerdown", handlePointerDown);
+        window.removeEventListener("pointerup", handlePointerUp);
         window.removeEventListener("blur", handlePointerBlur);
         window.removeEventListener("resize", resize);
       }

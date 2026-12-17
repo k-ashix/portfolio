@@ -13,7 +13,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
 import { HoverField } from "@/app/components/ui/HoverField";
+import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import { createSphereEngine } from "./sphere-engine";
+import { SphareShowcaseCard, SphareShowcaseStage } from "./SphareShowcaseCard";
 import {
   INTRO_BLUR_START,
   easeOutQuad,
@@ -21,7 +23,11 @@ import {
   mergeSphereConfig,
   rangeProgress,
 } from "./sphere-math";
-import type { SphereEngineHandle, SphereShowcaseProps } from "./types";
+import type {
+  SphereEngineHandle,
+  SpherePanelClickPayload,
+  SphereShowcaseProps,
+} from "./types";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -202,6 +208,143 @@ export function SphereShowcase({
 
   const [webglUnsupported, setWebglUnsupported] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [activePanel, setActivePanel] = useState<SpherePanelClickPayload | null>(null);
+  const [isCardOpen, setIsCardOpen] = useState(false);
+  const [isSpherePaused, setIsSpherePaused] = useState(false);
+  const isModalActive = isCardOpen || isSpherePaused;
+  const isModalActiveRef = useRef(false);
+  const { stop: stopSmoothScroll, start: startSmoothScroll } = useSmoothScroll();
+
+  useEffect(() => {
+    isModalActiveRef.current = isModalActive;
+    if (isModalActive && trackRef.current) {
+      trackRef.current.style.cursor = "";
+    }
+  }, [isModalActive]);
+
+  // Block all behind controls and background page/sphere scrolling while a card is open or closing.
+  useEffect(() => {
+    if (!isModalActive) return;
+
+    stopSmoothScroll();
+
+    let lastTouchY = 0;
+    const isInsideStoryScroll = (target: EventTarget | null) =>
+      target instanceof Element
+        ? target.closest('[data-testid="sphare-showcase-details"]')
+        : null;
+
+    const handleWheelLock = (event: WheelEvent) => {
+      const detailsEl = isInsideStoryScroll(event.target);
+      if (!detailsEl) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      const { scrollTop, scrollHeight, clientHeight } = detailsEl;
+      const canScroll = scrollHeight > clientHeight + 1;
+      const atTop = scrollTop <= 0 && event.deltaY < 0;
+      const atBottom =
+        scrollTop + clientHeight >= scrollHeight - 1 && event.deltaY > 0;
+      if (!canScroll || atTop || atBottom) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
+    const handleTouchStartLock = (event: TouchEvent) => {
+      lastTouchY = event.touches[0]?.clientY ?? 0;
+    };
+
+    const handleTouchMoveLock = (event: TouchEvent) => {
+      const detailsEl = isInsideStoryScroll(event.target);
+      if (!detailsEl) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      const currentY = event.touches[0]?.clientY ?? lastTouchY;
+      const deltaY = lastTouchY - currentY;
+      lastTouchY = currentY;
+      const { scrollTop, scrollHeight, clientHeight } = detailsEl;
+      const canScroll = scrollHeight > clientHeight + 1;
+      const atTop = scrollTop <= 0 && deltaY < 0;
+      const atBottom =
+        scrollTop + clientHeight >= scrollHeight - 1 && deltaY > 0;
+      if (!canScroll || atTop || atBottom) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
+    const handleKeyLock = (event: KeyboardEvent) => {
+      const scrollKeys = [
+        " ",
+        "Spacebar",
+        "PageUp",
+        "PageDown",
+        "Home",
+        "End",
+        "ArrowUp",
+        "ArrowDown",
+      ];
+      if (!scrollKeys.includes(event.key)) return;
+      const detailsEl = isInsideStoryScroll(document.activeElement);
+      if (!detailsEl) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      const { scrollTop, scrollHeight, clientHeight } = detailsEl;
+      const canScroll = scrollHeight > clientHeight + 1;
+      const movingUp = event.key === "ArrowUp" || event.key === "PageUp" || event.key === "Home";
+      const movingDown = event.key === "ArrowDown" || event.key === "PageDown" || event.key === "End" || event.key === " " || event.key === "Spacebar";
+      const atTop = scrollTop <= 0 && movingUp;
+      const atBottom = scrollTop + clientHeight >= scrollHeight - 1 && movingDown;
+      if (!canScroll || atTop || atBottom) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
+    window.addEventListener("wheel", handleWheelLock, {
+      passive: false,
+      capture: true,
+    });
+    window.addEventListener("touchstart", handleTouchStartLock, {
+      passive: true,
+      capture: true,
+    });
+    window.addEventListener("touchmove", handleTouchMoveLock, {
+      passive: false,
+      capture: true,
+    });
+    window.addEventListener("keydown", handleKeyLock, { capture: true });
+
+    return () => {
+      window.removeEventListener("wheel", handleWheelLock, { capture: true });
+      window.removeEventListener("touchstart", handleTouchStartLock, {
+        capture: true,
+      });
+      window.removeEventListener("touchmove", handleTouchMoveLock, {
+        capture: true,
+      });
+      window.removeEventListener("keydown", handleKeyLock, { capture: true });
+      startSmoothScroll();
+    };
+  }, [isModalActive, stopSmoothScroll, startSmoothScroll]);
+
+  const handleCloseCard = useCallback(() => {
+    setIsCardOpen(false);
+  }, []);
+
+  const handleSpherePauseChange = useCallback((paused: boolean) => {
+    setIsSpherePaused(paused);
+    engineRef.current?.setPaused(paused);
+    if (!paused) {
+      setActivePanel(null);
+    }
+  }, []);
 
   const introWords = mergedConfig.copy.introWords;
   const revealLines = useMemo(
@@ -471,6 +614,16 @@ export function SphereShowcase({
         setWebglUnsupported(true);
         onWebGLErrorRef.current?.(reason);
       },
+      onPanelClick: (payload) => {
+        setActivePanel(payload);
+        setIsCardOpen(true);
+      },
+      onPanelHoverChange: (hovering) => {
+        if (trackRef.current) {
+          trackRef.current.style.cursor =
+            hovering && !isModalActiveRef.current ? "pointer" : "";
+        }
+      },
     });
     engineRef.current = engine;
 
@@ -570,6 +723,7 @@ export function SphereShowcase({
       }
       cutsceneActive = false;
       cutsceneCooldownUntil = performance.now() + 220;
+      engine.setInteractive(true);
     }
 
     function launchCutscene(targetP: number, dir: 1 | -1) {
@@ -613,6 +767,7 @@ export function SphereShowcase({
       cutsceneActive = true;
       cutsceneStartedAt = performance.now();
       cutsceneDirection = dir;
+      engine.setInteractive(false);
 
       cutsceneTween = gsap.to(proxy, {
         t: 1,
@@ -656,11 +811,13 @@ export function SphereShowcase({
           engine.setProgress(mappedTarget, Boolean(activeLenis));
           applyDomChoreography(targetP, mappedTarget);
           cutsceneCooldownUntil = performance.now() + 260;
+          engine.setInteractive(true);
         },
       });
     }
 
     function handleWheelOverride(e: WheelEvent) {
+      if (isModalActiveRef.current) return;
       cancelWordSettle();
       if (!cutsceneActive) return;
       const elapsed = performance.now() - cutsceneStartedAt;
@@ -678,10 +835,12 @@ export function SphereShowcase({
 
     let touchStartY = 0;
     function handleTouchStart(e: TouchEvent) {
+      if (isModalActiveRef.current) return;
       cancelWordSettle();
       touchStartY = e.touches[0]?.clientY ?? 0;
     }
     function handleTouchMove(e: TouchEvent) {
+      if (isModalActiveRef.current) return;
       if (!cutsceneActive) return;
       if (performance.now() - cutsceneStartedAt < 280) return;
       const delta = touchStartY - (e.touches[0]?.clientY ?? touchStartY);
@@ -757,7 +916,11 @@ export function SphereShowcase({
       end: "bottom bottom",
       scrub: true,
       onUpdate: (self) => {
-        if (typeof controlledProgressRef.current === "number" || cutsceneActive)
+        if (
+          typeof controlledProgressRef.current === "number" ||
+          cutsceneActive ||
+          isModalActiveRef.current
+        )
           return;
         cancelWordSettle();
         const activeLenis =
@@ -902,6 +1065,12 @@ export function SphereShowcase({
     applyDomChoreography(controlledProgress, mapped);
   }, [controlledProgress, applyDomChoreography]);
 
+  const preloadSrcs = useMemo(
+    () => Array.from(new Set(mergedConfig.slides.map((s) => s.src))),
+    [mergedConfig.slides]
+  );
+  const currentSlide = activePanel?.slide ?? mergedConfig.slides[0];
+
   const trackClasses = ["ss-immersion-track", fonts?.className ?? "", className]
     .filter(Boolean)
     .join(" ");
@@ -962,7 +1131,7 @@ export function SphereShowcase({
     >
       <div
         className={`ss-sticky-viewport ${canvasMode === "fixed" ? "ss-sticky-viewport--fixed" : ""
-          }`}
+          } ${isModalActive ? "pointer-events-none" : ""}`}
       >
         {/* Layer 0: Theme backdrop (with Light-Shade paper texture) fading to black for sphere */}
         <div className="ss-backdrop-light" aria-hidden="true">
@@ -1097,6 +1266,28 @@ export function SphereShowcase({
           </div>
         </div>
       </div>
+
+      <SphareShowcaseStage preload={preloadSrcs}>
+        {currentSlide && (
+          <SphareShowcaseCard
+            src={currentSlide.src}
+            alt={currentSlide.alt}
+            eyebrow={currentSlide.eyebrow}
+            title={currentSlide.title}
+            subtitle={currentSlide.subtitle}
+            description={currentSlide.description}
+            open={isCardOpen}
+            originRect={activePanel?.originRect ?? null}
+            priority
+            onClose={handleCloseCard}
+            onSpherePauseChange={handleSpherePauseChange}
+          >
+            {currentSlide.storyParagraphs?.map((paragraph, idx) => (
+              <p key={`story-p-${idx}`}>{paragraph}</p>
+            ))}
+          </SphareShowcaseCard>
+        )}
+      </SphareShowcaseStage>
     </section>
   );
 }
