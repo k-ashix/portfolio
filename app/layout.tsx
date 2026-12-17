@@ -5,11 +5,50 @@ import { ThemeProvider, ThemeScript } from "@/app/context";
 import { PageLoader } from "@/app/components/PageLoader";
 import { Navbar } from "@/app/components/Navbar";
 import { SmoothScroll } from "@/app/components/ui/SmoothScroll";
+import { SITE_SEO, getSiteUrl } from "@/app/lib/site-seo";
 import "@/app/globals.css";
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
-  title: "Ashish | FDD | FDE",
-  description: "Portfolio of Ashish — FDD | FDE",
+  // TODO: Set NEXT_PUBLIC_SITE_URL once production domain is live to populate metadataBase and canonical URL.
+  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+  title: {
+    default: SITE_SEO.fullTitle,
+    template: `%s | ${SITE_SEO.brand}`,
+  },
+  description: SITE_SEO.description,
+  keywords: [...SITE_SEO.keywords],
+  authors: [{ name: SITE_SEO.name, url: "https://github.com/k-ashix" }],
+  creator: SITE_SEO.name,
+  ...(siteUrl ? { alternates: { canonical: "/" } } : {}),
+  // TODO: Add custom favicon (`app/icon.png` / `favicon.ico` / `apple-icon`) when final brand icons are ready.
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: SITE_SEO.brand,
+    title: SITE_SEO.fullTitle,
+    description: SITE_SEO.description,
+    ...(siteUrl ? { url: siteUrl } : {}),
+    // TODO: Add 1200x630 opengraph-image asset (`app/opengraph-image.tsx` or static PNG) when ready.
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_SEO.fullTitle,
+    description: SITE_SEO.description,
+    creator: "@k_ashix",
+    // TODO: Add Twitter share image alongside opengraph-image when ready.
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
