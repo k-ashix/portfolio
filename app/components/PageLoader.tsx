@@ -87,18 +87,22 @@ function ApertureSeam({ lip }: { lip: "top" | "bottom" }) {
   );
 }
 
-function waitForWindowLoad(): Promise<void> {
-  if (document.readyState === "complete") {
+function waitForWindowLoad(signal: AbortSignal): Promise<void> {
+  if (document.readyState === "complete" || signal.aborted) {
     return Promise.resolve();
   }
   return new Promise((resolve) => {
-    window.addEventListener("load", () => resolve(), { once: true });
+    const done = () => resolve();
+    window.addEventListener("load", done, { once: true, signal });
+    signal.addEventListener("abort", done, { once: true });
   });
 }
 
-function waitForCriticalImages(): Promise<void> {
-  const images = Array.from(document.images);
-  if (images.length === 0) return Promise.resolve();
+function waitForCriticalImages(signal: AbortSignal): Promise<void> {
+  const images = Array.from(document.images).filter(
+    (img) => img.loading !== "lazy",
+  );
+  if (images.length === 0 || signal.aborted) return Promise.resolve();
 
   return Promise.all(
     images.map((img) => {
@@ -109,8 +113,9 @@ function waitForCriticalImages(): Promise<void> {
         const done = () => {
           img.decode().catch(() => { }).finally(resolve);
         };
-        img.addEventListener("load", done, { once: true });
-        img.addEventListener("error", () => resolve(), { once: true });
+        img.addEventListener("load", done, { once: true, signal });
+        img.addEventListener("error", () => resolve(), { once: true, signal });
+        signal.addEventListener("abort", () => resolve(), { once: true });
       });
     }),
   ).then(() => { });
@@ -127,8 +132,10 @@ function shouldPaceForPreview(): boolean {
 
 export function PageLoader({ children }: PageLoaderProps) {
   const reducedMotionPreference = useReducedMotion();
-  const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState<LoaderPhase>("loading");
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const hairlineRef = useRef<HTMLDivElement | null>(null);
+  const percentTextRef = useRef<HTMLSpanElement | null>(null);
   const assetsLoadedRef = useRef(false);
   const completedHalvesRef = useRef(0);
 
@@ -141,10 +148,12 @@ export function PageLoader({ children }: PageLoaderProps) {
     const startTime = performance.now();
     const minDurationMs = shouldPaceForPreview() ? DEV_PREVIEW_DURATION_MS : 0;
 
+    const controller = new AbortController();
+
     const readinessPromise = Promise.all([
-      waitForWindowLoad(),
+      waitForWindowLoad(controller.signal),
       document.fonts?.ready ?? Promise.resolve(),
-      waitForCriticalImages(),
+      waitForCriticalImages(controller.signal),
     ]);
 
     const safetyTimer = window.setTimeout(() => {
@@ -185,7 +194,15 @@ export function PageLoader({ children }: PageLoaderProps) {
       const rounded = Math.min(100, Math.round(current));
       if (rounded !== lastProgress) {
         lastProgress = rounded;
-        setProgress(rounded);
+        if (progressBarRef.current) {
+          progressBarRef.current.setAttribute("aria-valuenow", String(rounded));
+        }
+        if (hairlineRef.current) {
+          hairlineRef.current.style.transform = `translateY(-50%) scaleX(${rounded / 100})`;
+        }
+        if (percentTextRef.current) {
+          percentTextRef.current.textContent = `${rounded}%`;
+        }
       }
 
       if (!hasMarkedReady && current >= CONTENT_PREP_THRESHOLD) {
@@ -212,6 +229,7 @@ export function PageLoader({ children }: PageLoaderProps) {
 
     return () => {
       cancelled = true;
+      controller.abort();
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(safetyTimer);
     };
@@ -251,12 +269,13 @@ export function PageLoader({ children }: PageLoaderProps) {
 
       {phase !== "done" && (
         <div
+          ref={progressBarRef}
           className="fixed inset-0 z-[2147483647] touch-none overflow-hidden overscroll-contain select-none"
           role="progressbar"
           aria-label="Loading page"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={progress}
+          aria-valuenow={0}
         >
           <style>{`
             @media (forced-colors: active) {
@@ -319,16 +338,20 @@ export function PageLoader({ children }: PageLoaderProps) {
           {!isSplitting && (
             <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
               <div
+                ref={hairlineRef}
                 data-loader-hairline
                 className="absolute inset-x-0 top-1/2 origin-left will-change-transform"
                 style={{
                   ...HAIRLINE_BASE_STYLE,
-                  transform: `translateY(-50%) scaleX(${progress / 100})`,
+                  transform: "translateY(-50%) scaleX(0)",
                 }}
                 aria-hidden="true"
               />
-              <span className="relative z-10 -translate-y-5 font-[family-name:var(--font-jost)] text-xs font-medium tracking-[0.18em] text-[var(--theme-fg)] tabular-nums sm:text-sm">
-                {progress}%
+              <span
+                ref={percentTextRef}
+                className="relative z-10 -translate-y-5 font-[family-name:var(--font-jost)] text-xs font-medium tracking-[0.18em] text-[var(--theme-fg)] tabular-nums sm:text-sm"
+              >
+                0%
               </span>
             </div>
           )}

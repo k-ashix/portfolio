@@ -65,13 +65,22 @@ export function PostFooterWordmark({
         bbox.x + bbox.width + ASHIX_FRAME_PAD_X
       );
 
-      setFrame({
+      const nextFrame: FrameMetrics = {
         x: leftX,
         y: tightTop - ASHIX_FRAME_PAD_Y,
         width: rightX - leftX,
         height: tightHeight + ASHIX_FRAME_PAD_Y * 2,
         midY: tightTop + tightHeight / 2,
-      });
+      };
+      setFrame((prev) =>
+        Math.abs(prev.x - nextFrame.x) < 0.25 &&
+        Math.abs(prev.y - nextFrame.y) < 0.25 &&
+        Math.abs(prev.width - nextFrame.width) < 0.25 &&
+        Math.abs(prev.height - nextFrame.height) < 0.25 &&
+        Math.abs(prev.midY - nextFrame.midY) < 0.25
+          ? prev
+          : nextFrame
+      );
     };
 
     syncFrameToText();

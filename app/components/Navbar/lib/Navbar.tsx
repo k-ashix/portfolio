@@ -126,7 +126,11 @@ export function Navbar() {
             {/* Left cell: status micro-label on Hero, settles into ASHISH KUMAR on scroll */}
             <Link
               href="/"
-              aria-label={BRAND_NAME}
+              aria-label={
+                hasScrolledPastHero
+                  ? undefined
+                  : `${HERO_STATUS_LABEL} — ${BRAND_NAME} Home`
+              }
               className="navbar-brand-link flex min-h-[3.5rem] items-center overflow-hidden px-3.5 py-2.5 whitespace-nowrap sm:px-5"
             >
               <AnimatePresence mode="wait" initial={false}>

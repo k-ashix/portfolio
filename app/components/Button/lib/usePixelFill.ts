@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import gsap from "gsap";
 import "./PixelButton.css";
 
@@ -172,9 +172,9 @@ export function usePixelFill(lockedActive = false) {
     };
   }, []);
 
-  const setHostRef = (node: HTMLElement | null) => {
+  const setHostRef = useCallback((node: HTMLElement | null) => {
     hostRef.current = node;
-  };
+  }, []);
 
   return { setHostRef, bgRef };
 }

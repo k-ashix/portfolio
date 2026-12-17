@@ -22,13 +22,13 @@ import { PixelButton } from "@/app/components/Button";
 import { MediaFrame } from "@/app/components/MediaFrame";
 import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import { CALM_EASE } from "@/app/lib/motion";
+import { setNavbarSuppressToken } from "@/app/lib/navbar-suppress";
 import { filterValidSections } from "./filterSections";
 import { useBoundaryOverscroll } from "./useBoundaryOverscroll";
 import type { CoverSheetProps, CoverSheetSection } from "./types";
 import "./CoverSheet.css";
 
 const emptySubscribe = () => () => {};
-const NAVBAR_SUPPRESS_ATTR = "data-navbar-suppress";
 const UNDERLYING_DRIFT_PX = 16;
 const UNDERLYING_DIM_OPACITY = 0.25;
 const ENTER_DURATION_S = 0.72;
@@ -107,6 +107,7 @@ const CoverSheetBody = memo(function CoverSheetBody({
         <section
           key={section.id}
           data-cover-section={section.id}
+          aria-label={section.media?.alt ?? section.id}
           className="w-full"
         >
           {section.body ??
@@ -176,9 +177,7 @@ export function CoverSheet({
     if (!isOpen) return;
 
     stop();
-    const hadSuppressAttr =
-      document.documentElement.hasAttribute(NAVBAR_SUPPRESS_ATTR);
-    document.documentElement.setAttribute(NAVBAR_SUPPRESS_ATTR, "true");
+    setNavbarSuppressToken("cover-sheet", true);
 
     // Reset internal scroll to the top and move keyboard focus into the sheet
     // so PageDown/Arrow keys scroll CoverSheet immediately without clicking.
@@ -196,9 +195,7 @@ export function CoverSheet({
     return () => {
       window.cancelAnimationFrame(rafId);
       start();
-      if (!hadSuppressAttr) {
-        document.documentElement.removeAttribute(NAVBAR_SUPPRESS_ATTR);
-      }
+      setNavbarSuppressToken("cover-sheet", false);
     };
   }, [isOpen, stop, start]);
 

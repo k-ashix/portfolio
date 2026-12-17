@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useId, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { MobileNavGroup, MobileNavItem, MobileNavProps } from "./types";
 import "./mobile-nav.css";
@@ -104,7 +104,10 @@ export function MobileNav({
     }
   }
 
+  const prevReportedOpenRef = useRef(open);
   useEffect(() => {
+    if (prevReportedOpenRef.current === open) return;
+    prevReportedOpenRef.current = open;
     onOpenChange?.(open);
   }, [open, onOpenChange]);
 

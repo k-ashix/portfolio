@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { PixelButton } from "@/app/components/Button";
 import { LiquidText } from "@/app/components/LiquidText";
 import { MediaFrame } from "@/app/components/MediaFrame";
+import { Tooltip } from "@/app/components/Tooltip";
 import { DEFAULT_WORK_CONTACT_LINKS } from "../workLinks";
 import { WorkLinkIconRow } from "../WorkLinkIcons";
 import { StoryClickReveal } from "./StoryClickReveal";
@@ -288,11 +289,6 @@ export function StoryMediaSplitChapter({
 }: StoryMediaSplitChapterProps) {
   const isMediaFirst = align === "right";
   const hasImage = Boolean(imageSrc?.trim());
-  if (!hasImage && process.env.NODE_ENV === "development") {
-    console.warn(
-      `[CoverSheet:${contextLabel}] Image src is not set for "${heading}"; omitting MediaFrame.`
-    );
-  }
 
   return (
     <div className={`${STORY_CONTAINER_CLASS} py-10 sm:py-12 md:py-16`}>
@@ -350,7 +346,7 @@ export function StoryMediaSplitChapter({
 export function StorySubheading({ children }: { children: string }) {
   return (
     <LiquidText
-      as="h3"
+      as="p"
       variant="caption"
       reveal="line"
       tone="neutral"
@@ -424,20 +420,11 @@ export interface StoryActionLink {
  */
 export function StoryActionRow({
   links,
-  contextLabel,
 }: {
   links: readonly StoryActionLink[];
-  contextLabel: string;
+  contextLabel?: string;
 }) {
-  const validLinks = links.filter((link) => {
-    const hasHref = Boolean(link.href?.trim());
-    if (!hasHref && process.env.NODE_ENV === "development") {
-      console.warn(
-        `[CoverSheet:${contextLabel}] Omitted action link "${link.label}" because href is not provided yet.`
-      );
-    }
-    return hasHref;
-  });
+  const validLinks = links.filter((link) => Boolean(link.href?.trim()));
 
   if (validLinks.length === 0) return null;
 
@@ -458,11 +445,10 @@ export function StoryActionRow({
  */
 export function StoryUnderlineLinks({
   links,
-  contextLabel,
   className = "",
 }: {
   links: readonly StoryActionLink[];
-  contextLabel: string;
+  contextLabel?: string;
   className?: string;
 }) {
   if (links.length === 0) return null;
@@ -472,24 +458,18 @@ export function StoryUnderlineLinks({
       {links.map((link) => {
         const href = link.href?.trim();
         if (!href) {
-          if (process.env.NODE_ENV === "development") {
-            console.warn(
-              `[CoverSheet:${contextLabel}] Link "${link.label}" has no href yet; rendering visual placeholder.`
-            );
-          }
           return (
-            <span
-              key={link.label}
-              aria-disabled="true"
-              title="URL pending"
-              className="story-muted select-none underline underline-offset-4 opacity-60"
-              style={{
-                fontFamily: "var(--font-tech)",
-                fontSize: "clamp(0.88rem, 0.82rem + 0.25vw, 1.05rem)",
-              }}
-            >
-              {link.label}
-            </span>
+            <Tooltip key={link.label} label="URL pending">
+              <span
+                className="story-muted select-none underline underline-offset-4 opacity-60"
+                style={{
+                  fontFamily: "var(--font-tech)",
+                  fontSize: "clamp(0.88rem, 0.82rem + 0.25vw, 1.05rem)",
+                }}
+              >
+                {link.label}
+              </span>
+            </Tooltip>
           );
         }
 
@@ -500,7 +480,7 @@ export function StoryUnderlineLinks({
             href={href}
             target={isExternal ? "_blank" : undefined}
             rel={isExternal ? "noopener noreferrer" : undefined}
-            className="story-fg underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
+            className="story-fg underline underline-offset-4 transition-[opacity,background-color] duration-200 hover:opacity-70 focus:outline-none focus:shadow-none focus-visible:bg-[var(--theme-btn-focus-bg)] focus-visible:outline-none focus-visible:shadow-none"
             style={{
               fontFamily: "var(--font-tech)",
               fontSize: "clamp(0.88rem, 0.82rem + 0.25vw, 1.05rem)",

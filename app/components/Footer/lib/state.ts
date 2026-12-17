@@ -45,6 +45,15 @@ export function useAudioTick() {
     }
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (audioCtxRef.current) {
+        audioCtxRef.current.close().catch(() => {});
+        audioCtxRef.current = null;
+      }
+    };
+  }, []);
+
   return playTick;
 }
 
@@ -113,13 +122,22 @@ export function useSlotsRotation(
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [mobileIndex, setMobileIndex] = useState(0);
+  const hoveredIndexRef = useRef<number | null>(null);
+  const visibleIndexRef = useRef<number | null>(null);
+  const slotsRef = useRef(slots);
   const playTick = useAudioTick();
+
+  useEffect(() => {
+    hoveredIndexRef.current = hoveredIndex;
+    visibleIndexRef.current = visibleIndex;
+    slotsRef.current = slots;
+  }, [hoveredIndex, visibleIndex, slots]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const mq = window.matchMedia("(max-width: 767px)");
     const sync = () => setIsMobile(mq.matches);
-    sync();
+    if (mq.matches) sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
@@ -154,14 +172,20 @@ export function useSlotsRotation(
 
   const onSlotEnter = useCallback(
     (index: number) => {
-      if (hoveredIndex === index) return;
+      if (hoveredIndexRef.current === index) return;
 
-      if (enableAudio && visibleIndex !== index && projects.length > 0) {
+      if (
+        enableAudio &&
+        visibleIndexRef.current !== index &&
+        projects.length > 0
+      ) {
         playTick();
       }
 
       const currentActive =
-        visibleIndex !== null ? slots[visibleIndex] : undefined;
+        visibleIndexRef.current !== null
+          ? slotsRef.current[visibleIndexRef.current]
+          : undefined;
       const freshProject = pickRandomProject(currentActive?.id);
 
       if (freshProject) {
@@ -171,21 +195,17 @@ export function useSlotsRotation(
         }));
       }
 
+      hoveredIndexRef.current = index;
+      visibleIndexRef.current = index;
       setHoveredIndex(index);
       setVisibleIndex(index);
     },
-    [
-      hoveredIndex,
-      visibleIndex,
-      slots,
-      projects.length,
-      enableAudio,
-      playTick,
-      pickRandomProject,
-    ]
+    [projects.length, enableAudio, playTick, pickRandomProject]
   );
 
   const onSlotsLeave = useCallback(() => {
+    hoveredIndexRef.current = null;
+    visibleIndexRef.current = null;
     setHoveredIndex(null);
     setVisibleIndex(null);
   }, []);

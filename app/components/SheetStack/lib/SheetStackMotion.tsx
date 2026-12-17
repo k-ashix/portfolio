@@ -3,11 +3,10 @@
 import { useEffect, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import gsap from "gsap";
+import { setNavbarSuppressToken } from "@/app/lib/navbar-suppress";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const NAVBAR_SUPPRESS_ATTR = "data-navbar-suppress";
 
 export interface SheetStackMotionProps {
   children: ReactNode;
@@ -39,23 +38,7 @@ export function SheetStackMotion({
     if (!root) return;
 
     const setNavbarSuppressed = (active: boolean) => {
-      const rootEl = document.documentElement;
-      const current = new Set(
-        (rootEl.getAttribute(NAVBAR_SUPPRESS_ATTR) ?? "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter((s) => s && s !== "true")
-      );
-      if (active) {
-        current.add("stack");
-      } else {
-        current.delete("stack");
-      }
-      if (current.size > 0) {
-        rootEl.setAttribute(NAVBAR_SUPPRESS_ATTR, Array.from(current).join(","));
-      } else {
-        rootEl.removeAttribute(NAVBAR_SUPPRESS_ATTR);
-      }
+      setNavbarSuppressToken("stack", active);
     };
 
     const mm = gsap.matchMedia();

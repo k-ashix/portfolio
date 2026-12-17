@@ -12,6 +12,7 @@ export function UiLogo({ className = "" }: { className?: string }) {
         <svg
           viewBox="0 0 48.5684 48.5684"
           fill="none"
+          aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           className="h-full w-full"
         >
@@ -27,6 +28,7 @@ export function UiLogo({ className = "" }: { className?: string }) {
         <svg
           viewBox="0 0 14.7192 15.4399"
           fill="none"
+          aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           className="h-full w-full"
         >
@@ -44,6 +46,7 @@ export function UiLogo({ className = "" }: { className?: string }) {
         <svg
           viewBox="0 0 2.56077 2.51772"
           fill="none"
+          aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           className="h-full w-full"
         >

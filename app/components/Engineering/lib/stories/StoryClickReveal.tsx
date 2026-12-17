@@ -26,16 +26,23 @@ export function StoryClickReveal({
   useLiquidClickReveal(contentRef, isSharp);
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={() => setRevealed(true)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          setRevealed(true);
+        }
+      }}
       aria-pressed={isSharp}
-      aria-label={isSharp ? undefined : "Click to reveal closing statement"}
-      className={`block m-0 w-full border-0 bg-transparent p-0 text-inherit ${
+      aria-label="Closing statement"
+      className={`block m-0 w-full border-0 bg-transparent p-0 text-inherit transition-colors duration-200 focus:outline-none focus:shadow-none focus-visible:bg-[var(--theme-surface)] focus-visible:outline-none focus-visible:shadow-none ${
         isSharp ? "cursor-default" : "cursor-pointer"
       } ${className}`.trim()}
     >
       <div ref={contentRef}>{children}</div>
-    </button>
+    </div>
   );
 }

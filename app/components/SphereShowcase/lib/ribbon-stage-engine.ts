@@ -196,6 +196,7 @@ export class RibbonStageEngine {
   private rafId: number | null = null;
   private timerId: number | null = null;
   private preloadTimerId: number | null = null;
+  private pendingSoftwareSync: WebGLSync | null = null;
   private loopActive = false;
 
   private resizeObserver: ResizeObserver | null = null;
@@ -315,35 +316,6 @@ export class RibbonStageEngine {
     this.viewport = computeRibbonViewport(initialW, initialH);
     this.config = resolveRibbonConfig(initialW, this.configOverrides);
     applySharedUniforms(sharedUniforms, this.config);
-
-    const warmupMaterial = new THREE.ShaderMaterial({
-      vertexShader: RIBBON_VERTEX_SHADER,
-      fragmentShader: RIBBON_FRAGMENT_SHADER,
-      uniforms: {
-        ...sharedUniforms,
-        u_sheetD: { value: 0 },
-        u_sheetP: { value: 0 },
-        u_sheetV: { value: 0 },
-        u_texture: { value: null },
-        u_size: { value: new THREE.Vector2(1, 1) },
-        u_res: { value: new THREE.Vector2(1, 1) },
-        u_alpha: { value: 0 },
-        u_flat: { value: 1 },
-        u_lift: { value: 0 },
-        u_stretch: { value: new THREE.Vector2(0, 0) },
-        u_corner: { value: 0 },
-        u_hover: { value: 0 },
-        u_mouse: { value: new THREE.Vector2(0.5, 0.5) },
-      },
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-    });
-    const warmupMesh = new THREE.Mesh(sharedGeometry, warmupMaterial);
-    scene.add(warmupMesh);
-    renderer.compile(scene, camera);
-    scene.remove(warmupMesh);
-    warmupMaterial.dispose();
 
     const textureLoader = new THREE.TextureLoader();
     textureLoader.setCrossOrigin('anonymous');
@@ -961,6 +933,11 @@ export class RibbonStageEngine {
       window.clearTimeout(this.timerId);
       this.timerId = null;
     }
+    if (this.pendingSoftwareSync && this.renderer) {
+      const gl = this.renderer.getContext() as WebGL2RenderingContext;
+      gl.deleteSync(this.pendingSoftwareSync);
+      this.pendingSoftwareSync = null;
+    }
     this.loopActive = false;
   }
 
@@ -986,18 +963,32 @@ export class RibbonStageEngine {
   private afterSoftwareDraw(cb: () => void): void {
     if (!this.renderer) return;
     const gl = this.renderer.getContext() as WebGL2RenderingContext;
+    if (this.pendingSoftwareSync) {
+      gl.deleteSync(this.pendingSoftwareSync);
+      this.pendingSoftwareSync = null;
+    }
     const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    this.pendingSoftwareSync = sync;
     gl.flush();
     const poll = () => {
       if (this.disposed) {
-        if (sync) gl.deleteSync(sync);
+        if (this.pendingSoftwareSync) {
+          gl.deleteSync(this.pendingSoftwareSync);
+          this.pendingSoftwareSync = null;
+        }
         return;
       }
-      const status = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
+      const activeSync = this.pendingSoftwareSync;
+      const status = activeSync
+        ? gl.getSyncParameter(activeSync, gl.SYNC_STATUS)
+        : gl.SIGNALED;
       if (status === gl.UNSIGNALED) {
         this.timerId = window.setTimeout(poll, 4);
       } else {
-        if (sync) gl.deleteSync(sync);
+        if (activeSync) {
+          gl.deleteSync(activeSync);
+          this.pendingSoftwareSync = null;
+        }
         this.timerId = window.setTimeout(cb, 16);
       }
     };

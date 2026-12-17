@@ -645,9 +645,12 @@ export function SphareShowcaseCard({
                 type="button"
                 data-testid="sphare-showcase-back"
                 aria-label="Back to sphere"
+                aria-hidden={!backVisible}
+                disabled={!backVisible}
+                tabIndex={backVisible ? 0 : -1}
                 onClick={isOpen ? handleCloseClick : undefined}
                 className={cn(
-                  'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--color-light-tone)] px-4 text-[13px] font-medium tracking-wide text-[var(--color-black)] will-change-[transform,opacity,filter] transition-[opacity,transform,filter,background-color] hover:bg-[#e8e6de] focus-visible:bg-[#dcdcd4] focus-visible:outline-none active:scale-95 motion-reduce:transition-none motion-reduce:transform-none',
+                  'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--color-light-tone)] px-4 text-[13px] font-medium tracking-wide text-[var(--color-black)] shadow-none will-change-[transform,opacity,filter] transition-[opacity,transform,filter,background-color] hover:bg-[#e8e6de] focus:outline-none focus-visible:bg-[#dcdcd4] focus-visible:outline-none focus-visible:shadow-none active:scale-95 motion-reduce:transition-none motion-reduce:transform-none',
                   backVisible
                     ? 'pointer-events-auto translate-x-0 opacity-100 blur-0 duration-[640ms] ease-[cubic-bezier(0.37,0,0.63,1)]'
                     : 'pointer-events-none -translate-x-2 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.37,0,0.63,1)]',

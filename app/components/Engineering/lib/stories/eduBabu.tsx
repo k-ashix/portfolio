@@ -17,16 +17,11 @@ import {
 
 // Drop the real Edu Babu architecture diagram path/URL here when ready.
 // When undefined/empty, "How It's Built" automatically adapts to the standard
-// single-column chapter layout with zero dead space (dev-only console.warn).
+// single-column chapter layout with zero dead space.
 const ARCHITECTURE_DIAGRAM_SRC: string | undefined = undefined;
 
 function HowItsBuiltSection() {
   const hasDiagram = Boolean(ARCHITECTURE_DIAGRAM_SRC?.trim());
-  if (!hasDiagram && process.env.NODE_ENV === "development") {
-    console.warn(
-      '[CoverSheet:Edu Babu] Architecture diagram src is not set; rendering "How It\'s Built" in single-column StoryChapter layout.'
-    );
-  }
 
   const sqliteSection = (
     <>

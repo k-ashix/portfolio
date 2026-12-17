@@ -268,21 +268,10 @@
   color: var(--navbar-hover-fg);
 }
 
-.navbar-mobile-drawer {
-  background-color: var(--navbar-surface);
-  -webkit-backdrop-filter: var(--navbar-backdrop);
-  backdrop-filter: var(--navbar-backdrop);
-  border-inline: 1px solid var(--navbar-border);
-  border-bottom: 1px solid var(--navbar-border);
-  box-shadow: var(--navbar-panel-shadow);
-  transform-origin: top right;
-}
-
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 
   .navbar-frame,
-  .navbar-dropdown-panel,
-  .navbar-mobile-drawer {
+  .navbar-dropdown-panel {
     background-color: var(--theme-bg);
   }
 }
@@ -307,8 +296,7 @@
 
   .navbar-frame,
   .navbar-cell-divider,
-  .navbar-dropdown-panel,
-  .navbar-mobile-drawer {
+  .navbar-dropdown-panel {
     border-color: CanvasText;
   }
 

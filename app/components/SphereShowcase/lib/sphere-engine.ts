@@ -236,7 +236,7 @@ export function createSphereEngine(
             loader.load(
               url,
               (tex) => {
-                if (disposed) {
+                if (disposed || epoch !== slideLoadEpoch) {
                   tex.dispose();
                   resolve();
                   return;
@@ -658,7 +658,27 @@ export function createSphereEngine(
     gltfLoader.load(
       config.headsetModelUrl,
       (gltf) => {
-        if (disposed || !scene || !renderer || !camera) return;
+        if (disposed || !scene || !renderer || !camera) {
+          gltf.scene.traverse((child) => {
+            if (!(child instanceof THREE.Mesh)) return;
+            child.geometry?.dispose();
+            const mats = Array.isArray(child.material)
+              ? child.material
+              : [child.material];
+            for (const mat of mats) {
+              if (!mat) continue;
+              const record = mat as unknown as Record<string, unknown>;
+              for (const slot of TEXTURE_SLOTS) {
+                const tex = record[slot];
+                if (tex instanceof THREE.Texture) {
+                  tex.dispose();
+                }
+              }
+              mat.dispose();
+            }
+          });
+          return;
+        }
         const root = gltf.scene;
         root.scale.set(
           DATA_VR_MASK_3D.s0[0],
@@ -714,6 +734,7 @@ export function createSphereEngine(
       },
       undefined,
       () => {
+        if (disposed) return;
         callbacks.onReady?.();
       }
     );

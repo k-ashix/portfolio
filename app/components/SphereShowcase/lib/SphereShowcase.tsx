@@ -14,6 +14,7 @@ import Lenis from "lenis";
 
 import { HoverField } from "@/app/components/ui/HoverField";
 import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
+import { setNavbarSuppressToken } from "@/app/lib/navbar-suppress";
 import { createSphereEngine } from "./sphere-engine";
 import { SphareShowcaseCard, SphareShowcaseStage } from "./SphareShowcaseCard";
 import {
@@ -32,8 +33,6 @@ import type {
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
-
-const NAVBAR_SUPPRESS_ATTR = "data-navbar-suppress";
 
 // Cutscene trigger tuning (keep CUTSCENE_FORWARD_TRIGGER <= INTRO_SCROLL_END in sphere-math.ts):
 // - CUTSCENE_FORWARD_TRIGGER (0.345) triggers right when the top vents + crown + both lenses are framed.
@@ -116,18 +115,21 @@ function renderIntroWord(word: string): React.ReactNode {
   const after = word.slice(spec.index + 1);
 
   return (
-    <span aria-hidden="true">
-      {before}
-      <span className="ss-intro-glyph-wrap">
-        <span className="ss-intro-glyph-spacer">{glyph}</span>
-        <span
-          className={`ss-intro-glyph-flip ss-intro-glyph-flip--${spec.axis}`}
-        >
-          {glyph}
+    <>
+      <span className="sr-only">{word}</span>
+      <span aria-hidden="true">
+        {before}
+        <span className="ss-intro-glyph-wrap">
+          <span className="ss-intro-glyph-spacer">{glyph}</span>
+          <span
+            className={`ss-intro-glyph-flip ss-intro-glyph-flip--${spec.axis}`}
+          >
+            {glyph}
+          </span>
         </span>
+        {after}
       </span>
-      {after}
-    </span>
+    </>
   );
 }
 
@@ -207,7 +209,6 @@ export function SphereShowcase({
   const lastRevealFieldAlphaRef = useRef(-1);
 
   const [webglUnsupported, setWebglUnsupported] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
   const [activePanel, setActivePanel] = useState<SpherePanelClickPayload | null>(null);
   const [isCardOpen, setIsCardOpen] = useState(false);
   const [isSpherePaused, setIsSpherePaused] = useState(false);
@@ -401,7 +402,7 @@ export function SphereShowcase({
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
       reducedMotionRef.current = mq.matches;
-      setReducedMotion(mq.matches);
+      engineRef.current?.setReducedMotion(mq.matches);
     };
     sync();
     mq.addEventListener("change", sync);
@@ -586,6 +587,7 @@ export function SphereShowcase({
           const ctaAlpha = rangeProgress(engineP, 0.78, 0.9);
           const ctaY = reduced ? 0 : 14 * (1 - ctaAlpha);
           ctaWrap.style.opacity = ctaAlpha.toFixed(3);
+          ctaWrap.style.visibility = ctaAlpha > 0.05 ? "visible" : "hidden";
           ctaWrap.style.pointerEvents = ctaAlpha > 0.25 ? "auto" : "none";
           ctaWrap.style.transform = `translate3d(0, ${ctaY.toFixed(2)}px, 0)`;
         }
@@ -875,26 +877,7 @@ export function SphereShowcase({
     applyArrivalOffset(arrivalSt.progress);
 
     const setSphereNavbarSuppressed = (active: boolean) => {
-      const rootEl = document.documentElement;
-      const current = new Set(
-        (rootEl.getAttribute(NAVBAR_SUPPRESS_ATTR) ?? "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter((s) => s && s !== "true")
-      );
-      if (active) {
-        current.add("sphere");
-      } else {
-        current.delete("sphere");
-      }
-      if (current.size > 0) {
-        rootEl.setAttribute(
-          NAVBAR_SUPPRESS_ATTR,
-          Array.from(current).join(",")
-        );
-      } else {
-        rootEl.removeAttribute(NAVBAR_SUPPRESS_ATTR);
-      }
+      setNavbarSuppressToken("sphere", active);
     };
 
     // Start at top 25% (overlapping SheetStack's bottom 20% exit) and restore at bottom 85%
@@ -1042,10 +1025,6 @@ export function SphereShowcase({
   ]);
 
   useEffect(() => {
-    engineRef.current?.setReducedMotion(reducedMotion);
-  }, [reducedMotion]);
-
-  useEffect(() => {
     if (lastSlidesSigRef.current === slidesSignature) return;
     lastSlidesSigRef.current = slidesSignature;
     engineRef.current?.updateSlides(mergedConfig.slides);
@@ -1065,11 +1044,14 @@ export function SphereShowcase({
     applyDomChoreography(controlledProgress, mapped);
   }, [controlledProgress, applyDomChoreography]);
 
-  const preloadSrcs = useMemo(
-    () => Array.from(new Set(mergedConfig.slides.map((s) => s.src))),
-    [mergedConfig.slides]
+  const currentSlide = activePanel?.slide ?? null;
+  const storyParagraphNodes = useMemo(
+    () =>
+      currentSlide?.storyParagraphs?.map((paragraph, idx) => (
+        <p key={`story-p-${idx}`}>{paragraph}</p>
+      )),
+    [currentSlide]
   );
-  const currentSlide = activePanel?.slide ?? mergedConfig.slides[0];
 
   const trackClasses = ["ss-immersion-track", fonts?.className ?? "", className]
     .filter(Boolean)
@@ -1180,7 +1162,6 @@ export function SphereShowcase({
                   ref={(el) => {
                     introWordRefs.current[index] = el;
                   }}
-                  aria-label={INTRO_WORD_FLIPS[word] ? word : undefined}
                   className="ss-intro-primary-word ss-intro-line ss-intro-word-item"
                 >
                   {renderIntroWord(word)}
@@ -1267,8 +1248,8 @@ export function SphereShowcase({
         </div>
       </div>
 
-      <SphareShowcaseStage preload={preloadSrcs}>
-        {currentSlide && (
+      {currentSlide && (
+        <SphareShowcaseStage>
           <SphareShowcaseCard
             src={currentSlide.src}
             alt={currentSlide.alt}
@@ -1282,12 +1263,10 @@ export function SphereShowcase({
             onClose={handleCloseCard}
             onSpherePauseChange={handleSpherePauseChange}
           >
-            {currentSlide.storyParagraphs?.map((paragraph, idx) => (
-              <p key={`story-p-${idx}`}>{paragraph}</p>
-            ))}
+            {storyParagraphNodes}
           </SphareShowcaseCard>
-        )}
-      </SphareShowcaseStage>
+        </SphareShowcaseStage>
+      )}
     </section>
   );
 }

@@ -72,26 +72,35 @@ function applyCursorRepulsion(
   ctx: SignalSampleContext,
   radius: number,
   strengthXY: number,
-  strengthZ: number
-): [number, number, number, number] {
-  if (ctx.pointerActive <= 0.004) return [x, y, z, 0];
+  strengthZ: number,
+  out: ParticleTarget3D
+): number {
+  if (ctx.pointerActive <= 0.004) {
+    out.x = x;
+    out.y = y;
+    out.z = z;
+    return 0;
+  }
 
   const dx = x - ctx.pointerX;
   const dy = y - ctx.pointerY;
   const dist = Math.hypot(dx, dy);
 
-  if (dist >= radius || dist < 0.0001) return [x, y, z, 0];
+  if (dist >= radius || dist < 0.0001) {
+    out.x = x;
+    out.y = y;
+    out.z = z;
+    return 0;
+  }
 
   const norm = 1 - dist / radius;
   const falloff = norm * norm * (3 - 2 * norm) * ctx.pointerActive;
   const wake = 1 + ctx.pointerSpeed * 0.35;
 
-  return [
-    x + (dx / dist) * falloff * strengthXY * wake,
-    y + (dy / dist) * falloff * strengthXY * wake,
-    z - falloff * strengthZ * wake,
-    falloff,
-  ];
+  out.x = x + (dx / dist) * falloff * strengthXY * wake;
+  out.y = y + (dy / dist) * falloff * strengthXY * wake;
+  out.z = z - falloff * strengthZ * wake;
+  return falloff;
 }
 
 /**
@@ -113,23 +122,21 @@ export function computeStructureTarget(
   const secondaryWave = Math.cos(u * 2.5 + v * 3.2 + t * 0.6);
   const wave = primaryWave * 0.68 + secondaryWave * 0.32;
 
-  const [x, y, z, cursorField] = applyCursorRepulsion(
+  const cursorField = applyCursorRepulsion(
     u * 3.18,
     v * 3.18 + wave * 0.058,
     wave * 0.24,
     ctx,
     0.72,
     0.26,
-    0.22
+    0.22,
+    out
   );
 
   const crest = clamp((wave + 1) * 0.5, 0, 1);
   const radialDist = Math.hypot(u, v) * 1.414;
   const edgeFade = clamp(1 - Math.pow(radialDist, 2.5) * 0.3, 0.42, 1);
 
-  out.x = x;
-  out.y = y;
-  out.z = z;
   out.intensity = clamp(crest * 0.9 + cursorField * 0.25, 0, 1);
   out.warmth = clamp((1 - crest) * 0.32 + cursorField * 0.85, 0, 1);
   out.alpha = clamp(
@@ -167,23 +174,21 @@ export function computeRipplesTarget(
   const maxRadius = 1.76;
   const radius = minRadius + rn * (maxRadius - minRadius) + radialWave * 0.042;
 
-  const [x, y, z, cursorField] = applyCursorRepulsion(
+  const cursorField = applyCursorRepulsion(
     Math.cos(angle) * radius,
     Math.sin(angle) * radius,
     radialLift * 0.18 * (0.25 + rn * 0.75),
     ctx,
     0.72,
     0.26,
-    0.22
+    0.22,
+    out
   );
 
   const crest = clamp((radialWave + 1) * 0.5, 0, 1);
   const rayBoost = spoke === 0 ? 0.25 : 0;
   const outerFade = clamp(1 - Math.pow(rn, 2.6) * 0.44, 0.35, 1);
 
-  out.x = x;
-  out.y = y;
-  out.z = z;
   out.intensity = clamp(crest * 0.85 + rayBoost + cursorField * 0.2, 0, 1);
   out.warmth = clamp((1 - rn) * 0.35 + cursorField * 0.85, 0, 1);
   out.alpha = clamp(
@@ -221,23 +226,21 @@ export function computeConstellationTarget(
   const z2 = y0 * sinX + z1 * cosX;
 
   const sphereRadius = 1.7;
-  const [x, y, z, cursorField] = applyCursorRepulsion(
+  const cursorField = applyCursorRepulsion(
     x1 * sphereRadius,
     y2 * sphereRadius,
     z2 * sphereRadius,
     ctx,
     0.68,
     0.26,
-    0.18
+    0.18,
+    out
   );
 
   const depth = clamp((z2 + 1) * 0.5, 0, 1);
   const limb = clamp(Math.hypot(x1, y2), 0, 1);
   const isAnchorStar = index % 31 === 0 && z2 > 0.04;
 
-  out.x = x;
-  out.y = y;
-  out.z = z;
   out.intensity = isAnchorStar ? 1 : clamp(depth * 0.68 + limb * 0.34, 0, 1);
   out.warmth = isAnchorStar
     ? 0.12

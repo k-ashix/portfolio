@@ -5,6 +5,18 @@
   min-height: 360px;
   cursor: pointer;
   background: transparent;
+  transition: background-color 200ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.mesh-stage:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.mesh-stage:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background-color: var(--theme-surface);
 }
 
 .mesh-canvas {

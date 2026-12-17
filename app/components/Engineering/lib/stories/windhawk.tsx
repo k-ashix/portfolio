@@ -94,9 +94,9 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
           }}
         >
           Root cause: A repeated chore with a predictable{" "}
-          <em className="liquid-text-em">pattern</em> is a{" "}
-          <em className="liquid-text-em">job</em> for a{" "}
-          <em className="liquid-text-em">system</em>
+          <em className="liquid-text-italic">pattern</em> is a{" "}
+          <em className="liquid-text-italic">job</em> for a{" "}
+          <em className="liquid-text-italic">system</em>
           <span className="story-tan">,</span> not a Person.
         </p>
         <StorySubheading>

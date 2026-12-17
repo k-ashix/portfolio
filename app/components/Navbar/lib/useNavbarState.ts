@@ -10,7 +10,6 @@ export function useNavbarState() {
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [isHoverPreview, setIsHoverPreview] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [mobileSubmenuId, setMobileSubmenuId] = useState<string | null>(null);
   const [isScrollHidden, setIsScrollHidden] = useState(false);
   const [isFocusWithin, setIsFocusWithin] = useState(false);
   const [isHoverWithin, setIsHoverWithin] = useState(false);
@@ -24,7 +23,6 @@ export function useNavbarState() {
     setOpenDropdownId(null);
     setIsHoverPreview(false);
     setIsMobileMenuOpen(false);
-    setMobileSubmenuId(null);
   }, []);
 
   useEffect(() => {
@@ -145,28 +143,23 @@ export function useNavbarState() {
     isFocusWithin ||
     isHoverWithin;
 
-  return {
-    navbarRef,
-    shouldHide: isNavbarSuppressed || (isScrollHidden && !isLockedVisible),
-    hasScrolledPastHero,
-    openDropdownId,
-    isMobileMenuOpen,
-    mobileSubmenuId,
-    setIsFocusWithin,
-    setIsHoverWithin,
-    setIsMobileMenuOpen,
-    closeAllMenus,
-    openDropdownOnHover: (id: string) => {
-      setOpenDropdownId(id);
-      setIsHoverPreview(true);
-    },
-    closeDropdownOnLeave: (id: string) => {
+  const openDropdownOnHover = useCallback((id: string) => {
+    setOpenDropdownId(id);
+    setIsHoverPreview(true);
+  }, []);
+
+  const closeDropdownOnLeave = useCallback(
+    (id: string) => {
       if (isHoverPreview && openDropdownId === id) {
         setOpenDropdownId(null);
         setIsHoverPreview(false);
       }
     },
-    toggleDesktopDropdown: (id: string) => {
+    [isHoverPreview, openDropdownId]
+  );
+
+  const toggleDesktopDropdown = useCallback(
+    (id: string) => {
       if (openDropdownId === id && isHoverPreview) {
         setIsHoverPreview(false);
         return;
@@ -174,12 +167,21 @@ export function useNavbarState() {
       setIsHoverPreview(false);
       setOpenDropdownId((prev) => (prev === id ? null : id));
     },
-    toggleMobileMenu: () =>
-      setIsMobileMenuOpen((prev) => {
-        if (prev) setMobileSubmenuId(null);
-        return !prev;
-      }),
-    toggleMobileSubmenu: (id: string) =>
-      setMobileSubmenuId((prev) => (prev === id ? null : id)),
+    [openDropdownId, isHoverPreview]
+  );
+
+  return {
+    navbarRef,
+    shouldHide: isNavbarSuppressed || (isScrollHidden && !isLockedVisible),
+    hasScrolledPastHero,
+    openDropdownId,
+    isMobileMenuOpen,
+    setIsFocusWithin,
+    setIsHoverWithin,
+    setIsMobileMenuOpen,
+    closeAllMenus,
+    openDropdownOnHover,
+    closeDropdownOnLeave,
+    toggleDesktopDropdown,
   };
 }

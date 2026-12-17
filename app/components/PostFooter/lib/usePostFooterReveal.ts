@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FocusEvent } from "react";
 import Lenis from "lenis";
 import { animate, useMotionValue } from "motion/react";
@@ -110,6 +110,8 @@ export function usePostFooterReveal(reducedMotion: boolean) {
   const opacityAnimRef = useRef<ReturnType<typeof animate> | null>(null);
   const watchRafRef = useRef<number | null>(null);
   const clearAttrRafRef = useRef<number | null>(null);
+  const finishRevealRafRef = useRef<number | null>(null);
+  const disposedRef = useRef(false);
 
   useEffect(() => {
     reducedMotionRef.current = reducedMotion;
@@ -241,7 +243,7 @@ export function usePostFooterReveal(reducedMotion: boolean) {
         force: true,
         programmatic: isProgrammatic,
         onComplete: () => {
-          if (!isHidingRef.current) return;
+          if (disposedRef.current || !isHidingRef.current) return;
           const latestHeight =
             shellRef.current?.getBoundingClientRect().height ?? height.get();
           const latestCollapsedMax = getCollapsedMaxScroll(latestHeight);
@@ -367,7 +369,13 @@ export function usePostFooterReveal(reducedMotion: boolean) {
 
       if (triggerKind === "wheel") {
         queueMicrotask(() => {
-          if (!isHidingRef.current || hideModeRef.current !== "scroll") return;
+          if (
+            disposedRef.current ||
+            !isHidingRef.current ||
+            hideModeRef.current !== "scroll"
+          ) {
+            return;
+          }
           const activeLenis = getLenis();
           if (!activeLenis?.isSmooth) return;
           const latestHeight =
@@ -428,8 +436,14 @@ export function usePostFooterReveal(reducedMotion: boolean) {
 
     const lenis = getLenis();
     const finishReveal = () => {
+      if (disposedRef.current) return;
       isRevealingRef.current = false;
-      window.requestAnimationFrame(() => {
+      if (finishRevealRafRef.current !== null) {
+        window.cancelAnimationFrame(finishRevealRafRef.current);
+      }
+      finishRevealRafRef.current = window.requestAnimationFrame(() => {
+        finishRevealRafRef.current = null;
+        if (disposedRef.current) return;
         lastScrollYRef.current = window.scrollY;
         isAutoScrollingRef.current = false;
       });
@@ -459,7 +473,13 @@ export function usePostFooterReveal(reducedMotion: boolean) {
       contentOpacity.set(1);
       // Defer past any synchronous `wheel` -> Lenis.onVirtualScroll handler on the same tick.
       queueMicrotask(() => {
-        if (!visibleRef.current || !isRevealingRef.current) return;
+        if (
+          disposedRef.current ||
+          !visibleRef.current ||
+          !isRevealingRef.current
+        ) {
+          return;
+        }
         const activeLenis = getLenis();
         const expandedMax = Math.max(
           0,
@@ -761,6 +781,8 @@ export function usePostFooterReveal(reducedMotion: boolean) {
       }
     };
 
+    disposedRef.current = false;
+
     window.addEventListener("wheel", handleWheel, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
@@ -772,6 +794,13 @@ export function usePostFooterReveal(reducedMotion: boolean) {
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
+      disposedRef.current = true;
+      isHidingRef.current = false;
+      isRevealingRef.current = false;
+      if (finishRevealRafRef.current !== null) {
+        window.cancelAnimationFrame(finishRevealRafRef.current);
+        finishRevealRafRef.current = null;
+      }
       window.removeEventListener("wheel", handleWheel);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("touchstart", handleTouchStart);
@@ -798,19 +827,22 @@ export function usePostFooterReveal(reducedMotion: boolean) {
     stopRevealAnimations,
   ]);
 
-  const interactionHandlers = {
-    onPointerEnter: () => setIsInteracting(true),
-    onPointerMove: () => {
-      if (!interactingRef.current) setIsInteracting(true);
-    },
-    onPointerLeave: () => setIsInteracting(false),
-    onFocusCapture: () => setIsInteracting(true),
-    onBlurCapture: (e: FocusEvent<HTMLElement>) => {
-      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-        setIsInteracting(false);
-      }
-    },
-  };
+  const interactionHandlers = useMemo(
+    () => ({
+      onPointerEnter: () => setIsInteracting(true),
+      onPointerMove: () => {
+        if (!interactingRef.current) setIsInteracting(true);
+      },
+      onPointerLeave: () => setIsInteracting(false),
+      onFocusCapture: () => setIsInteracting(true),
+      onBlurCapture: (e: FocusEvent<HTMLElement>) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsInteracting(false);
+        }
+      },
+    }),
+    []
+  );
 
   return {
     shellRef,
