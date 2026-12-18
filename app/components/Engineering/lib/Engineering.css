@@ -125,5 +125,5 @@
 }
 
 .engineering-project-bullet {
-  color: var(--color-loader-accent);
+  color: light-dark(#c92a00, var(--color-loader-accent));
 }

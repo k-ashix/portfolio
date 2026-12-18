@@ -121,7 +121,7 @@
 }
 
 .about-since-dot {
-  color: var(--color-loader-accent);
+  color: var(--theme-reveal-heat);
 }
 
 .about-contrib-label {

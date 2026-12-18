@@ -6,10 +6,10 @@
   --navbar-backdrop: blur(12px) saturate(140%);
   --navbar-text: var(--theme-muted);
   --navbar-brand: var(--theme-fg);
-  --navbar-accent: var(--color-loader-accent);
+  --navbar-accent: light-dark(#c92a00, var(--color-loader-accent));
   --navbar-hover-bg: light-dark(#282828, var(--color-light-tone));
   --navbar-hover-fg: light-dark(#ffffff, var(--color-black));
-  --navbar-accent-hover-fg: var(--color-light-tone);
+  --navbar-accent-hover-fg: light-dark(var(--color-light-tone), var(--color-black));
   --navbar-panel-shadow: light-dark(0 12px 28px rgba(0, 0, 0, 0.08),
       0 14px 32px rgba(0, 0, 0, 0.55));
   transition:
@@ -138,8 +138,8 @@
 .navbar-cell-accent:focus-visible {
   outline: none;
   box-shadow: none;
-  background-color: var(--theme-btn-focus-bg);
-  color: var(--navbar-accent);
+  background-color: var(--theme-btn-active-focus-bg);
+  color: var(--navbar-hover-fg);
 }
 
 @media (hover: none),

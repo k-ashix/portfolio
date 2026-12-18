@@ -16,8 +16,8 @@
   --mn-ink: #0e0e0e;
   --mn-acc: #ff4d1f;
   --mn-acc-2: #ff6a3d;
-  --mn-f: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mn-fm: "Spline Sans Mono Variable", ui-monospace, monospace;
+  --mn-f: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mn-fm: var(--font-mono), ui-monospace, monospace;
   --mn-gut: clamp(16px, 2.2vw, 32px);
   --mn-max: 1760px;
   --mn-r-3: 8px;
@@ -68,7 +68,6 @@
 
 .mobile-nav .burger:focus-visible,
 .mobile-nav .mn-g > button:focus-visible,
-.mobile-nav .mn-row > a:focus-visible,
 .mobile-nav .mn-sub-item:focus-visible,
 .mobile-nav .logo:focus-visible {
   background-color: rgba(245, 245, 240, 0.14);
@@ -355,7 +354,7 @@
 
 .mobile-nav .mn-l sup {
   margin-top: 0.45em;
-  color: #f4f2ee73;
+  color: #f4f2ee99;
   font: 450 12px/1 var(--mn-fm);
   letter-spacing: 0;
   opacity: 0;
@@ -528,6 +527,7 @@
 }
 
 .mobile-nav .btn.acc {
+  color: var(--mn-ink);
   background: var(--mn-acc);
 }
 
@@ -549,7 +549,7 @@
 }
 
 .mobile-nav .btn.acc .ic {
-  color: var(--mn-acc);
+  color: #c92a00;
 }
 
 .mobile-nav .btn .ic svg {
@@ -578,7 +578,7 @@
 .mobile-nav .mn-meta .mono {
   display: block;
   margin-bottom: 6px;
-  color: #f4f2ee6b;
+  color: #f4f2ee99;
   font: 450 12.5px/1.4 var(--mn-fm);
   letter-spacing: -0.01em;
 }

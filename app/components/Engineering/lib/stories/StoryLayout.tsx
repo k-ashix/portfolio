@@ -586,7 +586,7 @@ export function StoryUnderlineLinks({
           return (
             <Tooltip key={link.label} label="URL pending">
               <span
-                className="story-muted inline-flex min-h-7 select-none items-center py-1 underline underline-offset-4 opacity-60"
+                className="story-muted inline-flex min-h-7 select-none items-center py-1 underline underline-offset-4 opacity-80"
                 style={{
                   fontFamily: "var(--font-tech)",
                   fontSize: "clamp(0.88rem, 0.82rem + 0.25vw, 1.05rem)",

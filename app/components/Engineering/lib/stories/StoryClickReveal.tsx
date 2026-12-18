@@ -29,6 +29,7 @@ export function StoryClickReveal({
     <div
       role="button"
       tabIndex={0}
+      aria-label={isSharp ? "Focused editorial quote" : "Focus and read editorial quote"}
       onClick={() => setRevealed(true)}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {

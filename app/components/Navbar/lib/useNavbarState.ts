@@ -18,6 +18,13 @@ export function useNavbarState() {
 
   const navbarRef = useRef<HTMLElement>(null);
   const lastScrollYRef = useRef(0);
+  const openDropdownIdRef = useRef(openDropdownId);
+  const isHoverPreviewRef = useRef(isHoverPreview);
+
+  useEffect(() => {
+    openDropdownIdRef.current = openDropdownId;
+    isHoverPreviewRef.current = isHoverPreview;
+  }, [openDropdownId, isHoverPreview]);
 
   const closeAllMenus = useCallback(() => {
     setOpenDropdownId(null);
@@ -148,27 +155,21 @@ export function useNavbarState() {
     setIsHoverPreview(true);
   }, []);
 
-  const closeDropdownOnLeave = useCallback(
-    (id: string) => {
-      if (isHoverPreview && openDropdownId === id) {
-        setOpenDropdownId(null);
-        setIsHoverPreview(false);
-      }
-    },
-    [isHoverPreview, openDropdownId]
-  );
-
-  const toggleDesktopDropdown = useCallback(
-    (id: string) => {
-      if (openDropdownId === id && isHoverPreview) {
-        setIsHoverPreview(false);
-        return;
-      }
+  const closeDropdownOnLeave = useCallback((id: string) => {
+    if (isHoverPreviewRef.current && openDropdownIdRef.current === id) {
+      setOpenDropdownId(null);
       setIsHoverPreview(false);
-      setOpenDropdownId((prev) => (prev === id ? null : id));
-    },
-    [openDropdownId, isHoverPreview]
-  );
+    }
+  }, []);
+
+  const toggleDesktopDropdown = useCallback((id: string) => {
+    if (openDropdownIdRef.current === id && isHoverPreviewRef.current) {
+      setIsHoverPreview(false);
+      return;
+    }
+    setIsHoverPreview(false);
+    setOpenDropdownId((prev) => (prev === id ? null : id));
+  }, []);
 
   return {
     navbarRef,

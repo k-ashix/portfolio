@@ -11,18 +11,6 @@
   background-color: transparent;
   padding: 20px 10px 20px 32px;
   margin: -20px -10px -20px 0;
-  transition:
-    background-color 0.28s var(--ease-calm),
-    backdrop-filter 0.28s var(--ease-calm);
-}
-
-.cover-sheet-rail[data-expanded="true"] {
-  background-color: light-dark(
-    rgba(245, 245, 240, 0.9),
-    rgba(0, 0, 0, 0.84)
-  );
-  backdrop-filter: blur(10px) saturate(130%);
-  -webkit-backdrop-filter: blur(10px) saturate(130%);
 }
 
 .cover-sheet-rail-theme {
@@ -175,20 +163,14 @@
   line-height: 1.35;
   letter-spacing: -0.005em;
   opacity: 0;
-  clip-path: inset(0 0 0 100%);
-  filter: blur(4px);
-  transform: translate3d(10px, 0, 0);
+  transform: translate3d(8px, 0, 0);
   pointer-events: none;
-  will-change: transform, opacity, filter, clip-path;
+  will-change: transform, opacity;
   transition:
-    clip-path 0.32s var(--ease-calm)
-      calc((var(--rail-count, 1) - 1 - var(--rail-index, 0)) * 14ms),
-    opacity 0.28s var(--ease-calm)
-      calc((var(--rail-count, 1) - 1 - var(--rail-index, 0)) * 14ms),
-    filter 0.28s var(--ease-calm)
-      calc((var(--rail-count, 1) - 1 - var(--rail-index, 0)) * 14ms),
-    transform 0.32s var(--ease-calm)
-      calc((var(--rail-count, 1) - 1 - var(--rail-index, 0)) * 14ms),
+    opacity 0.24s var(--ease-calm)
+      calc((var(--rail-count, 1) - 1 - var(--rail-index, 0)) * 12ms),
+    transform 0.28s var(--ease-calm)
+      calc((var(--rail-count, 1) - 1 - var(--rail-index, 0)) * 12ms),
     color 0.2s var(--ease-calm);
 }
 
@@ -206,11 +188,9 @@
 
 .cover-sheet-rail[data-expanded="true"] .cover-sheet-rail-label {
   opacity: 1;
-  clip-path: inset(0 0 0 0);
-  filter: blur(0px);
   transform: translate3d(0, 0, 0);
   pointer-events: auto;
-  transition-delay: calc(var(--rail-index, 0) * 16ms);
+  transition-delay: calc(var(--rail-index, 0) * 14ms);
 }
 
 .cover-sheet-rail-item[data-active="true"] .cover-sheet-rail-label {
@@ -225,6 +205,5 @@
   .cover-sheet-rail-label {
     transition-duration: 0.01ms;
     transition-delay: 0ms !important;
-    filter: none !important;
   }
 }

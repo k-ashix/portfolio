@@ -134,13 +134,13 @@ export function useSlotsRotation(
   }, [hoveredIndex, visibleIndex, slots]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || projects.length === 0) return;
     const mq = window.matchMedia("(max-width: 767px)");
     const sync = () => setIsMobile(mq.matches);
     if (mq.matches) sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
-  }, []);
+  }, [projects.length]);
 
   // On touch/smaller viewports (< 768px), auto-rotate the single visible slot every 2s
   useEffect(() => {
