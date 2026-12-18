@@ -16,6 +16,8 @@ export interface CoverSheetMedia {
 export interface CoverSheetSection {
   id: string;
   kind: "media" | "prose" | "custom";
+  /** Optional short label exposing this section in `CoverSheetRail`. */
+  navLabel?: string;
   media?: CoverSheetMedia;
   body?: ReactNode;
 }

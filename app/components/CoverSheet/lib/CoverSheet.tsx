@@ -2,6 +2,7 @@
 
 import {
   memo,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -23,6 +24,7 @@ import { MediaFrame } from "@/app/components/MediaFrame";
 import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import { CALM_EASE } from "@/app/lib/motion";
 import { setNavbarSuppressToken } from "@/app/lib/navbar-suppress";
+import { CoverSheetRail, ShadeToggleButton } from "./CoverSheetRail";
 import { filterValidSections } from "./filterSections";
 import { useBoundaryOverscroll } from "./useBoundaryOverscroll";
 import type { CoverSheetProps, CoverSheetSection } from "./types";
@@ -35,9 +37,9 @@ const ENTER_DURATION_S = 0.72;
 const EXIT_DURATION_S = 0.78;
 
 /**
- * Isolated Close control so scroll-driven hide/reveal never re-renders the
- * CoverSheet story body. Auto-hides on downward scroll past 48px and reveals
- * on upward scroll or near the top across all viewport sizes.
+ * Isolated Close & mobile Shade controls so scroll-driven hide/reveal never
+ * re-renders the CoverSheet story body. Auto-hides on downward scroll past 48px
+ * and reveals on upward scroll, near the top/bottom, or on keyboard focus.
  */
 function CoverSheetControls({
   scrollRef,
@@ -62,7 +64,11 @@ function CoverSheetControls({
     const onScroll = () => {
       const nextTop = scroller.scrollTop;
       const delta = nextTop - lastTop;
-      if (nextTop < 48) {
+      const nearBottom =
+        scroller.scrollHeight > scroller.clientHeight + 2 &&
+        nextTop + scroller.clientHeight >= scroller.scrollHeight - 96;
+
+      if (nextTop < 48 || nearBottom) {
         setHideControls(false);
       } else if (delta > 6) {
         setHideControls(true);
@@ -81,9 +87,10 @@ function CoverSheetControls({
 
   return (
     <div
-      className="cover-sheet-controls"
+      className="cover-sheet-controls flex items-center gap-2.5"
       data-hidden={hideControls ? "true" : undefined}
     >
+      <ShadeToggleButton className="cover-sheet-mobile-shade lg:hidden" />
       <PixelButton
         label="Close"
         onClick={onClose}
@@ -136,6 +143,7 @@ const CoverSheetBody = memo(function CoverSheetBody({
  * Mirrors `SheetStack` horizontally:
  * - Leading-edge 1px hairline border + theme-aware backdrop scrim.
  * - Subtle 16px horizontal drift + 0.25 dim on the underlying sheet content.
+ * - Background siblings marked `inert` while open; focus restored on close.
  * - Background Lenis scroll locked while open; internal scroll container runs
  *   a scoped Lenis instance for smooth vertical scrollytelling with deliberate
  *   top/bottom overscroll thresholds.
@@ -157,30 +165,47 @@ export function CoverSheet({
   );
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
   const topEdgeRef = useRef<HTMLDivElement>(null);
   const bottomEdgeRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const { stop, start } = useSmoothScroll();
 
-  // Omit missing/empty optional sections cleanly (dev-only console.warn, zero
-  // dead space or error UI in production).
   const validSections = useMemo(
     () => filterValidSections(sections, title),
     [sections, title]
   );
 
-  // Lock background Lenis scroll and keep Navbar suppressed while inside CoverSheet.
-  // Note: Until the user exits both CoverSheet and Engineering's SheetStack,
-  // Navbar stays suppressed (`data-navbar-suppress="true"`) for an uninterrupted
-  // editorial reading experience.
+  // Lock background Lenis scroll, mark background siblings `inert` for modal
+  // focus containment, suppress Navbar, and restore focus on close.
   useEffect(() => {
     if (!isOpen) return;
+
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    const inerted: HTMLElement[] = [];
+    for (const child of Array.from(document.body.children)) {
+      if (!(child instanceof HTMLElement)) continue;
+      if (child.hasAttribute("data-cover-sheet-portal")) continue;
+      if (
+        child.tagName === "SCRIPT" ||
+        child.tagName === "STYLE" ||
+        child.tagName === "NEXT-ROUTE-ANNOUNCER"
+      ) {
+        continue;
+      }
+      if (!child.inert) {
+        child.inert = true;
+        inerted.push(child);
+      }
+    }
 
     stop();
     setNavbarSuppressToken("cover-sheet", true);
 
-    // Reset internal scroll to the top and move keyboard focus into the sheet
-    // so PageDown/Arrow keys scroll CoverSheet immediately without clicking.
     if (scrollRef.current) {
       scrollRef.current.scrollTop = 0;
     }
@@ -194,14 +219,18 @@ export function CoverSheet({
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      for (const el of inerted) {
+        el.inert = false;
+      }
+      if (previouslyFocused && previouslyFocused.isConnected) {
+        previouslyFocused.focus({ preventScroll: true });
+      }
       start();
       setNavbarSuppressToken("cover-sheet", false);
     };
   }, [isOpen, stop, start]);
 
-  // Scoped Lenis smooth scrolling inside `.cover-sheet-scroll` so wheel
-  // movement and scroll-driven reveals interpolate smoothly without native
-  // wheel-step jitter.
+  // Scoped Lenis smooth scrolling inside `.cover-sheet-scroll`.
   useEffect(() => {
     if (!isOpen || prefersReducedMotion) return;
     const wrapper = scrollRef.current;
@@ -217,6 +246,7 @@ export function CoverSheet({
       wheelMultiplier: 0.9,
       smoothWheel: true,
     });
+    lenisRef.current = lenis;
 
     const tick = (time: number) => {
       lenis.raf(time * 1000);
@@ -227,8 +257,31 @@ export function CoverSheet({
     return () => {
       gsap.ticker.remove(tick);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, [isOpen, prefersReducedMotion]);
+
+  const handleNavigateSection = useCallback(
+    (sectionId: string) => {
+      const scroller = scrollRef.current;
+      if (!scroller) return;
+
+      const target = scroller.querySelector<HTMLElement>(
+        `[data-cover-section="${CSS.escape(sectionId)}"]`
+      );
+      if (!target) return;
+
+      if (lenisRef.current && !prefersReducedMotion) {
+        lenisRef.current.scrollTo(target, { offset: -16 });
+      } else {
+        target.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      }
+    },
+    [prefersReducedMotion]
+  );
 
   // Mirror SheetStack's 16px drift + 0.25 dim horizontally on the underlying
   // sheet content while CoverSheet is open.
@@ -298,6 +351,7 @@ export function CoverSheet({
         <>
           <motion.div
             key="cover-sheet-backdrop"
+            data-cover-sheet-portal="true"
             className="cover-sheet-backdrop"
             aria-hidden="true"
             initial={{ opacity: 0 }}
@@ -317,6 +371,7 @@ export function CoverSheet({
 
           <motion.div
             key="cover-sheet-panel"
+            data-cover-sheet-portal="true"
             role="dialog"
             aria-modal="true"
             aria-label={title}
@@ -361,6 +416,13 @@ export function CoverSheet({
               isOpen={isOpen}
               title={title}
               onClose={onClose}
+            />
+
+            <CoverSheetRail
+              sections={validSections}
+              scrollRef={scrollRef}
+              isOpen={isOpen}
+              onNavigate={handleNavigateSection}
             />
 
             <div
