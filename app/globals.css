@@ -37,7 +37,6 @@
   --font-display: var(--font-jost), sans-serif;
   --font-body: var(--font-inter), var(--font-jost), sans-serif;
   --font-editorial: var(--font-instrument-serif), Georgia, serif;
-  --font-hand: var(--font-caveat), cursive;
   --font-tech: var(--font-mono), ui-monospace, monospace;
 
   /* Shared easing — keep in sync with app/lib/motion.ts */
@@ -49,6 +48,18 @@
   color-scheme: light;
   --theme-texture-opacity: 0.07;
 }
+
+/* --- PAGE LOADER VISIBILITY --- */
+
+.page-loader-curtain {
+  display: none;
+}
+
+:root[data-loader="preview"] .page-loader-curtain {
+  display: block;
+}
+
+/* --- PAGE LOADER VISIBILITY (END) --- */
 
 /* --- THEME TOKENS (END) --- */
 

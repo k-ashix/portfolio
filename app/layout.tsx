@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { fontVariables } from "@/app/fonts";
 import { ThemeProvider, ThemeScript } from "@/app/context";
+import { LoaderScript } from "@/app/lib/loader-script";
 import { PageLoader } from "@/app/components/PageLoader";
 import { Navbar } from "@/app/components/Navbar";
 import { SmoothScroll } from "@/app/components/ui/SmoothScroll";
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   authors: [{ name: SITE_SEO.name, url: "https://github.com/k-ashix" }],
   creator: SITE_SEO.name,
   ...(siteUrl ? { alternates: { canonical: "/" } } : {}),
-  // TODO: Add custom favicon (`app/icon.png` / `favicon.ico` / `apple-icon`) when final brand icons are ready.
+  // Favicon and vector brand mark are served from `app/favicon.ico` and `app/icon.svg`.
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <meta name="color-scheme" content="dark light" />
         <ThemeScript defaultTheme="dark" />
+        <LoaderScript />
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider defaultTheme="dark">

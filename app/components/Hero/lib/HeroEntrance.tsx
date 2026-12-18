@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { motion, useAnimate, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { useLoader } from "@/app/components/PageLoader";
 import { CALM_EASE } from "@/app/lib/motion";
 
@@ -15,50 +15,49 @@ export function HeroEntrance({ children, className }: HeroEntranceProps) {
   const { isRevealing } = useLoader();
   const reducedMotionPreference = useReducedMotion();
   const shouldReduceMotion = isRevealing && Boolean(reducedMotionPreference);
-  const [scope, animate] = useAnimate<HTMLElement>();
+  const scopeRef = useRef<HTMLElement | null>(null);
   const hasPlayedRef = useRef(false);
 
   useEffect(() => {
-    if (!isRevealing || hasPlayedRef.current) return;
+    const scope = scopeRef.current;
+    if (!scope || !isRevealing || hasPlayedRef.current) return;
     hasPlayedRef.current = true;
 
     if (shouldReduceMotion) return;
 
-    animate(
-      "[data-hero-portrait]",
-      { scale: [1.025, 1], opacity: [0.6, 1] },
-      { duration: 1.45, ease: CALM_EASE }
-    );
-    animate(
-      "[data-hero-name]",
-      { y: [6, 0], opacity: [0, 1] },
-      { duration: 1.1, delay: 0.18, ease: CALM_EASE }
-    );
-    animate(
-      "[data-hero-controls]",
-      { y: [6, 0], opacity: [0, 1] },
-      { duration: 0.9, delay: 0.42, ease: CALM_EASE }
-    );
-  }, [animate, isRevealing, shouldReduceMotion]);
+    const isPreview = document.documentElement.dataset.loader === "preview";
+    let cancelled = false;
+
+    void import("motion/react").then(({ animate }) => {
+      if (cancelled || !scopeRef.current) return;
+      if (isPreview) {
+        const portrait = scope.querySelector<HTMLElement>("[data-hero-portrait]");
+        if (portrait) {
+          animate(portrait, { scale: [1.025, 1] }, { duration: 1.2, ease: CALM_EASE });
+        }
+      }
+      const nameEl = scope.querySelector<HTMLElement>("[data-hero-name]");
+      const controlsEl = scope.querySelector<HTMLElement>("[data-hero-controls]");
+      if (nameEl) {
+        animate(nameEl, { y: [6, 0] }, { duration: 0.95, delay: 0.08, ease: CALM_EASE });
+      }
+      if (controlsEl) {
+        animate(controlsEl, { y: [6, 0] }, { duration: 0.85, delay: 0.2, ease: CALM_EASE });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isRevealing, shouldReduceMotion]);
 
   return (
-    <motion.section
-      ref={scope}
+    <section
+      ref={scopeRef}
       aria-label="Introduction"
       className={className}
-      initial={{ clipPath: "inset(50% 0% 50% 0%)" }}
-      animate={
-        isRevealing
-          ? { clipPath: "inset(0% 0% 0% 0%)" }
-          : { clipPath: "inset(50% 0% 50% 0%)" }
-      }
-      transition={
-        shouldReduceMotion
-          ? { duration: 0.3, ease: "easeOut" }
-          : { duration: 1.35, ease: CALM_EASE }
-      }
     >
       {children}
-    </motion.section>
+    </section>
   );
 }

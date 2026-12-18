@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 
 // --- PUBLIC TYPES ---
 
@@ -75,7 +75,7 @@ function ApertureSeam({ lip }: { lip: "top" | "bottom" }) {
   const isBottomLip = lip === "bottom";
 
   return (
-    <motion.div
+    <m.div
       data-loader-hairline
       className={`pointer-events-none absolute inset-x-0 z-20 h-[1px] ${isBottomLip ? "bottom-0" : "top-0"
         }`}
@@ -98,27 +98,38 @@ function waitForWindowLoad(signal: AbortSignal): Promise<void> {
   });
 }
 
-function waitForCriticalImages(signal: AbortSignal): Promise<void> {
-  const images = Array.from(document.images).filter(
-    (img) => img.loading !== "lazy",
+function waitForHeroPortrait(signal: AbortSignal): Promise<void> {
+  const highPriority = Array.from(document.images).filter(
+    (img) => img.getAttribute("fetchpriority") === "high"
   );
-  if (images.length === 0 || signal.aborted) return Promise.resolve();
+  const targets =
+    highPriority.length > 0
+      ? highPriority
+      : Array.from(document.images).filter((img) => img.loading !== "lazy");
+
+  if (targets.length === 0 || signal.aborted) return Promise.resolve();
 
   return Promise.all(
-    images.map((img) => {
+    targets.map((img) => {
       if (img.complete) {
-        return img.decode().catch(() => { });
+        return typeof img.decode === "function"
+          ? img.decode().catch(() => {})
+          : Promise.resolve();
       }
       return new Promise<void>((resolve) => {
         const done = () => {
-          img.decode().catch(() => { }).finally(resolve);
+          if (typeof img.decode === "function") {
+            img.decode().catch(() => {}).finally(resolve);
+          } else {
+            resolve();
+          }
         };
         img.addEventListener("load", done, { once: true, signal });
         img.addEventListener("error", () => resolve(), { once: true, signal });
         signal.addEventListener("abort", () => resolve(), { once: true });
       });
-    }),
-  ).then(() => { });
+    })
+  ).then(() => {});
 }
 
 function shouldPaceForPreview(): boolean {
@@ -145,33 +156,53 @@ export function PageLoader({ children }: PageLoaderProps) {
   useEffect(() => {
     let rafId = 0;
     let cancelled = false;
+    const previewMode = shouldPaceForPreview();
+    if (!previewMode) {
+      assetsLoadedRef.current = true;
+      rafId = window.requestAnimationFrame(() => {
+        if (!cancelled) {
+          setPhase("done");
+        }
+      });
+      return () => {
+        cancelled = true;
+        window.cancelAnimationFrame(rafId);
+      };
+    }
     const startTime = performance.now();
-    const minDurationMs = shouldPaceForPreview() ? DEV_PREVIEW_DURATION_MS : 0;
+    const minDurationMs = previewMode ? DEV_PREVIEW_DURATION_MS : 0;
 
     const controller = new AbortController();
 
-    const readinessPromise = Promise.all([
-      waitForWindowLoad(controller.signal),
-      document.fonts?.ready ?? Promise.resolve(),
-      waitForCriticalImages(controller.signal),
-    ]);
+    const readinessPromise = previewMode
+      ? Promise.all([
+          waitForWindowLoad(controller.signal),
+          document.fonts?.ready ?? Promise.resolve(),
+          waitForHeroPortrait(controller.signal),
+        ])
+      : waitForHeroPortrait(controller.signal);
 
     const safetyTimer = window.setTimeout(() => {
       assetsLoadedRef.current = true;
     }, SAFETY_TIMEOUT_MS);
-
-    readinessPromise.then(() => {
-      if (!cancelled) {
-        assetsLoadedRef.current = true;
-        window.clearTimeout(safetyTimer);
-      }
-    });
 
     let current = 0;
     let lastProgress = -1;
     let hasMarkedReady = false;
     let hasTriggeredSplit = false;
     let fullReachedAt: number | null = null;
+
+    readinessPromise.then(() => {
+      if (!cancelled) {
+        assetsLoadedRef.current = true;
+        window.clearTimeout(safetyTimer);
+        if (!previewMode && !hasTriggeredSplit) {
+          hasTriggeredSplit = true;
+          window.cancelAnimationFrame(rafId);
+          setPhase("splitting");
+        }
+      }
+    });
 
     const tick = (now: number) => {
       if (cancelled) return;
@@ -182,12 +213,12 @@ export function PageLoader({ children }: PageLoaderProps) {
       if (!canFinish) {
         const paceDenominator = minDurationMs > 0 ? minDurationMs * 0.72 : 650;
         const target = Math.min(
-          80,
-          (1 - Math.exp(-elapsed / paceDenominator)) * 82,
+          85,
+          (1 - Math.exp(-elapsed / paceDenominator)) * 88
         );
-        current += (target - current) * 0.1;
+        current += (target - current) * 0.12;
       } else {
-        const step = Math.max(0.65, (100 - current) * 0.14);
+        const step = Math.max(2.5, (100 - current) * 0.28);
         current = Math.min(100, current + step);
       }
 
@@ -210,11 +241,12 @@ export function PageLoader({ children }: PageLoaderProps) {
         setPhase((prev) => (prev === "loading" ? "ready" : prev));
       }
 
+      const holdMs = previewMode ? IGNITION_HOLD_MS : 0;
       if (!hasTriggeredSplit && canFinish && current >= 100) {
         if (fullReachedAt === null) {
           fullReachedAt = now;
         }
-        if (now - fullReachedAt >= IGNITION_HOLD_MS) {
+        if (now - fullReachedAt >= holdMs) {
           hasTriggeredSplit = true;
           setPhase("splitting");
         }
@@ -253,110 +285,108 @@ export function PageLoader({ children }: PageLoaderProps) {
   );
 
   return (
-    <LoaderContext.Provider value={contextValue}>
-      <div
-        data-loader-content
-        aria-hidden={!isRevealing}
-        inert={!isRevealing || undefined}
-        className="flex min-h-full flex-1 flex-col"
-        style={{
-          visibility: isContentReady ? "visible" : "hidden",
-          opacity: isContentReady ? 1 : 0,
-        }}
-      >
-        {children}
-      </div>
-
-      {phase !== "done" && (
+    <LazyMotion features={domAnimation} strict>
+      <LoaderContext.Provider value={contextValue}>
         <div
-          ref={progressBarRef}
-          className="fixed inset-0 z-[2147483647] touch-none overflow-hidden overscroll-contain select-none"
-          role="progressbar"
-          aria-label="Loading page"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={0}
+          data-loader-content
+          className="flex min-h-full flex-1 flex-col"
         >
-          <style>{`
-            @media (forced-colors: active) {
-              [data-loader-hairline] {
-                forced-color-adjust: none;
-                background: Highlight !important;
+          {children}
+        </div>
+
+        {phase !== "done" && (
+          <div
+            ref={progressBarRef}
+            className={`page-loader-curtain fixed inset-0 z-[2147483647] overflow-hidden select-none ${
+              isSplitting ? "pointer-events-none" : "touch-none overscroll-contain"
+            }`}
+            role="progressbar"
+            aria-label="Loading page"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={0}
+          >
+            <style>{`
+              @media (forced-colors: active) {
+                [data-loader-hairline] {
+                  forced-color-adjust: none;
+                  background: Highlight !important;
+                }
               }
-            }
-          `}</style>
+            `}</style>
 
-          {/* Top 50% curtain half */}
-          <motion.div
-            className="absolute inset-x-0 top-0 z-10 h-[50dvh] will-change-transform"
-            style={CURTAIN_PANEL_STYLE}
-            initial={{ y: "0%", opacity: 1 }}
-            animate={
-              shouldReduceMotion
-                ? { opacity: isSplitting ? 0 : 1 }
-                : { y: isSplitting ? "-100%" : "0%" }
-            }
-            transition={
-              shouldReduceMotion
-                ? { duration: 0.35, ease: "easeOut" }
-                : { duration: CURTAIN_DURATION_S, ease: CURTAIN_EASE }
-            }
-            onAnimationComplete={handleCurtainComplete}
-          >
-            <div
-              className="paper-texture pointer-events-none absolute inset-0 z-0"
-              aria-hidden="true"
-            />
-            {isSplitting && !shouldReduceMotion && <ApertureSeam lip="bottom" />}
-          </motion.div>
-
-          {/* Bottom 50% curtain half */}
-          <motion.div
-            className="absolute inset-x-0 bottom-0 z-10 h-[50dvh] will-change-transform"
-            style={CURTAIN_PANEL_STYLE}
-            initial={{ y: "0%", opacity: 1 }}
-            animate={
-              shouldReduceMotion
-                ? { opacity: isSplitting ? 0 : 1 }
-                : { y: isSplitting ? "100%" : "0%" }
-            }
-            transition={
-              shouldReduceMotion
-                ? { duration: 0.35, ease: "easeOut" }
-                : { duration: CURTAIN_DURATION_S, ease: CURTAIN_EASE }
-            }
-            onAnimationComplete={handleCurtainComplete}
-          >
-            <div
-              className="paper-texture pointer-events-none absolute inset-0 z-0"
-              aria-hidden="true"
-            />
-            {isSplitting && !shouldReduceMotion && <ApertureSeam lip="top" />}
-          </motion.div>
-
-          {/* Left-to-right progress hairline (pre-split) & centered percentage */}
-          {!isSplitting && (
-            <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+            {/* Top 50% curtain half */}
+            <m.div
+              className="absolute inset-x-0 top-0 z-10 h-[50dvh] will-change-transform"
+              style={CURTAIN_PANEL_STYLE}
+              initial={{ y: "0%", opacity: 1 }}
+              animate={
+                shouldReduceMotion
+                  ? { opacity: isSplitting ? 0 : 1 }
+                  : { y: isSplitting ? "-100%" : "0%" }
+              }
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0.35, ease: "easeOut" }
+                  : { duration: CURTAIN_DURATION_S, ease: CURTAIN_EASE }
+              }
+              onAnimationComplete={handleCurtainComplete}
+            >
               <div
-                ref={hairlineRef}
-                data-loader-hairline
-                className="absolute inset-x-0 top-1/2 origin-left will-change-transform"
-                style={{
-                  ...HAIRLINE_BASE_STYLE,
-                  transform: "translateY(-50%) scaleX(0)",
-                }}
+                className="paper-texture pointer-events-none absolute inset-0 z-0"
                 aria-hidden="true"
               />
-              <span
-                ref={percentTextRef}
-                className="relative z-10 -translate-y-5 font-[family-name:var(--font-jost)] text-xs font-medium tracking-[0.18em] text-[var(--theme-fg)] tabular-nums sm:text-sm"
-              >
-                0%
-              </span>
-            </div>
-          )}
-        </div>
-      )}
-    </LoaderContext.Provider>
+              {isSplitting && !shouldReduceMotion && <ApertureSeam lip="bottom" />}
+            </m.div>
+
+            {/* Bottom 50% curtain half */}
+            <m.div
+              className="absolute inset-x-0 bottom-0 z-10 h-[50dvh] will-change-transform"
+              style={CURTAIN_PANEL_STYLE}
+              initial={{ y: "0%", opacity: 1 }}
+              animate={
+                shouldReduceMotion
+                  ? { opacity: isSplitting ? 0 : 1 }
+                  : { y: isSplitting ? "100%" : "0%" }
+              }
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0.35, ease: "easeOut" }
+                  : { duration: CURTAIN_DURATION_S, ease: CURTAIN_EASE }
+              }
+              onAnimationComplete={handleCurtainComplete}
+            >
+              <div
+                className="paper-texture pointer-events-none absolute inset-0 z-0"
+                aria-hidden="true"
+              />
+              {isSplitting && !shouldReduceMotion && <ApertureSeam lip="top" />}
+            </m.div>
+
+            {/* Left-to-right progress hairline (pre-split) & centered percentage */}
+            {!isSplitting && (
+              <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+                <div
+                  ref={hairlineRef}
+                  data-loader-hairline
+                  className="absolute inset-x-0 top-1/2 origin-left will-change-transform"
+                  style={{
+                    ...HAIRLINE_BASE_STYLE,
+                    transform: "translateY(-50%) scaleX(0)",
+                  }}
+                  aria-hidden="true"
+                />
+                <span
+                  ref={percentTextRef}
+                  className="relative z-10 -translate-y-5 font-[family-name:var(--font-jost)] text-xs font-medium tracking-[0.18em] text-[var(--theme-fg)] tabular-nums sm:text-sm"
+                >
+                  0%
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+      </LoaderContext.Provider>
+    </LazyMotion>
   );
 }

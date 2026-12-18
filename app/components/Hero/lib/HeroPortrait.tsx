@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
-import gsap from "gsap";
+import type gsap from "gsap";
 import { useReducedMotion } from "motion/react";
+import { useLoader } from "@/app/components/PageLoader";
 import { useTheme } from "@/app/context";
 import type { ThemeShade } from "@/app/context";
 
@@ -33,7 +34,9 @@ function setExposureMask(el: HTMLElement, pct: number | null) {
 
 export function HeroPortrait({ name }: HeroPortraitProps) {
   const { theme } = useTheme();
+  const { isRevealing } = useLoader();
   const reducedMotion = Boolean(useReducedMotion());
+  const [shouldPreloadInactive, setShouldPreloadInactive] = useState(false);
 
   const stackRef = useRef<HTMLDivElement | null>(null);
   const darkRef = useRef<HTMLDivElement | null>(null);
@@ -72,17 +75,53 @@ export function HeroPortrait({ name }: HeroPortraitProps) {
     }
   }, [theme, applySettledShade]);
 
-  // Pre-decode both portrait variants after mount so first Shade switch has zero decode pop
+  // Defer background fetch/decode of the inactive Shade portrait until user
+  // intent or an idle window after reveal so LCP runs uncontested.
   useEffect(() => {
+    if (!isRevealing || shouldPreloadInactive) return;
+    let done = false;
+    const warm = () => {
+      if (done) return;
+      done = true;
+      cleanup();
+      setShouldPreloadInactive(true);
+    };
+    const timerId = window.setTimeout(warm, 4500);
+    const heroRoot = stackRef.current?.closest(".hero-root");
+    heroRoot?.addEventListener("pointerenter", warm, { once: true, passive: true });
+    heroRoot?.addEventListener("focusin", warm, { once: true });
+    const cleanup = () => {
+      window.clearTimeout(timerId);
+      heroRoot?.removeEventListener("pointerenter", warm);
+      heroRoot?.removeEventListener("focusin", warm);
+    };
+    return cleanup;
+  }, [isRevealing, shouldPreloadInactive]);
+
+  useEffect(() => {
+    if (!shouldPreloadInactive) return;
     const imgs = stackRef.current?.querySelectorAll<HTMLImageElement>("img");
     if (!imgs) return;
+
+    const cleanups: Array<() => void> = [];
     imgs.forEach((img) => {
-      img.loading = "eager";
-      if (typeof img.decode === "function") {
-        img.decode().catch(() => {});
+      const decodeWhenReady = () => {
+        if (typeof img.decode === "function") {
+          img.decode().catch(() => {});
+        }
+      };
+      if (img.complete) {
+        decodeWhenReady();
+      } else {
+        img.addEventListener("load", decodeWhenReady, { once: true });
+        cleanups.push(() => img.removeEventListener("load", decodeWhenReady));
       }
     });
-  }, []);
+
+    return () => {
+      for (const cleanup of cleanups) cleanup();
+    };
+  }, [shouldPreloadInactive]);
 
   // Smooth, interruptible 60fps vertical exposure wash on Shade switch
   useEffect(() => {
@@ -111,19 +150,24 @@ export function HeroPortrait({ name }: HeroPortraitProps) {
     lightEl.style.opacity = "1";
     setExposureMask(lightEl, stateRef.current.pct);
 
-    tweenRef.current = gsap.to(stateRef.current, {
-      pct: targetPct,
-      darkOpacity: targetDarkOpacity,
-      duration,
-      ease: "power3.inOut",
-      onUpdate: () => {
-        darkEl.style.opacity = String(stateRef.current.darkOpacity);
-        setExposureMask(lightEl, stateRef.current.pct);
-      },
-      onComplete: () => applySettledShade(theme),
+    let cancelled = false;
+    void import("gsap").then(({ default: gsapLib }) => {
+      if (cancelled) return;
+      tweenRef.current = gsapLib.to(stateRef.current, {
+        pct: targetPct,
+        darkOpacity: targetDarkOpacity,
+        duration,
+        ease: "power3.inOut",
+        onUpdate: () => {
+          darkEl.style.opacity = String(stateRef.current.darkOpacity);
+          setExposureMask(lightEl, stateRef.current.pct);
+        },
+        onComplete: () => applySettledShade(theme),
+      });
     });
 
     return () => {
+      cancelled = true;
       tweenRef.current?.kill();
     };
   }, [theme, reducedMotion, applySettledShade]);
@@ -156,6 +200,7 @@ export function HeroPortrait({ name }: HeroPortraitProps) {
     >
       {portraits.map(({ shade, src, className, ref }) => {
         const isActive = theme === shade;
+        const shouldRenderImage = isActive || shouldPreloadInactive;
         return (
           <div
             key={shade}
@@ -163,17 +208,21 @@ export function HeroPortrait({ name }: HeroPortraitProps) {
             className={className}
             aria-hidden={!isActive}
           >
-            <Image
-              src={src}
-              alt={isActive ? name : ""}
-              width={560}
-              height={560}
-              loading={isActive ? "eager" : "lazy"}
-              fetchPriority={isActive ? "high" : "low"}
-              decoding={isActive ? "sync" : "async"}
-              draggable={false}
-              className={PORTRAIT_TRANSFORM_CLASSES}
-            />
+            {shouldRenderImage && (
+              <Image
+                src={src}
+                alt={isActive ? name : ""}
+                width={560}
+                height={560}
+                sizes="(min-width: 1024px) 568px, (min-width: 640px) 49vw, 328px"
+                preload={isActive}
+                loading="eager"
+                fetchPriority={isActive ? "high" : "low"}
+                decoding={isActive ? "sync" : "async"}
+                draggable={false}
+                className={PORTRAIT_TRANSFORM_CLASSES}
+              />
+            )}
           </div>
         );
       })}
