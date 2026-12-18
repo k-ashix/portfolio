@@ -30,19 +30,12 @@
 }
 
 /*
- * Light-mode optical weight compensation: dark ink on warm #f6f5f0 paper
- * appears thinner than white-on-black under antialiased smoothing, so bump
- * body weight and muted opacity in light Shade for equal legibility.
+ * Light-mode contrast compensation: strengthen muted text opacity on warm
+ * #f6f5f0 paper without altering font-weight or smoothing so line breaks and
+ * spacing stay identical across Shades.
  */
-:root[data-theme="light"] .story-fg {
-  font-weight: 500;
-  -webkit-font-smoothing: auto;
-}
-
 :root[data-theme="light"] .story-muted {
-  color: rgba(0, 0, 0, 0.82);
-  font-weight: 500;
-  -webkit-font-smoothing: auto;
+  color: rgba(0, 0, 0, 0.84);
 }
 
 /* Images inside CoverSheet stories render borderless (no surrounding outline/line). */

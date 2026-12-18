@@ -36,6 +36,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
   {
     id: "why-i-built",
     kind: "prose",
+    navLabel: "Why I Build Them",
     body: (
       <StoryChapter heading="Why I Build Them">
         <StoryParagraph>
@@ -54,6 +55,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
   {
     id: "how-i-think",
     kind: "prose",
+    navLabel: "How I Think",
     body: (
       <StoryChapter heading="How I Think">
         <StorySubheading>Every tool here started the same way:</StorySubheading>
@@ -71,6 +73,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
   {
     id: "case-auto-clean",
     kind: "prose",
+    navLabel: "AutoClean",
     body: (
       <StoryMediaSplitChapter
         heading="AutoClean"
@@ -78,7 +81,6 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
         imageSrc={`${WINDHAWK_RAW_BASE}/Auto_Clean/Auto_Clean.png`}
         imageAlt="AutoClean background cleaner preview"
         links={WINDHAWK_CASE_LINKS["auto-clean"]}
-        contextLabel="WindHawk / AutoClean"
       >
         <StoryMutedLead>Maintenance that should not need me.</StoryMutedLead>
         <StoryParagraph>
@@ -121,13 +123,13 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
   {
     id: "case-enhanced-alt-f4",
     kind: "prose",
+    navLabel: "Enhanced Alt+F4",
     body: (
       <StoryMediaSplitChapter
         heading="Enhanced Alt+F4"
         status="Pre-Release"
         imageAlt="Enhanced Alt+F4 preview"
         links={WINDHAWK_CASE_LINKS["enhanced-alt-f4"]}
-        contextLabel="WindHawk / Enhanced Alt+F4"
         align="right"
       >
         <StoryMutedLead>
@@ -165,13 +167,13 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
   {
     id: "case-printscreen",
     kind: "prose",
+    navLabel: "PrintScreen",
     body: (
       <StoryMediaSplitChapter
         heading="PrintScreen Quick Actions"
         status="Pre-Release"
         imageAlt="PrintScreen Quick Actions preview"
         links={WINDHAWK_CASE_LINKS["printscreen-quick-actions"]}
-        contextLabel="WindHawk / PrintScreen Quick Actions"
         align="left"
       >
         <StoryMutedLead>One key instead of three shortcuts.</StoryMutedLead>
@@ -204,13 +206,13 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
   {
     id: "case-control-volume-knob",
     kind: "prose",
+    navLabel: "Volume Knob",
     body: (
       <StoryMediaSplitChapter
         heading="Control Your Volume Knob"
         status="In Development"
         imageAlt="Control Your Volume Knob preview"
         links={WINDHAWK_CASE_LINKS["control-volume-knob"]}
-        contextLabel="WindHawk / Control Your Volume Knob"
         align="right"
       >
         <StoryParagraph>
@@ -222,6 +224,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
   {
     id: "case-taskbar-quick-pin",
     kind: "prose",
+    navLabel: "Taskbar Quick Pin",
     body: (
       <StoryMediaSplitChapter
         heading="Taskbar Quick Pin"
@@ -229,7 +232,6 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
         imageSrc={`${WINDHAWK_RAW_BASE}/Taskbar_Quick_Pin/Taskbar-quick-pin.png`}
         imageAlt="Taskbar Quick Pin dock preview"
         links={WINDHAWK_CASE_LINKS["taskbar-quick-pin"]}
-        contextLabel="WindHawk / Taskbar Quick Pin"
         align="left"
       >
         <StoryParagraph>{"Story write-up coming soon."}</StoryParagraph>
@@ -239,6 +241,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
   {
     id: "case-not-net",
     kind: "prose",
+    navLabel: "!Net (Not-Net)",
     body:
       (
         /*
@@ -252,7 +255,6 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
           imageSrc={`${WINDHAWK_RAW_BASE}/Not_Net/%21Net.png`}
           imageAlt="!Net floating pill and per-app firewall control preview"
           links={WINDHAWK_CASE_LINKS["not-net"]}
-          contextLabel="WindHawk / !Net"
           align="right"
         >
           <StoryMutedLead>
@@ -303,6 +305,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
   {
     id: "case-vision",
     kind: "prose",
+    navLabel: "Vision",
     body: (
       <StoryMediaSplitChapter
         heading="Vision"
@@ -310,7 +313,6 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
         imageSrc={`${WINDHAWK_RAW_BASE}/Vision/Vision.png`}
         imageAlt="Vision per-window dim overlay and title-bar controls preview"
         links={WINDHAWK_CASE_LINKS["vision"]}
-        contextLabel="WindHawk / Vision"
         /*
          * `Vision.png` has extra dark padding on the left and text near the
          * right edge: `--media-sharp-x: 1.5%` shifts the image right within
@@ -346,6 +348,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
   {
     id: "what-i-learned",
     kind: "prose",
+    navLabel: "What I Learned",
     body: (
       <StoryChapter heading="What I Learned">
         <StoryBulletList
@@ -363,6 +366,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
   {
     id: "engineering-and-product",
     kind: "prose",
+    navLabel: "Engineering & Product",
     body: (
       <StoryTwoColumnChapter
         heading="Engineering & Product Thinking"

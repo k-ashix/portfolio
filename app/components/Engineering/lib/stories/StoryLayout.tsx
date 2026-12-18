@@ -10,18 +10,22 @@ import { StoryClickReveal } from "./StoryClickReveal";
 import "./StoryLayout.css";
 
 /**
- * Shared container matching `EngineeringSheetFrame` and `About` breakpoints
- * (`px-5 sm:px-8 md:px-10`, `max-w-[1320px]` -> `xl:max-w-[1400px]`).
+ * Shared editorial container matching `EngineeringSheetFrame` breakpoints on
+ * mobile/tablet, capped cleanly on desktop (`1240px`) with right-side clearance
+ * for `CoverSheetRail`.
  */
 export const STORY_CONTAINER_CLASS =
-  "mx-auto w-full max-w-[1360px] px-5 sm:px-8 md:px-10 xl:max-w-[1480px] 2xl:max-w-[1660px] min-[2200px]:max-w-[1920px]";
+  "mx-auto w-full max-w-[1140px] px-5 sm:px-8 md:px-10 lg:pl-10 lg:pr-16 xl:max-w-[1220px] xl:pr-20 2xl:max-w-[1260px]";
 
 /**
  * Uniform block reveal window inside `CoverSheet`: every heading, paragraph,
- * and bullet item sharpens as one cohesive unit (`reveal="line"`) and settles
- * by 72% down the viewport so no sentence is ever half-blurred mid-read.
+ * and bullet item sharpens cleanly and settles by 72% down the viewport so
+ * reading-zone text is always razor-sharp.
  */
-const STORY_LIQUID_RANGE = { start: 0.92, end: 0.52 } as const;
+const STORY_LIQUID_RANGE = { start: 0.96, end: 0.72 } as const;
+
+const STORY_SECTION_PADDING = "py-6 sm:py-8 md:py-9 lg:py-10";
+const STORY_SECTION_INNER = "flex flex-col gap-5 pt-6 sm:gap-6 sm:pt-7 md:pt-8";
 
 export interface StoryHeaderProps {
   title: string;
@@ -111,39 +115,88 @@ export function StoryDivider() {
   return <div aria-hidden="true" className="story-divider" />;
 }
 
-export interface StoryChapterProps {
+export function StoryHeadingBlock({
+  eyebrow,
+  heading,
+}: {
+  eyebrow?: string;
   heading: string;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      {eyebrow && (
+        <LiquidText
+          as="span"
+          variant="caption"
+          reveal="line"
+          once
+          tone="neutral"
+          engine="css"
+          scrollRange={STORY_LIQUID_RANGE}
+          text={eyebrow}
+          className="story-muted m-0 block uppercase tracking-[0.14em]"
+          style={{
+            fontFamily: "var(--font-tech)",
+            fontSize: "clamp(0.72rem, 0.66rem + 0.18vw, 0.88rem)",
+            lineHeight: 1.2,
+          }}
+        />
+      )}
+      <LiquidText
+        as="h2"
+        variant="headline"
+        reveal="line"
+        once
+        tone="neutral"
+        engine="auto"
+        scrollRange={STORY_LIQUID_RANGE}
+        text={heading}
+        className="story-accent m-0 font-bold tracking-[-0.02em] leading-[1.08]"
+        style={{
+          fontFamily: "var(--font-display)",
+          fontSize: "clamp(1.35rem, 1.05rem + 1.05vw, 2.35rem)",
+          textWrap: "balance",
+        }}
+      />
+    </div>
+  );
+}
+
+export interface StoryChapterProps {
+  eyebrow?: string;
+  heading: string;
+  /** Optional supporting lead line directly under the chapter heading. */
+  lead?: string;
+  /** Expands the body beyond `70ch` when hosting multi-column grids. */
+  wide?: boolean;
   children: ReactNode;
 }
 
 /**
- * Responsive 2-column editorial chapter (`lg:` split with sticky left heading
- * and `68ch` prose/list column on the right; single column below `lg`).
+ * Unified top-heading editorial chapter (`eyebrow` -> `h2` -> content below),
+ * matching `StoryTwoColumnChapter` and `StoryMediaSplitChapter` across every
+ * breakpoint from mobile through desktop.
  */
-export function StoryChapter({ heading, children }: StoryChapterProps) {
+export function StoryChapter({
+  eyebrow,
+  heading,
+  lead,
+  wide = false,
+  children,
+}: StoryChapterProps) {
   return (
-    <div className={`${STORY_CONTAINER_CLASS} py-10 sm:py-12 md:py-16`}>
+    <div className={`${STORY_CONTAINER_CLASS} ${STORY_SECTION_PADDING}`}>
       <StoryDivider />
-      <div className="grid grid-cols-1 gap-6 pt-8 sm:gap-8 sm:pt-10 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] lg:gap-12 lg:pt-12">
-        <div className="lg:sticky lg:top-12 lg:self-start">
-          <LiquidText
-            as="h2"
-            variant="headline"
-            reveal="line"
-            once
-            tone="neutral"
-            engine="auto"
-            scrollRange={STORY_LIQUID_RANGE}
-            text={heading}
-            className="story-accent m-0 font-bold tracking-[-0.02em] leading-[1.08]"
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(1.35rem, 1.05rem + 1.05vw, 2.35rem)",
-            }}
-          />
-        </div>
-
-        <div className="flex max-w-[74ch] flex-col gap-5 sm:gap-6">
+      <div className={STORY_SECTION_INNER}>
+        <StoryHeadingBlock eyebrow={eyebrow} heading={heading} />
+        {lead && (
+          <div className="max-w-[70ch]">
+            <StoryParagraph>{lead}</StoryParagraph>
+          </div>
+        )}
+        <div
+          className={`flex flex-col gap-4 sm:gap-5 ${wide ? "max-w-none" : "max-w-[70ch]"}`}
+        >
           {children}
         </div>
       </div>
@@ -152,47 +205,42 @@ export function StoryChapter({ heading, children }: StoryChapterProps) {
 }
 
 export interface StoryTwoColumnChapterProps {
+  eyebrow?: string;
   heading: string;
+  /** Optional intro paragraph directly below the chapter heading. */
+  lead?: string;
   left: ReactNode;
   right: ReactNode;
 }
 
 /**
  * Full-width editorial chapter with a top heading and two equal side-by-side
- * columns on `lg:` viewports (single column below `lg`).
+ * columns starting at tablet (`md:` 768px+), stacking cleanly on mobile.
+ *
+ * Story convention: for non-chronological two-column chapters, place the
+ * denser/more detailed column on `left` and the lighter column on `right`.
  */
 export function StoryTwoColumnChapter({
+  eyebrow,
   heading,
+  lead,
   left,
   right,
 }: StoryTwoColumnChapterProps) {
   return (
-    <div className={`${STORY_CONTAINER_CLASS} py-10 sm:py-12 md:py-16`}>
+    <div className={`${STORY_CONTAINER_CLASS} ${STORY_SECTION_PADDING}`}>
       <StoryDivider />
-      <div className="flex flex-col gap-6 pt-8 sm:gap-8 sm:pt-10 lg:pt-12">
-        <LiquidText
-          as="h2"
-          variant="headline"
-          reveal="line"
-          once
-          tone="neutral"
-          engine="auto"
-          scrollRange={STORY_LIQUID_RANGE}
-          text={heading}
-          className="story-accent m-0 font-bold tracking-[-0.02em] leading-[1.08]"
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "clamp(1.35rem, 1.05rem + 1.05vw, 2.35rem)",
-          }}
-        />
+      <div className={STORY_SECTION_INNER}>
+        <StoryHeadingBlock eyebrow={eyebrow} heading={heading} />
+        {lead && (
+          <div className="max-w-[70ch]">
+            <StoryParagraph>{lead}</StoryParagraph>
+          </div>
+        )}
 
-        <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-12 xl:gap-16">
-          <div className="flex max-w-[68ch] flex-col gap-4 sm:gap-5">
-            {left}
-          </div>
-          <div className="flex max-w-[68ch] flex-col gap-4 sm:gap-5">
-            {right}
-          </div>
+        <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 md:gap-10 lg:gap-12 xl:gap-16">
+          <div className="flex min-w-0 flex-col gap-4 sm:gap-5">{left}</div>
+          <div className="flex min-w-0 flex-col gap-4 sm:gap-5">{right}</div>
         </div>
       </div>
     </div>
@@ -202,9 +250,11 @@ export function StoryTwoColumnChapter({
 export function StoryParagraph({
   children,
   singleLine = false,
+  className = "",
 }: {
   children: string;
   singleLine?: boolean;
+  className?: string;
 }) {
   if (singleLine) {
     return (
@@ -232,16 +282,107 @@ export function StoryParagraph({
       as="p"
       variant="body"
       reveal="line"
+      once
       tone="neutral"
       engine="css"
       scrollRange={STORY_LIQUID_RANGE}
       text={children}
-      className="story-fg m-0 font-normal leading-[1.7]"
+      className={`story-fg m-0 font-normal leading-[1.68] ${className}`.trim()}
       style={{
         fontFamily: "var(--font-body)",
-        fontSize: "clamp(0.95rem, 0.88rem + 0.25vw, 1.22rem)",
+        fontSize: "clamp(0.95rem, 0.88rem + 0.24vw, 1.18rem)",
+        textWrap: "pretty",
       }}
     />
+  );
+}
+
+/**
+ * Larger narrative emphasis beat inside a `StoryChapter` (`board` for words
+ * written on a board in editorial serif, `spoken` for sharp dialogue callouts).
+ */
+export function StoryCallout({
+  children,
+  variant = "board",
+}: {
+  children: string;
+  variant?: "board" | "spoken";
+}) {
+  const isBoard = variant === "board";
+
+  return (
+    <LiquidText
+      as="p"
+      variant="lead"
+      reveal="line"
+      once
+      tone="neutral"
+      engine="css"
+      scrollRange={STORY_LIQUID_RANGE}
+      text={children}
+      className={`story-fg m-0 ${isBoard ? "font-normal leading-[1.35]" : "font-bold tracking-[-0.015em] leading-[1.2]"}`}
+      style={{
+        fontFamily: isBoard ? "var(--font-body)" : "var(--font-display)",
+        fontSize: isBoard
+          ? "clamp(1.06rem, 0.96rem + 0.38vw, 1.36rem)"
+          : "clamp(1.08rem, 0.98rem + 0.38vw, 1.38rem)",
+        textWrap: "balance",
+      }}
+    />
+  );
+}
+
+/**
+ * Editorial pull-quote inside a `StoryChapter`, separated by ~2 lines of space.
+ */
+export function StoryInlineQuote({
+  children,
+  href,
+  align = "responsive",
+}: {
+  children: string;
+  href?: string;
+  align?: "responsive" | "center";
+}) {
+  const alignClass =
+    align === "center" ? "text-center" : "text-center md:text-left";
+  const resolvedHref = href?.trim();
+  const isExternal = resolvedHref ? /^https?:\/\//i.test(resolvedHref) : false;
+
+  const text = (
+    <LiquidText
+      as="p"
+      variant="lead"
+      reveal="line"
+      once
+      tone="neutral"
+      engine="css"
+      scrollRange={STORY_LIQUID_RANGE}
+      text={children}
+      className={`story-accent m-0 italic leading-[1.35] ${resolvedHref ? "inline underline decoration-[1.5px] underline-offset-4" : ""}`.trim()}
+      style={{
+        fontFamily: "var(--font-editorial)",
+        fontSize: "clamp(1.25rem, 1.08rem + 0.58vw, 1.78rem)",
+        textWrap: "balance",
+      }}
+    />
+  );
+
+  return (
+    <blockquote className={`m-0 mt-5 sm:mt-7 ${alignClass}`}>
+      {resolvedHref ? (
+        <a
+          href={resolvedHref}
+          target={isExternal ? "_blank" : undefined}
+          rel={isExternal ? "noopener noreferrer" : undefined}
+          className="story-accent inline-block text-inherit no-underline transition-[opacity,background-color] duration-200 hover:opacity-75 focus:outline-none focus:shadow-none focus-visible:bg-[var(--theme-btn-focus-bg)] focus-visible:outline-none focus-visible:shadow-none"
+        >
+          {text}
+        </a>
+      ) : (
+        text
+      )}
+    </blockquote>
   );
 }
 
@@ -265,7 +406,6 @@ export interface StoryMediaSplitChapterProps {
   imageSrc?: string;
   imageAlt: string;
   links: readonly StoryActionLink[];
-  contextLabel: string;
   align?: "left" | "right";
   mediaStyle?: CSSProperties;
   children: ReactNode;
@@ -274,7 +414,7 @@ export interface StoryMediaSplitChapterProps {
 /**
  * Full-width alternating 2-column chapter (`text` + `image & action links`)
  * with the section headline spanning above both columns. Omits `MediaFrame`
- * cleanly when `imageSrc` is not set (dev-only console.warn, zero dead space).
+ * cleanly when `imageSrc` is not set (zero dead space).
  */
 export function StoryMediaSplitChapter({
   heading,
@@ -282,7 +422,6 @@ export function StoryMediaSplitChapter({
   imageSrc,
   imageAlt,
   links,
-  contextLabel,
   align = "left",
   mediaStyle,
   children,
@@ -291,24 +430,10 @@ export function StoryMediaSplitChapter({
   const hasImage = Boolean(imageSrc?.trim());
 
   return (
-    <div className={`${STORY_CONTAINER_CLASS} py-10 sm:py-12 md:py-16`}>
+    <div className={`${STORY_CONTAINER_CLASS} ${STORY_SECTION_PADDING}`}>
       <StoryDivider />
-      <div className="flex flex-col gap-6 pt-8 sm:gap-8 sm:pt-10 lg:pt-12">
-        <LiquidText
-          as="h2"
-          variant="headline"
-          reveal="line"
-          once
-          tone="neutral"
-          engine="auto"
-          scrollRange={{ start: 0.88, end: 0.45 }}
-          text={heading}
-          className="story-accent m-0 font-bold tracking-[-0.02em] leading-[1.08]"
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "clamp(1.35rem, 1.05rem + 1.05vw, 2.35rem)",
-          }}
-        />
+      <div className={STORY_SECTION_INNER}>
+        <StoryHeadingBlock heading={heading} />
 
         <div className="grid grid-cols-1 items-start gap-8 sm:gap-10 md:gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 xl:gap-16">
           <div
@@ -335,7 +460,7 @@ export function StoryMediaSplitChapter({
                 className="story-media-frameless"
               />
             )}
-            <StoryActionRow links={links} contextLabel={contextLabel} />
+            <StoryActionRow links={links} />
           </div>
         </div>
       </div>
@@ -349,14 +474,15 @@ export function StorySubheading({ children }: { children: string }) {
       as="p"
       variant="caption"
       reveal="line"
+      once
       tone="neutral"
       engine="css"
       scrollRange={STORY_LIQUID_RANGE}
       text={children}
-      className="story-accent m-0 pt-2 uppercase tracking-[0.12em]"
+      className="story-accent m-0 pt-1 uppercase tracking-[0.12em]"
       style={{
         fontFamily: "var(--font-tech)",
-        fontSize: "clamp(0.75rem, 0.7rem + 0.2vw, 0.94rem)",
+        fontSize: "clamp(0.75rem, 0.7rem + 0.18vw, 0.92rem)",
       }}
     />
   );
@@ -370,10 +496,10 @@ export function StoryBulletList({ items }: { items: readonly string[] }) {
       {items.map((item) => (
         <li
           key={item}
-          className="flex gap-3 leading-[1.6]"
+          className="flex gap-3 leading-[1.64]"
           style={{
             fontFamily: "var(--font-body)",
-            fontSize: "clamp(0.92rem, 0.86rem + 0.22vw, 1.16rem)",
+            fontSize: "clamp(0.95rem, 0.88rem + 0.24vw, 1.18rem)",
             color: "var(--theme-fg)",
           }}
         >
@@ -395,10 +521,10 @@ export function StoryBulletList({ items }: { items: readonly string[] }) {
             engine="css"
             scrollRange={STORY_LIQUID_RANGE}
             text={item}
-            className="story-fg m-0 font-normal leading-[1.6]"
+            className="story-fg m-0 font-normal leading-[1.64]"
             style={{
               fontFamily: "var(--font-body)",
-              fontSize: "clamp(0.92rem, 0.86rem + 0.22vw, 1.16rem)",
+              fontSize: "clamp(0.95rem, 0.88rem + 0.24vw, 1.18rem)",
             }}
           />
         </li>
@@ -414,15 +540,13 @@ export interface StoryActionLink {
 
 /**
  * Renders available action links as `PixelButton`s. Links without a real URL
- * are omitted cleanly (zero dead space or error UI in production) and log a
- * `console.warn` only in development; once a URL is supplied, the button
- * renders automatically.
+ * are omitted cleanly (zero dead space or error UI in production); once a URL
+ * is supplied, the button renders automatically.
  */
 export function StoryActionRow({
   links,
 }: {
   links: readonly StoryActionLink[];
-  contextLabel?: string;
 }) {
   const validLinks = links.filter((link) => Boolean(link.href?.trim()));
 
@@ -440,28 +564,29 @@ export function StoryActionRow({
 /**
  * Minimal underlined text links for editorial footers (no button chrome).
  * When `href` is not provided yet, renders a subtle disabled underlined label
- * so the layout stays visually balanced and testable (emitting a dev-only
- * `console.warn`), and becomes a live `<a>` automatically once `href` is set.
+ * so the layout stays visually balanced, and becomes a live `<a>` automatically
+ * once `href` is set.
  */
 export function StoryUnderlineLinks({
   links,
   className = "",
 }: {
   links: readonly StoryActionLink[];
-  contextLabel?: string;
   className?: string;
 }) {
   if (links.length === 0) return null;
 
   return (
-    <div className={`flex flex-wrap items-center gap-6 ${className}`.trim()}>
+    <div
+      className={`flex flex-wrap items-center gap-x-6 gap-y-2 ${className}`.trim()}
+    >
       {links.map((link) => {
         const href = link.href?.trim();
         if (!href) {
           return (
             <Tooltip key={link.label} label="URL pending">
               <span
-                className="story-muted select-none underline underline-offset-4 opacity-60"
+                className="story-muted inline-flex min-h-7 select-none items-center py-1 underline underline-offset-4 opacity-60"
                 style={{
                   fontFamily: "var(--font-tech)",
                   fontSize: "clamp(0.88rem, 0.82rem + 0.25vw, 1.05rem)",
@@ -480,7 +605,7 @@ export function StoryUnderlineLinks({
             href={href}
             target={isExternal ? "_blank" : undefined}
             rel={isExternal ? "noopener noreferrer" : undefined}
-            className="story-fg underline underline-offset-4 transition-[opacity,background-color] duration-200 hover:opacity-70 focus:outline-none focus:shadow-none focus-visible:bg-[var(--theme-btn-focus-bg)] focus-visible:outline-none focus-visible:shadow-none"
+            className="story-fg inline-flex min-h-7 items-center py-1 underline underline-offset-4 transition-[opacity,background-color] duration-200 hover:opacity-70 focus:outline-none focus:shadow-none focus-visible:bg-[var(--theme-btn-focus-bg)] focus-visible:outline-none focus-visible:shadow-none"
             style={{
               fontFamily: "var(--font-tech)",
               fontSize: "clamp(0.88rem, 0.82rem + 0.25vw, 1.05rem)",
@@ -543,9 +668,9 @@ export interface StoryQuoteProps {
  */
 export function StoryQuote({ quoteLines, attribution }: StoryQuoteProps) {
   return (
-    <div className={`${STORY_CONTAINER_CLASS} py-12 sm:py-16 md:py-20`}>
+    <div className={`${STORY_CONTAINER_CLASS} py-8 sm:py-10 md:py-12`}>
       <StoryDivider />
-      <div className="pt-12 sm:pt-16 md:pt-20">
+      <div className="pt-8 sm:pt-10 md:pt-12">
         <StoryClickReveal className="mx-auto max-w-[46rem]">
           <div className="flex flex-col items-center gap-5 text-center sm:gap-6">
             <blockquote
@@ -631,7 +756,6 @@ export function StoryClosingFooter({
           />
           {projectLinks.length > 0 && (
             <StoryUnderlineLinks
-              contextLabel={projectTitle}
               className="justify-center"
               links={projectLinks}
             />
@@ -673,7 +797,6 @@ export function StoryClosingFooter({
           />
 
           <StoryUnderlineLinks
-            contextLabel={`${projectTitle} Contact`}
             className="justify-center sm:justify-end"
             links={contactLinks}
           />

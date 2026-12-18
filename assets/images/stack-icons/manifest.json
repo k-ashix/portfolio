@@ -1,0 +1,647 @@
+{
+  "version": "1.0.0",
+  "total_icons": 49,
+  "usage": {
+    "offline": "Serve the icons/ folder with your web app and reference local.color or local.mono paths.",
+    "fallback": "Use source_urls.color or source_urls.mono if loading from CDN."
+  },
+  "icons": [
+    {
+      "id": "openai",
+      "name": "OpenAI / ChatGPT",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/openai.svg",
+        "mono": "icons/mono/openai.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/openai.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/openai.svg"
+      }
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/claude.svg",
+        "mono": "icons/mono/claude.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/claude-color.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/claude.svg"
+      }
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/anthropic.svg",
+        "mono": "icons/mono/anthropic.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/anthropic.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/anthropic.svg"
+      }
+    },
+    {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/gemini.svg",
+        "mono": "icons/mono/gemini.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/gemini-color.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/gemini.svg"
+      }
+    },
+    {
+      "id": "meta",
+      "name": "Meta / Llama",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/meta.svg",
+        "mono": "icons/mono/meta.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/meta-color.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/meta.svg"
+      }
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/deepseek.svg",
+        "mono": "icons/mono/deepseek.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/deepseek-color.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/deepseek.svg"
+      }
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/perplexity.svg",
+        "mono": "icons/mono/perplexity.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/perplexity-color.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/perplexity.svg"
+      }
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral AI",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/mistral.svg",
+        "mono": "icons/mono/mistral.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/mistral-color.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/mistral.svg"
+      }
+    },
+    {
+      "id": "grok",
+      "name": "xAI / Grok",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/grok.svg",
+        "mono": "icons/mono/grok.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/grok.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/grok.svg"
+      }
+    },
+    {
+      "id": "huggingface",
+      "name": "Hugging Face",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/huggingface.svg",
+        "mono": "icons/mono/huggingface.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/huggingface-color.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/huggingface.svg"
+      }
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/ollama.svg",
+        "mono": "icons/mono/ollama.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/ollama.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/ollama.svg"
+      }
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/github-copilot.svg",
+        "mono": "icons/mono/github-copilot.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/githubcopilot.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/githubcopilot.svg"
+      }
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "category": "AI Labs & Models",
+      "local": {
+        "color": "icons/color/cursor.svg",
+        "mono": "icons/mono/cursor.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/cursor.svg",
+        "mono": "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/cursor.svg"
+      }
+    },
+    {
+      "id": "flutter",
+      "name": "Flutter",
+      "category": "Frontend & Cross-Platform",
+      "local": {
+        "color": "icons/color/flutter.svg",
+        "mono": "icons/mono/flutter.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flutter/flutter-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/flutter.svg"
+      }
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "category": "Frontend & Cross-Platform",
+      "local": {
+        "color": "icons/color/dart.svg",
+        "mono": "icons/mono/dart.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dart/dart-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/dart.svg"
+      }
+    },
+    {
+      "id": "expo",
+      "name": "Expo",
+      "category": "Frontend & Cross-Platform",
+      "local": {
+        "color": "icons/color/expo.svg",
+        "mono": "icons/mono/expo.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.simpleicons.org/expo",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/expo.svg"
+      }
+    },
+    {
+      "id": "react",
+      "name": "React",
+      "category": "Frontend & Cross-Platform",
+      "local": {
+        "color": "icons/color/react.svg",
+        "mono": "icons/mono/react.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/react.svg"
+      }
+    },
+    {
+      "id": "nextjs",
+      "name": "Next.js",
+      "category": "Frontend & Cross-Platform",
+      "local": {
+        "color": "icons/color/nextjs.svg",
+        "mono": "icons/mono/nextjs.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/nextdotjs.svg"
+      }
+    },
+    {
+      "id": "vite",
+      "name": "Vite",
+      "category": "Frontend & Cross-Platform",
+      "local": {
+        "color": "icons/color/vite.svg",
+        "mono": "icons/mono/vite.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/vite.svg"
+      }
+    },
+    {
+      "id": "tailwindcss",
+      "name": "Tailwind CSS",
+      "category": "Frontend & Cross-Platform",
+      "local": {
+        "color": "icons/color/tailwindcss.svg",
+        "mono": "icons/mono/tailwindcss.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/tailwindcss.svg"
+      }
+    },
+    {
+      "id": "html5",
+      "name": "HTML5",
+      "category": "Frontend & Cross-Platform",
+      "local": {
+        "color": "icons/color/html5.svg",
+        "mono": "icons/mono/html5.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/html5.svg"
+      }
+    },
+    {
+      "id": "css3",
+      "name": "CSS3",
+      "category": "Frontend & Cross-Platform",
+      "local": {
+        "color": "icons/color/css3.svg",
+        "mono": "icons/mono/css3.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/css.svg"
+      }
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "category": "Languages, Runtimes & Docs",
+      "local": {
+        "color": "icons/color/javascript.svg",
+        "mono": "icons/mono/javascript.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/javascript.svg"
+      }
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "category": "Languages, Runtimes & Docs",
+      "local": {
+        "color": "icons/color/typescript.svg",
+        "mono": "icons/mono/typescript.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/typescript.svg"
+      }
+    },
+    {
+      "id": "nodejs",
+      "name": "Node.js",
+      "category": "Languages, Runtimes & Docs",
+      "local": {
+        "color": "icons/color/nodejs.svg",
+        "mono": "icons/mono/nodejs.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/nodedotjs.svg"
+      }
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "category": "Languages, Runtimes & Docs",
+      "local": {
+        "color": "icons/color/python.svg",
+        "mono": "icons/mono/python.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/python.svg"
+      }
+    },
+    {
+      "id": "mdn",
+      "name": "MDN Web Docs",
+      "category": "Languages, Runtimes & Docs",
+      "local": {
+        "color": "icons/color/mdn.svg",
+        "mono": "icons/mono/mdn.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.simpleicons.org/mdnwebdocs",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/mdnwebdocs.svg"
+      }
+    },
+    {
+      "id": "sqlite",
+      "name": "SQLite",
+      "category": "Databases & Backend",
+      "local": {
+        "color": "icons/color/sqlite.svg",
+        "mono": "icons/mono/sqlite.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sqlite/sqlite-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/sqlite.svg"
+      }
+    },
+    {
+      "id": "postgresql",
+      "name": "PostgreSQL",
+      "category": "Databases & Backend",
+      "local": {
+        "color": "icons/color/postgresql.svg",
+        "mono": "icons/mono/postgresql.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/postgresql.svg"
+      }
+    },
+    {
+      "id": "mysql",
+      "name": "MySQL",
+      "category": "Databases & Backend",
+      "local": {
+        "color": "icons/color/mysql.svg",
+        "mono": "icons/mono/mysql.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/mysql.svg"
+      }
+    },
+    {
+      "id": "sql",
+      "name": "SQL / Database",
+      "category": "Databases & Backend",
+      "local": {
+        "color": "icons/color/sql.svg",
+        "mono": "icons/mono/sql.svg"
+      },
+      "source_urls": {
+        "color": "https://unpkg.com/lucide-static@latest/icons/database.svg",
+        "mono": "https://unpkg.com/lucide-static@latest/icons/database.svg"
+      }
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB",
+      "category": "Databases & Backend",
+      "local": {
+        "color": "icons/color/mongodb.svg",
+        "mono": "icons/mono/mongodb.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/mongodb.svg"
+      }
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "category": "Databases & Backend",
+      "local": {
+        "color": "icons/color/redis.svg",
+        "mono": "icons/mono/redis.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/redis.svg"
+      }
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "category": "Databases & Backend",
+      "local": {
+        "color": "icons/color/supabase.svg",
+        "mono": "icons/mono/supabase.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/supabase.svg"
+      }
+    },
+    {
+      "id": "firebase",
+      "name": "Firebase",
+      "category": "Databases & Backend",
+      "local": {
+        "color": "icons/color/firebase.svg",
+        "mono": "icons/mono/firebase.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/firebase.svg"
+      }
+    },
+    {
+      "id": "prisma",
+      "name": "Prisma",
+      "category": "Databases & Backend",
+      "local": {
+        "color": "icons/color/prisma.svg",
+        "mono": "icons/mono/prisma.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/prisma/prisma-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/prisma.svg"
+      }
+    },
+    {
+      "id": "graphql",
+      "name": "GraphQL",
+      "category": "Databases & Backend",
+      "local": {
+        "color": "icons/color/graphql.svg",
+        "mono": "icons/mono/graphql.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/graphql/graphql-plain.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/graphql.svg"
+      }
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "category": "Dev & Deployment Tools",
+      "local": {
+        "color": "icons/color/git.svg",
+        "mono": "icons/mono/git.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/git.svg"
+      }
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "category": "Dev & Deployment Tools",
+      "local": {
+        "color": "icons/color/github.svg",
+        "mono": "icons/mono/github.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/github.svg"
+      }
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "category": "Dev & Deployment Tools",
+      "local": {
+        "color": "icons/color/docker.svg",
+        "mono": "icons/mono/docker.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/docker.svg"
+      }
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel",
+      "category": "Dev & Deployment Tools",
+      "local": {
+        "color": "icons/color/vercel.svg",
+        "mono": "icons/mono/vercel.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vercel/vercel-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/vercel.svg"
+      }
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "category": "Dev & Deployment Tools",
+      "local": {
+        "color": "icons/color/cloudflare.svg",
+        "mono": "icons/mono/cloudflare.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cloudflare/cloudflare-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/cloudflare.svg"
+      }
+    },
+    {
+      "id": "vscode",
+      "name": "VS Code",
+      "category": "Dev & Deployment Tools",
+      "local": {
+        "color": "icons/color/vscode.svg",
+        "mono": "icons/mono/vscode.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg",
+        "mono": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-plain.svg"
+      }
+    },
+    {
+      "id": "npm",
+      "name": "npm",
+      "category": "Dev & Deployment Tools",
+      "local": {
+        "color": "icons/color/npm.svg",
+        "mono": "icons/mono/npm.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/npm/npm-original-wordmark.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/npm.svg"
+      }
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "category": "Operating Systems & Platforms",
+      "local": {
+        "color": "icons/color/windows.svg",
+        "mono": "icons/mono/windows.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/windows11/windows11-original.svg",
+        "mono": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/windows11/windows11-original.svg"
+      }
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "category": "Operating Systems & Platforms",
+      "local": {
+        "color": "icons/color/linux.svg",
+        "mono": "icons/mono/linux.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.simpleicons.org/linux",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/linux.svg"
+      }
+    },
+    {
+      "id": "apple",
+      "name": "macOS / Apple",
+      "category": "Operating Systems & Platforms",
+      "local": {
+        "color": "icons/color/apple.svg",
+        "mono": "icons/mono/apple.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apple/apple-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/apple.svg"
+      }
+    },
+    {
+      "id": "android",
+      "name": "Android",
+      "category": "Operating Systems & Platforms",
+      "local": {
+        "color": "icons/color/android.svg",
+        "mono": "icons/mono/android.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/android/android-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/android.svg"
+      }
+    },
+    {
+      "id": "ubuntu",
+      "name": "Ubuntu",
+      "category": "Operating Systems & Platforms",
+      "local": {
+        "color": "icons/color/ubuntu.svg",
+        "mono": "icons/mono/ubuntu.svg"
+      },
+      "source_urls": {
+        "color": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/ubuntu/ubuntu-original.svg",
+        "mono": "https://unpkg.com/simple-icons@latest/icons/ubuntu.svg"
+      }
+    }
+  ]
+}
