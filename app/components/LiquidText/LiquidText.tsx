@@ -2,10 +2,13 @@
 
 import {
   Fragment,
+  memo,
+  useMemo,
   useRef,
   type ComponentPropsWithoutRef,
   type CSSProperties,
   type ElementType,
+  type ReactNode,
 } from "react";
 
 import { LIQUID, type LiquidRange } from "./lib/liquid-math";
@@ -103,7 +106,24 @@ export interface LiquidTextProps extends NativeProps {
   once?: boolean;
 }
 
-export function LiquidText({
+function formatEmphasis(
+  text: string,
+  italic: boolean,
+  bold: boolean
+): ReactNode {
+  if (italic && bold) {
+    return (
+      <strong className="liquid-text-bold">
+        <em className="liquid-text-italic">{text}</em>
+      </strong>
+    );
+  }
+  if (italic) return <em className="liquid-text-italic">{text}</em>;
+  if (bold) return <strong className="liquid-text-bold">{text}</strong>;
+  return text;
+}
+
+export const LiquidText = memo(function LiquidText({
   text,
   variant,
   size,
@@ -123,11 +143,6 @@ export function LiquidText({
 }: LiquidTextProps) {
   const rootRef = useRef<HTMLElement | null>(null);
 
-  // Explicit prop, then the preset, then the inferred default. Keeping this in
-  // one place is what makes "just pass a variant" and "control everything" the
-  // same component instead of two. Each lookup is the only way into its name
-  // list, so an unrecognised name is reported once instead of failing
-  // silently. Unknown sizes and tones simply resolve to the default step.
   const preset = getVariant(variant);
   const resolvedSize = getSize(size);
   const resolvedTone = getTone(tone);
@@ -146,22 +161,16 @@ export function LiquidText({
     resetKey: text,
   });
 
-  const lines = parseText(text);
+  const lines = useMemo(() => parseText(text), [text]);
 
   return (
     <Tag
-      // Native props first, so nothing here can be clobbered by a spread, and
-      // the engine's own attributes always describe what is actually running.
       {...rest}
       ref={rootRef}
       data-slot="liquid-text"
       data-variant={preset ? variant : undefined}
       data-size={resolvedSize ?? "default"}
       data-tone={resolvedTone ?? "accent"}
-      // Dashed, like the axes above: React drops camelCase `data-*` names from
-      // its server output and warns about them in dev, and HTML lowercases
-      // names in the DOM, so a dashed name is the only spelling that survives
-      // SSR and reads the same everywhere.
       data-liquid-reveal={resolvedReveal}
       className={["liquid-text", preset?.className, className]
         .filter(Boolean)
@@ -180,42 +189,47 @@ export function LiquidText({
       )}
     </Tag>
   );
-}
+});
 
-/** One unit: plain text nodes + lightweight editorial italic runs. */
+/** One unit: plain text nodes + lightweight editorial italic/bold runs. */
 function Block({ lines }: { lines: ReturnType<typeof parseText> }) {
   return (
     <>
       {lines.map((line, lineIndex) => {
-        // Group adjacent words sharing the same `italic` flag so multi-word
-        // `*...*` phrases render inside one clean `<em>`.
-        const runs: { italic: boolean; text: string }[] = [];
+        // Group adjacent words sharing the same emphasis flags so multi-word
+        // phrases render inside one clean `<em>` / `<strong>`.
+        const runs: {
+          italic: boolean;
+          bold: boolean;
+          text: string;
+          spaceAfter: boolean;
+        }[] = [];
+
         for (const word of line.words) {
           const prev = runs[runs.length - 1];
-          if (prev && prev.italic === word.italic) {
-            prev.text = `${prev.text} ${word.text}`;
+          if (prev && prev.italic === word.italic && prev.bold === word.bold) {
+            prev.text = prev.spaceAfter
+              ? `${prev.text} ${word.text}`
+              : `${prev.text}${word.text}`;
+            prev.spaceAfter = word.spaceAfter;
           } else {
-            runs.push({ italic: word.italic, text: word.text });
+            runs.push({
+              italic: word.italic,
+              bold: word.bold,
+              text: word.text,
+              spaceAfter: word.spaceAfter,
+            });
           }
         }
 
         return (
           <Fragment key={lineIndex}>
-            {runs.map((run, runIndex) => {
-              const nextRun = runs[runIndex + 1];
-              const needsSpace =
-                nextRun !== undefined && !/^[.,:;!?)\]]/.test(nextRun.text);
-              return (
-                <Fragment key={runIndex}>
-                  {run.italic ? (
-                    <em className="liquid-text-italic">{run.text}</em>
-                  ) : (
-                    run.text
-                  )}
-                  {needsSpace ? " " : null}
-                </Fragment>
-              );
-            })}
+            {runs.map((run, runIndex) => (
+              <Fragment key={runIndex}>
+                {formatEmphasis(run.text, run.italic, run.bold)}
+                {run.spaceAfter && runIndex < runs.length - 1 ? " " : null}
+              </Fragment>
+            ))}
             {lineIndex < lines.length - 1 ? <br /> : null}
           </Fragment>
         );
@@ -238,13 +252,9 @@ function Cascade({ lines }: { lines: ReturnType<typeof parseText> }) {
           {line.words.map((word, wordIndex) => (
             <Fragment key={wordIndex}>
               <span data-liquid-part="">
-                {word.italic ? (
-                  <em className="liquid-text-italic">{word.text}</em>
-                ) : (
-                  word.text
-                )}
+                {formatEmphasis(word.text, word.italic, word.bold)}
               </span>
-              {wordIndex < line.words.length - 1 ? " " : null}
+              {word.spaceAfter && wordIndex < line.words.length - 1 ? " " : null}
             </Fragment>
           ))}
           {lineIndex < lines.length - 1 ? <br /> : null}

@@ -21,10 +21,8 @@
     --liquid-text-scale: 1;
     /* The accent: theme-aware orange/red matching the site's loader/reveal
        accent. `color` overrides it inline; a theme overrides it here. */
-    --liquid-from: var(
-      --liquid-tone-accent,
-      var(--color-loader-accent, #ff5400)
-    );
+    --liquid-from: var(--liquid-tone-accent,
+        var(--color-loader-accent, #ff5400));
   }
 
   /* Size: a step on the active variant's scale, not a font size of its own. */
@@ -90,13 +88,24 @@
     font-weight: 400;
     font-size: 1.15em;
     letter-spacing: 0.022em;
+    font-synthesis-weight: none;
   }
 
-  /* Light-mode optical weight & breathing room for thin editorial serifs on #f6f5f0. */
-  :root[data-theme="light"] .liquid-text-italic {
-    -webkit-font-smoothing: auto;
+  /* Inline `**...**` strong emphasis: crisp variable weight on body/display sans. */
+  .liquid-text-bold {
+    font-weight: 680;
+    letter-spacing: -0.008em;
+  }
+
+  /*
+   * Keep Instrument Serif clean when nested inside `**...**` or marked `***...***`:
+   * Instrument Serif ships only weight 400, so suppress synthetic bold smear and
+   * give a crisp hairline optical compensation uniformly across Shades.
+   */
+  .liquid-text-bold .liquid-text-italic {
+    font-weight: 400;
+    font-synthesis-weight: none;
     -webkit-text-stroke: 0.35px currentColor;
-    letter-spacing: 0.03em;
   }
 
   /* Eyebrow: mono, uppercase, tracked out. Reads as a label, never a sentence,
