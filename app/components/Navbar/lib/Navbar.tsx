@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useLoader } from "@/app/components/PageLoader";
 import { CALM_EASE } from "@/app/lib/motion";
 import { PaperTexture } from "@/app/components/ui/PaperTexture";
@@ -64,8 +64,8 @@ export function Navbar() {
     toggleDesktopDropdown,
   } = useNavbarState();
 
-  const { phase } = useLoader();
-  const isLoaderDone = phase === "done";
+  const { isRevealing } = useLoader();
+  const isLoaderDone = isRevealing;
   const shouldReduceMotion = Boolean(useReducedMotion());
   const baseId = useId();
 
@@ -135,15 +135,15 @@ export function Navbar() {
             >
               <AnimatePresence mode="wait" initial={false}>
                 {hasScrolledPastHero ? (
-                  <motion.span
+                  <m.span
                     key="brand"
                     {...brandMotionProps}
                     className="navbar-brand inline-block text-sm font-bold uppercase tracking-[0.06em] sm:text-base"
                   >
                     {BRAND_NAME}
-                  </motion.span>
+                  </m.span>
                 ) : (
-                  <motion.span
+                  <m.span
                     key="status"
                     {...brandMotionProps}
                     className="navbar-status inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.08em] sm:text-xs"
@@ -153,7 +153,7 @@ export function Navbar() {
                       aria-hidden="true"
                     />
                     <span>{HERO_STATUS_LABEL}</span>
-                  </motion.span>
+                  </m.span>
                 )}
               </AnimatePresence>
             </Link>
@@ -197,7 +197,7 @@ export function Navbar() {
 
                         <AnimatePresence>
                           {isOpen && (
-                            <motion.div
+                            <m.div
                               id={panelId}
                               {...panelMotionProps}
                               className="navbar-dropdown-panel absolute top-full left-[-1px] z-30 w-[calc(100%+2px)]"
@@ -213,7 +213,7 @@ export function Navbar() {
                                   </li>
                                 ))}
                               </ul>
-                            </motion.div>
+                            </m.div>
                           )}
                         </AnimatePresence>
                       </>

@@ -2,31 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { buildSplitColorWave } from "@/app/lib/split-wave";
-
-gsap.registerPlugin(ScrollTrigger, SplitText);
-
-function buildWaveTimeline(
-  triggerEl: HTMLElement,
-  targets: HTMLElement[],
-  start: string,
-  end: string
-) {
-  buildSplitColorWave({
-    trigger: triggerEl,
-    targets,
-    start,
-    end,
-    scrub: true,
-    stagger: 0.08,
-    heatDuration: 0.28,
-    settleDuration: 0.34,
-    invalidateOnRefresh: true,
-  });
-}
+import type gsap from "gsap";
+import type { SplitText as SplitTextType } from "gsap/SplitText";
+import { onElementProximityOrIntent } from "@/app/lib/idle-preload";
 
 interface EngineeringMotionProps {
   children: ReactNode;
@@ -50,7 +28,7 @@ export function EngineeringMotion({
 
     let disposed = false;
     let headlineCtx: gsap.Context | null = null;
-    let splits: SplitText[] = [];
+    let splits: SplitTextType[] = [];
 
     const teardownReveals = () => {
       headlineCtx?.revert();
@@ -59,9 +37,44 @@ export function EngineeringMotion({
       splits = [];
     };
 
-    const buildReveals = () => {
+    const cancelProximity = onElementProximityOrIntent(root, "120px 0px", async () => {
+      const [
+        { default: gsapLib },
+        { ScrollTrigger },
+        { SplitText },
+        { buildSplitColorWave },
+      ] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+        import("gsap/SplitText"),
+        import("@/app/lib/split-wave"),
+      ]);
       if (disposed) return;
+
+      gsapLib.registerPlugin(ScrollTrigger, SplitText);
+      await document.fonts.ready;
+      if (disposed) return;
+
       teardownReveals();
+
+      const buildWaveTimeline = (
+        triggerEl: HTMLElement,
+        targets: HTMLElement[],
+        start: string,
+        end: string
+      ) => {
+        buildSplitColorWave({
+          trigger: triggerEl,
+          targets,
+          start,
+          end,
+          scrub: true,
+          stagger: 0.08,
+          heatDuration: 0.28,
+          settleDuration: 0.34,
+          invalidateOnRefresh: true,
+        });
+      };
 
       const copyBlock = root.querySelector<HTMLElement>(
         "[data-engineering-copy]"
@@ -135,7 +148,7 @@ export function EngineeringMotion({
         return;
       }
 
-      headlineCtx = gsap.context(() => {
+      headlineCtx = gsapLib.context(() => {
         if (copyBlock && introTargets.length > 0) {
           const introTrigger =
             copyBlock.closest<HTMLElement>("[data-sheet-slot]") ?? copyBlock;
@@ -153,12 +166,11 @@ export function EngineeringMotion({
           );
         }
       }, root);
-    };
-
-    document.fonts.ready.then(buildReveals);
+    });
 
     return () => {
       disposed = true;
+      cancelProximity();
       teardownReveals();
     };
   }, []);

@@ -16,7 +16,7 @@ import gsap from "gsap";
 import {
   AnimatePresence,
   animate,
-  motion,
+  m,
   useReducedMotion,
 } from "motion/react";
 import { PixelButton } from "@/app/components/Button";
@@ -24,7 +24,7 @@ import { MediaFrame } from "@/app/components/MediaFrame";
 import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import { CALM_EASE } from "@/app/lib/motion";
 import { setNavbarSuppressToken } from "@/app/lib/navbar-suppress";
-import { CoverSheetRail, ShadeToggleButton } from "./CoverSheetRail";
+import { CoverSheetRail } from "./CoverSheetRail";
 import { filterValidSections } from "./filterSections";
 import { useBoundaryOverscroll } from "./useBoundaryOverscroll";
 import type { CoverSheetProps, CoverSheetSection } from "./types";
@@ -37,9 +37,9 @@ const ENTER_DURATION_S = 0.72;
 const EXIT_DURATION_S = 0.78;
 
 /**
- * Isolated Close & mobile Shade controls so scroll-driven hide/reveal never
- * re-renders the CoverSheet story body. Auto-hides on downward scroll past 48px
- * and reveals on upward scroll, near the top/bottom, or on keyboard focus.
+ * Isolated Close control so scroll-driven hide/reveal never re-renders the
+ * CoverSheet story body. Auto-hides on downward scroll past 48px and reveals
+ * on upward scroll, near the top/bottom, or on keyboard focus.
  */
 function CoverSheetControls({
   scrollRef,
@@ -90,7 +90,6 @@ function CoverSheetControls({
       className="cover-sheet-controls flex items-center gap-2.5"
       data-hidden={hideControls ? "true" : undefined}
     >
-      <ShadeToggleButton className="cover-sheet-mobile-shade lg:hidden" />
       <PixelButton
         label="Close"
         onClick={onClose}
@@ -169,6 +168,7 @@ export function CoverSheet({
   const topEdgeRef = useRef<HTMLDivElement>(null);
   const bottomEdgeRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const prevIsOpenRef = useRef(isOpen);
   const { stop, start } = useSmoothScroll();
 
   const validSections = useMemo(
@@ -284,8 +284,12 @@ export function CoverSheet({
   );
 
   // Mirror SheetStack's 16px drift + 0.25 dim horizontally on the underlying
-  // sheet content while CoverSheet is open.
+  // sheet content while CoverSheet is open (skip initial closed mount).
   useEffect(() => {
+    const wasOpen = prevIsOpenRef.current;
+    prevIsOpenRef.current = isOpen;
+    if (!isOpen && !wasOpen) return;
+
     const target = underlyingElementRef?.current;
     if (!target) return;
 
@@ -349,7 +353,7 @@ export function CoverSheet({
     <AnimatePresence>
       {isOpen && (
         <>
-          <motion.div
+          <m.div
             key="cover-sheet-backdrop"
             data-cover-sheet-portal="true"
             className="cover-sheet-backdrop"
@@ -369,7 +373,7 @@ export function CoverSheet({
             }}
           />
 
-          <motion.div
+          <m.div
             key="cover-sheet-panel"
             data-cover-sheet-portal="true"
             role="dialog"
@@ -437,7 +441,7 @@ export function CoverSheet({
                 </CoverSheetBody>
               </div>
             </div>
-          </motion.div>
+          </m.div>
         </>
       )}
     </AnimatePresence>,

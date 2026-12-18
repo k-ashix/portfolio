@@ -3,7 +3,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import type { FooterProps } from "./types";
 import { DEFAULT_PROJECTS, useSlotsRotation } from "./state";
@@ -189,7 +189,7 @@ export function FooterCore({
               <span className="footer-cells__frame relative block h-full w-full overflow-hidden bg-black">
                 {isMobileActiveSlot && project ? (
                   <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
+                    <m.span
                       key={project.id}
                       initial={
                         reducedMotion ? false : { opacity: 0, scale: 1.015 }
@@ -203,7 +203,7 @@ export function FooterCore({
                       className="absolute inset-0 block h-full w-full"
                     >
                       {renderMedia(project)}
-                    </motion.span>
+                    </m.span>
                   </AnimatePresence>
                 ) : project ? (
                   renderMedia(project)

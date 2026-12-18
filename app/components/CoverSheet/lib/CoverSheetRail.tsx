@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useTheme } from "@/app/context";
 import { CALM_EASE } from "@/app/lib/motion";
 import type { CoverSheetSection } from "./types";
@@ -26,7 +26,7 @@ export interface CoverSheetRailProps {
 
 const SCROLLABLE_RAIL_THRESHOLD = 10;
 
-export function ShadeToggleButton({
+function ShadeToggleButton({
   className = "cover-sheet-rail-theme",
 }: {
   className?: string;
@@ -40,13 +40,13 @@ export function ShadeToggleButton({
     <button
       type="button"
       onClick={() => setTheme(nextShade)}
-      aria-label="Dark shade"
+      aria-label={isDark ? "Switch to Light shade" : "Switch to Dark shade"}
       aria-pressed={isDark}
       className={className}
     >
       <AnimatePresence mode="wait" initial={false}>
         {isDark ? (
-          <motion.svg
+          <m.svg
             key="sun"
             width="16"
             height="16"
@@ -82,9 +82,9 @@ export function ShadeToggleButton({
             <path d="M20 12h2" />
             <path d="m6.34 17.66-1.41 1.41" />
             <path d="m19.07 4.93-1.41 1.41" />
-          </motion.svg>
+          </m.svg>
         ) : (
-          <motion.svg
+          <m.svg
             key="moon"
             width="16"
             height="16"
@@ -112,7 +112,7 @@ export function ShadeToggleButton({
             }}
           >
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-          </motion.svg>
+          </m.svg>
         )}
       </AnimatePresence>
     </button>

@@ -2,6 +2,12 @@
   "name": "ashix-portfolio",
   "version": "0.1.0",
   "private": true,
+  "browserslist": [
+    "chrome 120",
+    "edge 120",
+    "firefox 120",
+    "safari 17.2"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",

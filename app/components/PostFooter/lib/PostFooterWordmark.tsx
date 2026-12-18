@@ -45,8 +45,9 @@ export function PostFooterWordmark({
 
   const [frame, setFrame] = useState<FrameMetrics>(DEFAULT_ASHIX_FRAME);
 
-  // Snap edge crosshairs directly to Jost 900's rendered getBBox()
+  // Snap edge crosshairs directly to Jost 900's rendered getBBox() when active
   useEffect(() => {
+    if (!isActive) return;
     let cancelled = false;
 
     const syncFrameToText = () => {
@@ -100,7 +101,7 @@ export function PostFooterWordmark({
       cancelled = true;
       observer?.disconnect();
     };
-  }, [label]);
+  }, [label, isActive]);
 
   useEffect(() => {
     const container = containerRef.current;

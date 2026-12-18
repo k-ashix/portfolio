@@ -2,12 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { buildSplitColorWave } from "@/app/lib/split-wave";
-
-gsap.registerPlugin(ScrollTrigger, SplitText);
+import type gsap from "gsap";
+import type { SplitText as SplitTextType } from "gsap/SplitText";
+import { onElementProximityOrIntent } from "@/app/lib/idle-preload";
 
 interface AboutMotionProps {
   children: ReactNode;
@@ -31,7 +28,8 @@ export function AboutMotion({
 
     let disposed = false;
     let headlineCtx: gsap.Context | null = null;
-    let splits: SplitText[] = [];
+    let sectionCtx: gsap.Context | null = null;
+    let splits: SplitTextType[] = [];
 
     const teardownHeadline = () => {
       headlineCtx?.revert();
@@ -40,10 +38,88 @@ export function AboutMotion({
       splits = [];
     };
 
-    const buildHeadlineReveal = () => {
+    const cancelProximity = onElementProximityOrIntent(root, "120px 0px", async () => {
+      const [
+        { default: gsapLib },
+        { ScrollTrigger },
+        { SplitText },
+        { buildSplitColorWave },
+      ] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+        import("gsap/SplitText"),
+        import("@/app/lib/split-wave"),
+      ]);
       if (disposed) return;
-      teardownHeadline();
 
+      gsapLib.registerPlugin(ScrollTrigger, SplitText);
+
+      sectionCtx = gsapLib.context(() => {
+        const stage = root.querySelector("[data-about-stage]");
+        const media = root.querySelector("[data-about-media]");
+        const since = root.querySelector("[data-about-since]");
+        const contributions = root.querySelector("[data-about-contributions]");
+
+        if (stage && media) {
+          gsapLib.fromTo(
+            media,
+            { scale: 0.97, opacity: 0.75 },
+            {
+              scale: 1,
+              opacity: 1,
+              ease: "none",
+              force3D: true,
+              scrollTrigger: {
+                trigger: stage,
+                start: "top 95%",
+                end: "top 45%",
+                scrub: 0.08,
+              },
+            }
+          );
+        }
+
+        if (stage && since) {
+          gsapLib.fromTo(
+            since,
+            { y: 12 },
+            {
+              y: 0,
+              ease: "none",
+              force3D: true,
+              scrollTrigger: {
+                trigger: stage,
+                start: "top 85%",
+                end: "top 42%",
+                scrub: 0.08,
+              },
+            }
+          );
+        }
+
+        if (contributions) {
+          gsapLib.fromTo(
+            contributions,
+            { y: 16 },
+            {
+              y: 0,
+              ease: "none",
+              force3D: true,
+              scrollTrigger: {
+                trigger: contributions,
+                start: "top 95%",
+                end: "top 62%",
+                scrub: 0.08,
+              },
+            }
+          );
+        }
+      }, root);
+
+      await document.fonts.ready;
+      if (disposed) return;
+
+      teardownHeadline();
       const copyBlock = root.querySelector<HTMLElement>("[data-about-copy]");
       const lines = Array.from(
         root.querySelectorAll<HTMLElement>("[data-about-headline-line]")
@@ -69,7 +145,7 @@ export function AboutMotion({
       }
 
       // Slow, cinematic sequential wave across Line 1 -> Line 2 -> Line 3.
-      headlineCtx = gsap.context(() => {
+      headlineCtx = gsapLib.context(() => {
         buildSplitColorWave({
           trigger: copyBlock,
           targets: wordEls,
@@ -82,78 +158,13 @@ export function AboutMotion({
           force3D: true,
         });
       }, copyBlock);
-    };
-
-    document.fonts.ready.then(buildHeadlineReveal);
-
-    const ctx = gsap.context(() => {
-      const stage = root.querySelector("[data-about-stage]");
-      const media = root.querySelector("[data-about-media]");
-      const since = root.querySelector("[data-about-since]");
-      const contributions = root.querySelector("[data-about-contributions]");
-
-      if (stage && media) {
-        gsap.fromTo(
-          media,
-          { scale: 0.97, opacity: 0.35 },
-          {
-            scale: 1,
-            opacity: 1,
-            ease: "none",
-            force3D: true,
-            scrollTrigger: {
-              trigger: stage,
-              start: "top 95%",
-              end: "top 45%",
-              scrub: 0.08,
-            },
-          }
-        );
-      }
-
-      if (stage && since) {
-        gsap.fromTo(
-          since,
-          { y: 12, opacity: 0.35 },
-          {
-            y: 0,
-            opacity: 1,
-            ease: "none",
-            force3D: true,
-            scrollTrigger: {
-              trigger: stage,
-              start: "top 85%",
-              end: "top 42%",
-              scrub: 0.08,
-            },
-          }
-        );
-      }
-
-      if (contributions) {
-        gsap.fromTo(
-          contributions,
-          { y: 16, opacity: 0.35 },
-          {
-            y: 0,
-            opacity: 1,
-            ease: "none",
-            force3D: true,
-            scrollTrigger: {
-              trigger: contributions,
-              start: "top 95%",
-              end: "top 62%",
-              scrub: 0.08,
-            },
-          }
-        );
-      }
-    }, root);
+    });
 
     return () => {
       disposed = true;
+      cancelProximity();
       teardownHeadline();
-      ctx.revert();
+      sectionCtx?.revert();
     };
   }, []);
 

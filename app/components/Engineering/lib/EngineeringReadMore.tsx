@@ -1,17 +1,38 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PixelButton } from "@/app/components/Button";
-import type { CoverSheetSection } from "@/app/components/CoverSheet";
 import {
-  CoverSheet,
-  type CoverSheetDirection,
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
+import { PixelButton } from "@/app/components/Button";
+import type {
+  CoverSheetDirection,
+  CoverSheetSection,
 } from "@/app/components/CoverSheet";
 import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
-import { getCachedStorySections, hasStory, loadStorySections } from "./stories";
-import { StoryClosingFooter } from "./stories/StoryLayout";
+import {
+  getCachedStorySections,
+  hasStory,
+  loadStoryClosingFooter,
+  loadStorySections,
+} from "./stories";
+import type { StoryClosingFooterProps } from "./stories/StoryLayout";
 import { WORK_LINKS } from "./workLinks";
 import { WorkLinkIconRow } from "./WorkLinkIcons";
+
+const LazyCoverSheet = lazy(() =>
+  import("@/app/components/CoverSheet").then((mod) => ({
+    default: mod.CoverSheet,
+  }))
+);
+
+type ClosingFooterComponent = ComponentType<StoryClosingFooterProps>;
 
 export interface EngineeringReadMoreProps {
   workId: string;
@@ -26,8 +47,8 @@ export interface EngineeringReadMoreProps {
 
 /**
  * Client trigger + CoverSheet host for an `EngineeringProjectSheet`.
- * Keeps `EngineeringProjectSheet` itself an RSC while owning the interactive
- * lateral sheet state and index-based next-project / post-stack scroll handoff.
+ * Keeps `EngineeringProjectSheet` itself an RSC while lazy-loading both
+ * `CoverSheet` and the story bundle only on interaction/hover.
  */
 export function EngineeringReadMore({
   workId,
@@ -39,6 +60,9 @@ export function EngineeringReadMore({
 }: EngineeringReadMoreProps) {
   const resolvedStoryId = storyId ?? workId;
   const [isOpen, setIsOpen] = useState(false);
+  const [hasMountedSheet, setHasMountedSheet] = useState(false);
+  const [ClosingFooter, setClosingFooter] =
+    useState<ClosingFooterComponent | null>(null);
   const [sections, setSections] = useState<
     readonly CoverSheetSection[] | undefined
   >(() => (!href ? getCachedStorySections(resolvedStoryId) : undefined));
@@ -64,26 +88,32 @@ export function EngineeringReadMore({
   const ensureStoryLoaded = useCallback(async () => {
     if (href) return undefined;
     const cached = getCachedStorySections(resolvedStoryId);
-    if (cached) {
-      setSections(cached);
-      return cached;
-    }
-    const loaded = await loadStorySections(resolvedStoryId);
-    if (mountedRef.current && loaded) {
-      setSections(loaded);
+    const [loaded, FooterComp] = await Promise.all([
+      cached ? Promise.resolve(cached) : loadStorySections(resolvedStoryId),
+      ClosingFooter
+        ? Promise.resolve(ClosingFooter)
+        : loadStoryClosingFooter(),
+    ]);
+    if (mountedRef.current) {
+      if (loaded) setSections(loaded);
+      if (FooterComp && !ClosingFooter) setClosingFooter(() => FooterComp);
     }
     return loaded;
-  }, [href, resolvedStoryId]);
+  }, [href, resolvedStoryId, ClosingFooter]);
 
   const handlePrefetch = useCallback(() => {
-    if (href || !hasStory(resolvedStoryId)) return;
-    void ensureStoryLoaded();
+    if (href) return;
+    void import("@/app/components/CoverSheet");
+    if (hasStory(resolvedStoryId)) {
+      void ensureStoryLoaded();
+    }
   }, [href, resolvedStoryId, ensureStoryLoaded]);
 
   const handleOpen = useCallback(() => {
     if (href) return;
+    setHasMountedSheet(true);
     const cached = getCachedStorySections(resolvedStoryId);
-    if (cached) {
+    if (cached && ClosingFooter) {
       setSections(cached);
       setIsOpen(true);
       return;
@@ -93,7 +123,7 @@ export function EngineeringReadMore({
         setIsOpen(true);
       }
     });
-  }, [href, resolvedStoryId, ensureStoryLoaded]);
+  }, [href, resolvedStoryId, ClosingFooter, ensureStoryLoaded]);
 
   const handleClose = useCallback(() => {
     setIsOpen(false);
@@ -139,7 +169,7 @@ export function EngineeringReadMore({
   }, [scrollTo]);
 
   const resolvedSections = useMemo(() => {
-    if (!sections || sections.length === 0) return sections;
+    if (!sections || sections.length === 0 || !ClosingFooter) return sections;
     if (sections.some((section) => section.id === "closing-cta")) {
       return sections;
     }
@@ -149,14 +179,14 @@ export function EngineeringReadMore({
         id: "closing-cta",
         kind: "custom" as const,
         body: (
-          <StoryClosingFooter
+          <ClosingFooter
             projectTitle={workTitle}
             projectLinks={WORK_LINKS[workId] ?? []}
           />
         ),
       },
     ];
-  }, [sections, workId, workTitle]);
+  }, [sections, ClosingFooter, workId, workTitle]);
 
   return (
     <div
@@ -180,17 +210,19 @@ export function EngineeringReadMore({
         linkClassName="text-[var(--theme-fg)]"
       />
 
-      {!href && (
-        <CoverSheet
-          key={resolvedStoryId}
-          isOpen={isOpen}
-          onClose={handleClose}
-          direction={direction}
-          title={workTitle}
-          sections={resolvedSections}
-          onOverscrollNext={handleOverscrollNext}
-          underlyingElementRef={underlyingRef}
-        />
+      {!href && hasMountedSheet && (
+        <Suspense fallback={null}>
+          <LazyCoverSheet
+            key={resolvedStoryId}
+            isOpen={isOpen}
+            onClose={handleClose}
+            direction={direction}
+            title={workTitle}
+            sections={resolvedSections}
+            onOverscrollNext={handleOverscrollNext}
+            underlyingElementRef={underlyingRef}
+          />
+        </Suspense>
       )}
     </div>
   );

@@ -8,7 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import {
   DEFAULT_DECODE_CONCURRENCY,
   DEFAULT_LOOKAHEAD_COUNT,
@@ -420,7 +420,7 @@ export function MediaSeam({
       style={containerStyle}
       className={`relative overflow-hidden bg-transparent ${fillSizeClass}`}
     >
-      <motion.div
+      <m.div
         initial={state.immediate ? false : { y: "100%" }}
         animate={{ y: isRevealing || isRevealed ? "0%" : "100%" }}
         transition={
@@ -431,7 +431,7 @@ export function MediaSeam({
         style={{ willChange: isRevealing ? "transform" : "auto" }}
         className={`relative ${fillSizeClass} overflow-hidden`}
       >
-        <motion.div
+        <m.div
           initial={state.immediate ? false : { y: "-100%" }}
           animate={{ y: isRevealing || isRevealed ? "0%" : "-100%" }}
           transition={
@@ -442,7 +442,7 @@ export function MediaSeam({
           style={{ willChange: isRevealing ? "transform" : "auto" }}
           className={`relative ${fillSizeClass}`}
         >
-          <motion.div
+          <m.div
             ref={mediaSlotRef}
             initial={
               state.immediate ? false : { scale: 1.06, y: "3%" }
@@ -478,12 +478,12 @@ export function MediaSeam({
             className={`relative ${fillSizeClass}`}
           >
             {children}
-          </motion.div>
-        </motion.div>
-      </motion.div>
+          </m.div>
+        </m.div>
+      </m.div>
 
       {isRevealing ? (
-        <motion.div
+        <m.div
           aria-hidden="true"
           data-seam-edge="active"
           initial={{ y: "100%", opacity: 1 }}
@@ -514,7 +514,7 @@ export function MediaSeam({
             }}
             className="pointer-events-none absolute left-0 w-full"
           />
-        </motion.div>
+        </m.div>
       ) : null}
     </div>
   );

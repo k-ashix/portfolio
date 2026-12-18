@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { m, useInView, useReducedMotion } from "motion/react";
 import { Tooltip } from "@/app/components/Tooltip";
 
 const SPINNER_LABEL = "It was the same frustration at that point";
@@ -28,7 +28,7 @@ export function StoryLoadingCircle() {
           aria-label={SPINNER_LABEL}
           className="story-fg inline-flex min-h-6 min-w-6 cursor-default items-center justify-center rounded-[4px] border-0 bg-transparent p-1 opacity-80 select-none focus:outline-none focus-visible:bg-[var(--theme-btn-focus-bg)]"
         >
-          <motion.svg
+          <m.svg
             aria-hidden="true"
             viewBox="0 0 20 20"
             fill="none"
@@ -48,7 +48,7 @@ export function StoryLoadingCircle() {
               strokeOpacity="0.22"
               strokeWidth="2"
             />
-            <motion.circle
+            <m.circle
               cx="10"
               cy="10"
               r="7"
@@ -67,7 +67,7 @@ export function StoryLoadingCircle() {
                   : undefined
               }
             />
-          </motion.svg>
+          </m.svg>
         </button>
       </Tooltip>
     </span>

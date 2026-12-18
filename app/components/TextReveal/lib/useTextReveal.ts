@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
+import type gsap from "gsap";
+import type { SplitText as SplitTextType } from "gsap/SplitText";
+import { onElementProximityOrIntent } from "@/app/lib/idle-preload";
 import {
   AUTO_CHAR_MAX_WORDS,
   AUTO_WORD_MAX_WORDS,
@@ -64,8 +64,14 @@ function resolveUnit(text: string, splitBy: TextRevealSplitBy): SplitUnit {
  * Units are addressed in DOM order, which is what makes a scrubbed run travel
  * top to bottom rather than lighting up scattered pieces of the block.
  */
-function buildTimeline(items: HTMLElement[], stagger: number) {
-  return gsap
+type GsapApi = typeof gsap;
+
+function buildTimeline(
+  gsapLib: GsapApi,
+  items: HTMLElement[],
+  stagger: number
+) {
+  return gsapLib
     .timeline()
     .to(
       items,
@@ -73,7 +79,7 @@ function buildTimeline(items: HTMLElement[], stagger: number) {
         "--r-h": "100%",
         scale: REVEAL_HEAT.scale,
         // Function-based: GSAP evaluates this once per unit.
-        rotation: () => gsap.utils.random(-REVEAL_HEAT.tilt, REVEAL_HEAT.tilt),
+        rotation: () => gsapLib.utils.random(-REVEAL_HEAT.tilt, REVEAL_HEAT.tilt),
         duration: REVEAL_HEAT.duration,
         ease: REVEAL_HEAT.ease,
         stagger,
@@ -99,8 +105,12 @@ function buildTimeline(items: HTMLElement[], stagger: number) {
  * `timeScale` keeps every duration and ease in proportion; only the wall-clock
  * playback rate changes.
  */
-function buildClockTimeline(items: HTMLElement[], stagger: number) {
-  const timeline = buildTimeline(items, stagger);
+function buildClockTimeline(
+  gsapLib: GsapApi,
+  items: HTMLElement[],
+  stagger: number
+) {
+  const timeline = buildTimeline(gsapLib, items, stagger);
   const total = timeline.duration();
   if (total > MAX_REVEAL_SECONDS)
     timeline.timeScale(total / MAX_REVEAL_SECONDS);
@@ -126,10 +136,7 @@ export function useTextReveal({
     if (!root || !text.trim()) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // registerPlugin is idempotent; GSAP keeps one copy per plugin.
-    gsap.registerPlugin(ScrollTrigger, SplitText);
-
-    let split: SplitText | null = null;
+    let split: SplitTextType | null = null;
     let context: gsap.Context | null = null;
     let debounceId: number | undefined;
     let lastWidth = root.getBoundingClientRect().width;
@@ -189,7 +196,30 @@ export function useTextReveal({
       return { start, end };
     };
 
-    const build = () => {
+    let loadedModules: {
+      gsapLib: GsapApi;
+      ScrollTrigger: typeof import("gsap/ScrollTrigger").ScrollTrigger;
+      SplitText: typeof SplitTextType;
+    } | null = null;
+
+    const loadGsapModules = async () => {
+      if (loadedModules) return loadedModules;
+      const [{ default: gsapLib }, { ScrollTrigger }, { SplitText }] =
+        await Promise.all([
+          import("gsap"),
+          import("gsap/ScrollTrigger"),
+          import("gsap/SplitText"),
+        ]);
+      gsapLib.registerPlugin(ScrollTrigger, SplitText);
+      loadedModules = { gsapLib, ScrollTrigger, SplitText };
+      return loadedModules;
+    };
+
+    const build = async () => {
+      const [{ gsapLib, ScrollTrigger, SplitText }] = await Promise.all([
+        loadGsapModules(),
+        document.fonts.ready,
+      ]);
       if (disposed) return;
       teardown();
 
@@ -215,8 +245,8 @@ export function useTextReveal({
         MAX_STAGGER_UNITS
       );
 
-      context = gsap.context(() => {
-        gsap.set(items, {
+      context = gsapLib.context(() => {
+        gsapLib.set(items, {
           "--r-h": "0%",
           "--r-s": "0%",
           scale: 1,
@@ -225,7 +255,7 @@ export function useTextReveal({
         });
 
         if (trigger === "on-mount") {
-          const timeline = buildClockTimeline(items, stagger);
+          const timeline = buildClockTimeline(gsapLib, items, stagger);
           // "On mount" still means "as soon as it can be seen": mounted below
           // the fold, the reveal would otherwise play out to nobody. Frame zero
           // is already painted, so holding it until the block reaches the
@@ -255,7 +285,7 @@ export function useTextReveal({
           start: range.start,
           end: range.end,
           scrub: SCRUB_SMOOTHING,
-          animation: buildTimeline(items, stagger),
+          animation: buildTimeline(gsapLib, items, stagger),
         });
       }, root);
 
@@ -263,23 +293,36 @@ export function useTextReveal({
     };
 
     // Split only once the real faces are in place, otherwise the line breaks are
-    // measured against the fallback font and stay wrong after the swap.
-    document.fonts.ready.then(build);
+    // measured against the fallback font and stay wrong after the swap. Defer
+    // below-fold in-view splits until scroll intent or proximity so initial
+    // mobile load pays zero SplitText forced reflows.
+    let cancelProximity: (() => void) | null = null;
+    if (trigger === "on-mount") {
+      void build();
+    } else {
+      cancelProximity = onElementProximityOrIntent(root, "120px 0px", () => {
+        void build();
+      });
+    }
 
     // Width changes invalidate the split (line breaks, char positions). Height
     // changes are ignored: they are produced by the split itself and by the
     // reveal, and reacting to them would loop.
     const observer = new ResizeObserver(([entry]) => {
+      if (!loadedModules) return;
       if (Math.abs(entry.contentRect.width - lastWidth) < 1) return;
 
       lastWidth = entry.contentRect.width;
       window.clearTimeout(debounceId);
-      debounceId = window.setTimeout(build, RESIZE_DEBOUNCE_MS);
+      debounceId = window.setTimeout(() => {
+        void build();
+      }, RESIZE_DEBOUNCE_MS);
     });
     observer.observe(root);
 
     return () => {
       disposed = true;
+      cancelProximity?.();
       window.clearTimeout(debounceId);
       observer.disconnect();
       teardown();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import gsap from "gsap";
+import type gsap from "gsap";
 import "./PixelButton.css";
 
 const FILL_DURATION_S = 0.86;
@@ -74,6 +74,8 @@ export function usePixelFill(lockedActive = false) {
 
     const state = { frame: 0 };
     let activeTween: gsap.core.Tween | null = null;
+    let tweenGeneration = 0;
+    let disposed = false;
 
     const resetClasses = () => {
       host.classList.remove(
@@ -86,6 +88,8 @@ export function usePixelFill(lockedActive = false) {
     };
 
     const tweenToFrame = (targetFrame: number, onDone: () => void) => {
+      tweenGeneration += 1;
+      const runId = tweenGeneration;
       activeTween?.kill();
       activeTween = null;
 
@@ -98,12 +102,15 @@ export function usePixelFill(lockedActive = false) {
       }
 
       const duration = Math.max(0.12, FILL_DURATION_S * (delta / MAX_FRAME));
-      activeTween = gsap.to(state, {
-        frame: targetFrame,
-        duration,
-        ease: "none",
-        onUpdate: () => setMaskFrame(bg, state.frame),
-        onComplete: onDone,
+      void import("gsap").then(({ default: gsapLib }) => {
+        if (disposed || runId !== tweenGeneration) return;
+        activeTween = gsapLib.to(state, {
+          frame: targetFrame,
+          duration,
+          ease: "none",
+          onUpdate: () => setMaskFrame(bg, state.frame),
+          onComplete: onDone,
+        });
       });
     };
 
@@ -163,6 +170,8 @@ export function usePixelFill(lockedActive = false) {
     host.addEventListener("pointerleave", handlePointerLeave);
 
     return () => {
+      disposed = true;
+      tweenGeneration += 1;
       exitTriggerRef.current = null;
       host.removeEventListener("pointerenter", handlePointerEnter);
       host.removeEventListener("pointerleave", handlePointerLeave);

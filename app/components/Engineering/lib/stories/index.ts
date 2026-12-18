@@ -30,6 +30,11 @@ export function getCachedStorySections(
   return storyCache.get(storyId);
 }
 
+export async function loadStoryClosingFooter() {
+  const mod = await import("./StoryLayout");
+  return mod.StoryClosingFooter;
+}
+
 /**
  * Lazily loads, caches, and deduplicates the `CoverSheetSection[]` for a
  * given `storyId`. Unregistered stories resolve to `undefined`

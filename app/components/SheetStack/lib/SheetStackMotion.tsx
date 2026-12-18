@@ -2,11 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import gsap from "gsap";
+import type gsap from "gsap";
+import { onElementProximityOrIntent } from "@/app/lib/idle-preload";
 import { setNavbarSuppressToken } from "@/app/lib/navbar-suppress";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export interface SheetStackMotionProps {
   children: ReactNode;
@@ -41,79 +39,68 @@ export function SheetStackMotion({
       setNavbarSuppressToken("stack", active);
     };
 
-    const mm = gsap.matchMedia();
+    let disposed = false;
+    let mm: gsap.MatchMedia | null = null;
 
-    if (suppressNavbar) {
-      // Suppresses Navbar for the full vertical span of this SheetStack
-      // (from when Sheet 0 hits the viewport top until the last sheet exits
-      // into whatever section follows — e.g. Footer or a future section).
-      // To adjust when Navbar returns (e.g. earlier before Footer), tweak
-      // `start`/`end` below or set `suppressNavbar={false}` on <SheetStack>.
-      const navTrigger = ScrollTrigger.create({
-        trigger: root,
-        start: "top top",
-        end: "bottom 20%",
-        onEnter: () => setNavbarSuppressed(true),
-        onLeave: () => setNavbarSuppressed(false),
-        onEnterBack: () => setNavbarSuppressed(true),
-        onLeaveBack: () => setNavbarSuppressed(false),
-      });
+    const cancelProximity = onElementProximityOrIntent(root, "200px 0px", async () => {
+      const [{ default: gsapLib }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (disposed) return;
 
-      mm.add("all", () => {
-        return () => {
-          navTrigger.kill();
-          setNavbarSuppressed(false);
-        };
-      });
-    }
+      gsapLib.registerPlugin(ScrollTrigger);
+      mm = gsapLib.matchMedia();
 
-    mm.add(
-      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-      () => {
-        const slots = Array.from(
-          root.querySelectorAll<HTMLElement>("[data-sheet-slot]")
-        );
-        if (slots.length < 2) return;
+      if (suppressNavbar) {
+        const navTrigger = ScrollTrigger.create({
+          trigger: root,
+          start: "top top",
+          end: "bottom 20%",
+          onEnter: () => setNavbarSuppressed(true),
+          onLeave: () => setNavbarSuppressed(false),
+          onEnterBack: () => setNavbarSuppressed(true),
+          onLeaveBack: () => setNavbarSuppressed(false),
+        });
 
-        const ctx = gsap.context(() => {
-          for (let i = 0; i < slots.length - 1; i++) {
-            const currentContent = slots[i].querySelector<HTMLElement>(
-              "[data-sheet-content]"
-            );
-            const currentScrim = slots[i].querySelector<HTMLElement>(
-              "[data-sheet-scrim]"
-            );
-            const nextSlot = slots[i + 1];
-            if (!currentContent || !nextSlot) continue;
+        mm.add("all", () => {
+          return () => {
+            navTrigger.kill();
+            setNavbarSuppressed(false);
+          };
+        });
+      }
 
-            gsap.fromTo(
-              currentContent,
-              {
-                y: 0,
-                opacity: 1,
-              },
-              {
-                y: -driftPx,
-                opacity: dimOpacity,
-                ease: "none",
-                force3D: true,
-                scrollTrigger: {
-                  trigger: nextSlot,
-                  start: "top bottom",
-                  end: "top top",
-                  scrub,
-                  invalidateOnRefresh: true,
-                },
-              }
-            );
+      mm.add(
+        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const slots = Array.from(
+            root.querySelectorAll<HTMLElement>("[data-sheet-slot]")
+          );
+          if (slots.length < 2) return;
 
-            if (currentScrim) {
-              gsap.fromTo(
-                currentScrim,
-                { opacity: 0 },
+          const ctx = gsapLib.context(() => {
+            for (let i = 0; i < slots.length - 1; i++) {
+              const currentContent = slots[i].querySelector<HTMLElement>(
+                "[data-sheet-content]"
+              );
+              const currentScrim = slots[i].querySelector<HTMLElement>(
+                "[data-sheet-scrim]"
+              );
+              const nextSlot = slots[i + 1];
+              if (!currentContent || !nextSlot) continue;
+
+              gsapLib.fromTo(
+                currentContent,
                 {
+                  y: 0,
                   opacity: 1,
+                },
+                {
+                  y: -driftPx,
+                  opacity: dimOpacity,
                   ease: "none",
+                  force3D: true,
                   scrollTrigger: {
                     trigger: nextSlot,
                     start: "top bottom",
@@ -123,18 +110,38 @@ export function SheetStackMotion({
                   },
                 }
               );
-            }
-          }
-        }, root);
 
-        return () => {
-          ctx.revert();
-        };
-      }
-    );
+              if (currentScrim) {
+                gsapLib.fromTo(
+                  currentScrim,
+                  { opacity: 0 },
+                  {
+                    opacity: 1,
+                    ease: "none",
+                    scrollTrigger: {
+                      trigger: nextSlot,
+                      start: "top bottom",
+                      end: "top top",
+                      scrub,
+                      invalidateOnRefresh: true,
+                    },
+                  }
+                );
+              }
+            }
+          }, root);
+
+          return () => {
+            ctx.revert();
+          };
+        }
+      );
+    });
 
     return () => {
-      mm.revert();
+      disposed = true;
+      cancelProximity();
+      mm?.revert();
       setNavbarSuppressed(false);
     };
   }, [driftPx, dimOpacity, scrub, suppressNavbar]);
