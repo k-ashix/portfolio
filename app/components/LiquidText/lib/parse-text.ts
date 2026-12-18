@@ -105,21 +105,3 @@ export function parseText(text: string): ParsedLine[] {
     return { words };
   });
 }
-
-/** Total splittable words — the cascade ladder is sized from this. */
-export function countWords(lines: ParsedLine[]): number {
-  return lines.reduce((total, line) => total + line.words.length, 0);
-}
-
-/** Flatten back to plain text (used for aria labels and tests). */
-export function plainText(lines: ParsedLine[]): string {
-  return lines
-    .map((line) =>
-      line.words
-        .map((w, i) =>
-          w.spaceAfter && i < line.words.length - 1 ? `${w.text} ` : w.text
-        )
-        .join("")
-    )
-    .join("\n");
-}

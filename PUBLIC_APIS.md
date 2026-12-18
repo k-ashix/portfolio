@@ -18,7 +18,7 @@
 - Public types: `PixelButtonProps`.
 
 ## `@/app/components/CoverSheet` (`app/components/CoverSheet/index.ts`)
-- `CoverSheet`: Full-viewport lateral sheet with scoped `Lenis` scrolling, `inert` background containment with focus restoration, boundary overscroll transitions, mobile Shade switcher, and automatic `CoverSheetRail` chapter navigation when 2+ sections specify `navLabel`.
+- `CoverSheet`: Full-viewport lateral sheet with scoped `Lenis` scrolling, `inert` background containment with focus restoration, boundary overscroll transitions, and automatic `CoverSheetRail` chapter navigation when 2+ sections specify `navLabel`.
 - `CoverSheetRail`: Reusable desktop (`lg:`+) right-margin dot/label proximity chapter jump and progress rail.
 - Public types: `CoverSheetDirection`, `CoverSheetMedia`, `CoverSheetProps`, `CoverSheetSection`, `CoverSheetRailItem`, `CoverSheetRailProps`.
 
@@ -31,7 +31,7 @@
 - Public types: `FooterProject`, `FooterProps`.
 
 ## `@/app/components/Hero` (`app/components/Hero/index.ts`)
-- `Hero`: Server-renderable Hero section with 3-layer masked `ASHISH KUMAR` display title, `/ashix.dark.webp` & `/ashix.light.webp` portraits (`fetchPriority="high"` on the active Shade portrait, pre-decoded after mount), background-only grain texture, `HoverField`, and internal client seams for `HeroEntrance` (GSAP) and `ShadeSwitcher` (fill-only `The Dark` / `The Light` switcher).
+- `Hero`: Server-renderable Hero section with 3-layer masked `ASHISH KUMAR` display title, `/ashix.dark.webp` & `/ashix.light.webp` portraits (`preload`, `fetchPriority="high"`, and responsive `sizes` on the active Shade portrait; inactive variant deferred until `.hero-root` pointer/focus intent or `4.5s` timer), background-only grain texture, `HoverField`, and internal client seams for `HeroEntrance` (GSAP) and `ShadeSwitcher` (fill-only `The Dark` / `The Light` switcher).
 - `HeroProps`: `{ name?: string; subtitle?: string; className?: string }`
 
 ## `@/app/components/LiquidText` (`app/components/LiquidText/index.ts`)
@@ -78,8 +78,8 @@
 - `SmoothScroll`, `useSmoothScroll`: Lenis smooth-scroll provider synced to `gsap.ticker`.
 - `HoverFieldProps`, `HoverFieldOptions`, `DotsOptions`, `GridEdge`, `BottomEdge`: Component and configuration option types.
 
-## `@/app/components/SphereShowcase` (`app/components/SphereShowcase/index.ts`)
-- `SphereShowcase`: Scroll-driven 3D headset -> Fibonacci slide sphere -> statement reveal section with raycasted panel click-to-open card story overlay.
+## `@/app/components/SphereShowcase` (`app/components/SphereShowcase/index.ts` & `section.ts`)
+- `SphereShowcase`: Scroll-driven 3D headset -> Fibonacci slide sphere -> statement reveal section with raycasted panel click-to-open card story overlay (`@/app/components/SphereShowcase/section` exposes only `SphereShowcase` and types for lightweight page imports).
 - `SphareShowcaseStage` & `SphareShowcaseCard`: Shared WebGL2 ribbon-wave stage provider and card overlay with emerge-from-behind-card story reveal and tuck-before-close choreography.
 - `createSphereEngine`: Imperative Three.js sphere engine handle (`setProgress`, `setReducedMotion`, `setPaused`, `updateSlides`, `updateConfig`, `resize`, `destroy`).
 - `SPHERE_DEFAULT_CONFIG`, `SSOT_SLIDES`: Default configuration and future-ready slide + story skeleton manifest.

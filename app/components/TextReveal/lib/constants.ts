@@ -1,19 +1,9 @@
 /**
- * Everything the reveal is allowed to decide for itself: colours, the split
+ * Everything the reveal is allowed to decide for itself: the split
  * thresholds, the timing and the motion stages — all read off two26.studio's
  * `.section-about` block (its `initAboutPinned` timeline). No copy lives in this
  * folder; the component renders whatever string its parent passes in.
  */
-
-/** Colours read off the reference block. */
-export const TEXT_REVEAL_COLORS = {
-  /** --brand-black. A unit's resting/settled colour. */
-  ink: "#000000",
-  /** --brand-primary. The peak colour a unit passes through. */
-  accent: "#FF5400",
-  /** 45% of --brand-primary: the "not yet read" colour every unit starts at. */
-  accentMuted: "rgba(255, 84, 0, 0.45)",
-} as const;
 
 /**
  * `splitBy: "auto"` picks characters up to this many words.

@@ -1,4 +1,6 @@
+import type { CSSProperties } from "react";
 import type {
+  SphereFonts,
   SphereShowcaseConfig,
   SphereShowcaseProps,
   SphereSlideItem,
@@ -21,10 +23,8 @@ export function clamp01(value: number): number {
  */
 export const INTRO_BLUR_START = 0.065;
 export const INTRO_HEADSET_START = 0.085;
-export const INTRO_CREATIONS_END = 0.255;
 // Tune together with CUTSCENE_FORWARD_TRIGGER in SphereShowcase.tsx to adjust when the visor dive begins
 export const INTRO_SCROLL_END = 0.39;
-export const ENGINE_CREATIONS_END = 0.08;
 export const ENGINE_INTRO_END = 0.16;
 const INTRO_HEADSET_POWER = 3.5;
 
@@ -178,5 +178,32 @@ export function mergeSphereConfig(
       ...cfg?.palette,
     },
   };
+}
+
+export function buildSphereTrackClasses(
+  fonts?: SphereFonts,
+  className?: string
+): string {
+  return ["ss-immersion-track", fonts?.className ?? "", className ?? ""]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function buildSphereTrackStyle(
+  config: SphereShowcaseConfig,
+  fonts?: SphereFonts
+): CSSProperties {
+  return {
+    height: config.trackHeight,
+    "--ss-ink-dark": config.palette.inkDark,
+    "--ss-accent-violet": config.palette.accentViolet,
+    "--ss-muted-ink": config.palette.mutedInk,
+    "--ss-dark-bg": config.palette.darkTop,
+    "--ss-light-top": config.palette.lightTop,
+    "--ss-light-bottom": config.palette.lightBottom,
+    ...(fonts?.display ? { "--ss-font-display": fonts.display } : {}),
+    ...(fonts?.editorial ? { "--ss-font-editorial": fonts.editorial } : {}),
+    ...(fonts?.body ? { "--ss-font-body": fonts.body } : {}),
+  } as CSSProperties;
 }
 // --- PURE MATH & MERGE HELPERS (END) ---
