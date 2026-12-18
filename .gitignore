@@ -15,7 +15,11 @@
 
 # next.js
 /.next/
+/.next-profiles/
 /out/
+
+# lighthouse
+/.lighthouseci/
 
 # production
 /build

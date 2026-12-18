@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:profile": "next build --profile",
     "start": "next start",
+    "test": "node --test app/components/*/tests/*",
     "lint": "eslint",
     "lint:boundaries": "depcruise app",
     "lint:scrollbar": "node scripts/check-no-scrollbar.mjs",
