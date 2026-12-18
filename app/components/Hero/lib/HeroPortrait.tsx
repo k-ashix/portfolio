@@ -136,13 +136,13 @@ export function HeroPortrait({ name }: HeroPortraitProps) {
   }> = [
     {
       shade: "dark",
-      src: "/ashix.dark.png",
+      src: "/ashix.dark.webp",
       className: "hero-portrait-dark col-start-1 row-start-1 w-full",
       ref: darkRef,
     },
     {
       shade: "light",
-      src: "/ashix.light.png",
+      src: "/ashix.light.webp",
       className:
         "hero-portrait-light pointer-events-none col-start-1 row-start-1 w-full",
       ref: lightRef,

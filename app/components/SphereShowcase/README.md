@@ -22,8 +22,8 @@ export default function MyPage() {
       canvasMode="sticky"
       smoothScroll={false}
       slides={[
-        { id: "slide-1", src: "/assets/sphere-showcase/slides/1.jpg", alt: "Slide 1" },
-        { id: "slide-2", src: "/assets/sphere-showcase/slides/2.jpg", alt: "Slide 2" },
+        { id: "slide-1", src: "/assets/sphere-showcase/slides/1.webp", alt: "Slide 1" },
+        { id: "slide-2", src: "/assets/sphere-showcase/slides/2.webp", alt: "Slide 2" },
       ]}
     />
   );

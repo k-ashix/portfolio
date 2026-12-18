@@ -1,7 +1,7 @@
 import type { SphereShowcaseConfig, SphereSlideItem } from "./types";
 
 // --- SSOT SLIDE INVENTORY ---
-// Temporary numbered test slides (1.jpg .. 60.jpg under public/assets/sphere-showcase/slides/).
+// Temporary numbered test slides (1.webp .. 60.webp under public/assets/sphere-showcase/slides/).
 // Replace `SSOT_SLIDES` (or pass `slides` prop to `<SphereShowcase />`) with final portfolio media when ready.
 const TEST_SLIDE_COUNT = 60;
 
@@ -11,7 +11,7 @@ export const SSOT_SLIDES: SphereSlideItem[] = Array.from(
     const num = idx + 1;
     return {
       id: `slide-${num}`,
-      src: `/assets/sphere-showcase/slides/${num}.jpg`,
+      src: `/assets/sphere-showcase/slides/${num}.webp`,
       alt: `Showcase slide ${num}`,
       eyebrow: `${String(num).padStart(2, "0")} — Showcase Study`,
       title: `Showcase Study ${String(num).padStart(2, "0")}`,

@@ -142,8 +142,8 @@ test("2. SphereShowcase 3D assets, Draco decoder, and numbered slides exist loca
     "public/assets/sphere-showcase/hdr/studio_small_08_1k.hdr",
     "public/assets/sphere-showcase/draco/draco_decoder.wasm",
     "public/assets/sphere-showcase/draco/draco_wasm_wrapper.js",
-    "public/assets/sphere-showcase/slides/1.jpg",
-    "public/assets/sphere-showcase/slides/60.jpg",
+    "public/assets/sphere-showcase/slides/1.webp",
+    "public/assets/sphere-showcase/slides/60.webp",
   ];
   for (const rel of required) {
     assert.ok(

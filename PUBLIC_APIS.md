@@ -18,8 +18,9 @@
 - Public types: `PixelButtonProps`.
 
 ## `@/app/components/CoverSheet` (`app/components/CoverSheet/index.ts`)
-- `CoverSheet`: Full-viewport lateral sheet with scoped `Lenis` scrolling and boundary overscroll transitions.
-- Public types: `CoverSheetDirection`, `CoverSheetMedia`, `CoverSheetProps`, `CoverSheetSection`.
+- `CoverSheet`: Full-viewport lateral sheet with scoped `Lenis` scrolling, `inert` background containment with focus restoration, boundary overscroll transitions, mobile Shade switcher, and automatic `CoverSheetRail` chapter navigation when 2+ sections specify `navLabel`.
+- `CoverSheetRail`: Reusable desktop (`lg:`+) right-margin dot/label proximity chapter jump and progress rail.
+- Public types: `CoverSheetDirection`, `CoverSheetMedia`, `CoverSheetProps`, `CoverSheetSection`, `CoverSheetRailItem`, `CoverSheetRailProps`.
 
 ## `@/app/components/Engineering` (`app/components/Engineering/index.ts`)
 - `Engineering`, `DEFAULT_ENGINEERING_TITLE`, `DEFAULT_ENGINEERING_EYEBROW`: Section presenting the intro sheet and stacked project sheets (`ENGINEERING_PROJECTS`).
@@ -30,7 +31,7 @@
 - Public types: `FooterProject`, `FooterProps`.
 
 ## `@/app/components/Hero` (`app/components/Hero/index.ts`)
-- `Hero`: Server-renderable Hero section with 3-layer masked `ASHISH KUMAR` display title, `/ashix.dark.png` & `/ashix.light.png` portraits (`fetchPriority="high"` on the active Shade portrait, pre-decoded after mount), background-only grain texture, `HoverField`, and internal client seams for `HeroEntrance` (GSAP) and `ShadeSwitcher` (fill-only `The Dark` / `The Light` switcher).
+- `Hero`: Server-renderable Hero section with 3-layer masked `ASHISH KUMAR` display title, `/ashix.dark.webp` & `/ashix.light.webp` portraits (`fetchPriority="high"` on the active Shade portrait, pre-decoded after mount), background-only grain texture, `HoverField`, and internal client seams for `HeroEntrance` (GSAP) and `ShadeSwitcher` (fill-only `The Dark` / `The Light` switcher).
 - `HeroProps`: `{ name?: string; subtitle?: string; className?: string }`
 
 ## `@/app/components/LiquidText` (`app/components/LiquidText/index.ts`)
@@ -68,8 +69,8 @@
 - Public types: `TitleBandProps`.
 
 ## `@/app/components/Tooltip` (`app/components/Tooltip/index.ts`)
-- `Tooltip`: Fill-only hover/focus tooltip wrapper.
-- Public types: `TooltipPlacement`, `TooltipProps`.
+- `Tooltip`: Fill-only viewport-clamped hover/focus/touch-toggle tooltip wrapper (`open?: boolean`, `align?: TooltipAlign`, `touchToggle?: boolean`, `describe?: boolean`).
+- Public types: `TooltipAlign`, `TooltipPlacement`, `TooltipProps`.
 
 ## `@/app/components/ui` (`HoverField.tsx`, `PaperTexture.tsx`, `SmoothScroll.tsx`)
 - `HoverField`: Client background layer rendering a theme-reactive hairline grid and cursor-reactive dot field (`--theme-field-dot-active` / `--theme-field-dot-rest` dots, `--theme-field-line` / `--theme-field-mark` hairlines) that updates in place on `data-theme` Shade switches.
