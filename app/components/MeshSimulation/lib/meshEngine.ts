@@ -3,28 +3,17 @@ import {
   clamp,
   PARTICLE_COUNT,
   SIGNAL_SPECS,
+  type MeshPalette,
   type MeshSignalId,
   type ParticleTarget3D,
   type SignalSampleContext,
 } from "./meshSignals";
 
-export interface MeshPalette {
-  crestColor: readonly [number, number, number];
-  troughColor: readonly [number, number, number];
-  warmColor: readonly [number, number, number];
-}
-
-export const DARK_MESH_PALETTE: MeshPalette = {
-  // Reference 3-stop palette: cream #f1eee8, sand #bda58d, warm amber #d4743c
-  crestColor: [241, 238, 232],
-  troughColor: [189, 165, 141],
-  warmColor: [212, 116, 60],
-};
-
-export const LIGHT_MESH_PALETTE: MeshPalette = {
-  crestColor: [22, 20, 18],
-  troughColor: [110, 92, 73],
-  warmColor: [186, 78, 24],
+export type MeshEngineHandle = {
+  setSignal: (next: MeshSignalId) => void;
+  setReducedMotion: (next: boolean) => void;
+  refreshPalette: () => void;
+  destroy: () => void;
 };
 
 interface MeshEngineOptions {
@@ -132,7 +121,7 @@ export function createMeshEngine({
     return {
       setSignal: () => {},
       setReducedMotion: () => {},
-      redrawStatic: () => {},
+      refreshPalette: () => {},
       destroy: () => {},
     };
   }
@@ -448,7 +437,7 @@ export function createMeshEngine({
       isReducedMotion = next;
       startLoop();
     },
-    redrawStatic() {
+    refreshPalette() {
       syncPaletteTargets(isReducedMotion);
       if (isReducedMotion) {
         drawFrame(STATIC_PREVIEW_TIME, 0.016, true);

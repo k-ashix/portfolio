@@ -100,6 +100,7 @@ export function mountHoverField(
   let visible = true;
   let themeDirty = false;
   let destroyed = false;
+  let pointerListening = false;
   let dprQuery: MediaQueryList | null = null;
   const trail: TrailPoint[] = [];
 
@@ -108,6 +109,22 @@ export function mountHoverField(
 
   function isInteractive(): boolean {
     return width >= 1024 && fineHover.matches && !reducedMotion.matches;
+  }
+
+  function syncPointerListener() {
+    const shouldListen = !destroyed && isInteractive();
+    if (shouldListen && !pointerListening) {
+      window.addEventListener("pointermove", onPointerMove, {
+        capture: true,
+        passive: true,
+      });
+      pointerListening = true;
+    } else if (!shouldListen && pointerListening) {
+      window.removeEventListener("pointermove", onPointerMove, {
+        capture: true,
+      });
+      pointerListening = false;
+    }
   }
 
   function cancelFrame() {
@@ -189,6 +206,7 @@ export function mountHoverField(
     if (width <= 0 || height <= 0) {
       svg.style.display = "none";
       canvas.style.display = "none";
+      syncPointerListener();
       return;
     }
 
@@ -255,6 +273,7 @@ export function mountHoverField(
       canvas.style.display = "none";
     }
 
+    syncPointerListener();
     watchDpr();
   }
 
@@ -331,10 +350,6 @@ export function mountHoverField(
     attributeFilter: ["data-theme"],
   });
 
-  window.addEventListener("pointermove", onPointerMove, {
-    capture: true,
-    passive: true,
-  });
   reducedMotion.addEventListener("change", onReducedMotionChange);
   fineHover.addEventListener("change", onReducedMotionChange);
 
@@ -361,9 +376,7 @@ export function mountHoverField(
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       themeObserver.disconnect();
-      window.removeEventListener("pointermove", onPointerMove, {
-        capture: true,
-      });
+      syncPointerListener();
       reducedMotion.removeEventListener("change", onReducedMotionChange);
       fineHover.removeEventListener("change", onReducedMotionChange);
       const context = canvas.getContext("2d");

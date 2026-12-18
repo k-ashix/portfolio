@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { onElementProximityOrIntent } from "@/app/lib/idle-preload";
+import type { MeshEngineHandle } from "./meshEngine";
 import {
-  createMeshEngine,
-  DARK_MESH_PALETTE,
-  LIGHT_MESH_PALETTE,
-} from "./meshEngine";
-import { getNextSignal, type MeshSignalId } from "./meshSignals";
+  getNextSignal,
+  readMeshThemePalette,
+  type MeshSignalId,
+} from "./meshSignals";
 import "./MeshSimulation.css";
 
 export interface MeshSimulationProps {
@@ -17,13 +18,6 @@ export interface MeshSimulationProps {
 
 const DEFAULT_CYCLE_INTERVAL_MS = 10500;
 
-function readThemePalette() {
-  if (typeof document === "undefined") return DARK_MESH_PALETTE;
-  return document.documentElement.dataset.theme === "light"
-    ? LIGHT_MESH_PALETTE
-    : DARK_MESH_PALETTE;
-}
-
 export function MeshSimulation({
   initialSignal = "structure",
   cycleIntervalMs = DEFAULT_CYCLE_INTERVAL_MS,
@@ -32,31 +26,44 @@ export function MeshSimulation({
   const [activeSignal, setActiveSignal] = useState<MeshSignalId>(initialSignal);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
   const [isInView, setIsInView] = useState(false);
+  const [shouldLoadEngine, setShouldLoadEngine] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const engineRef = useRef<ReturnType<typeof createMeshEngine> | null>(null);
+  const engineRef = useRef<MeshEngineHandle | null>(null);
+  const activeSignalRef = useRef<MeshSignalId>(initialSignal);
+
+  useEffect(() => {
+    activeSignalRef.current = activeSignal;
+    engineRef.current?.setSignal(activeSignal);
+  }, [activeSignal]);
+
+  // Load the Three.js mesh engine on first user scroll/navigation intent or
+  // when `#about` approaches the viewport without firing at y = 0.
+  useEffect(() => {
+    if (shouldLoadEngine) return;
+    return onElementProximityOrIntent(
+      canvasRef.current,
+      "50px 0px",
+      () => setShouldLoadEngine(true)
+    );
+  }, [shouldLoadEngine]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !shouldLoadEngine) return;
+
+    let disposed = false;
+    let engine: MeshEngineHandle | null = null;
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    const engine = createMeshEngine({
-      canvas,
-      initialSignal,
-      getPalette: readThemePalette,
-      reducedMotion: motionQuery.matches,
-    });
-    engineRef.current = engine;
-
     const onMotionChange = (e: MediaQueryListEvent) => {
       setIsReducedMotion(e.matches);
-      engine.setReducedMotion(e.matches);
+      engine?.setReducedMotion(e.matches);
     };
     motionQuery.addEventListener("change", onMotionChange);
 
     const themeObserver = new MutationObserver(() => {
-      engine.redrawStatic();
+      engine?.refreshPalette();
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -67,22 +74,33 @@ export function MeshSimulation({
       (entries) => {
         setIsInView(entries[0]?.isIntersecting ?? false);
       },
-      { threshold: 0.05 },
+      { threshold: 0.05 }
     );
     visibilityObserver.observe(canvas);
 
+    void import("./meshEngine")
+      .then(({ createMeshEngine }) => {
+        if (disposed) return;
+
+        engine = createMeshEngine({
+          canvas,
+          initialSignal: activeSignalRef.current,
+          getPalette: readMeshThemePalette,
+          reducedMotion: motionQuery.matches,
+        });
+        engineRef.current = engine;
+      })
+      .catch(() => {});
+
     return () => {
+      disposed = true;
       motionQuery.removeEventListener("change", onMotionChange);
       themeObserver.disconnect();
       visibilityObserver.disconnect();
-      engine.destroy();
+      engine?.destroy();
       engineRef.current = null;
     };
-  }, [initialSignal]);
-
-  useEffect(() => {
-    engineRef.current?.setSignal(activeSignal);
-  }, [activeSignal]);
+  }, [shouldLoadEngine]);
 
   useEffect(() => {
     if (
@@ -102,20 +120,13 @@ export function MeshSimulation({
   }, [cycleIntervalMs, isInView, isReducedMotion]);
 
   return (
-    <div
+    <button
+      type="button"
       className={className ? `mesh-stage ${className}` : "mesh-stage"}
-      role="button"
-      tabIndex={0}
       aria-label="Cycle particle simulation pattern"
       onClick={() => setActiveSignal(getNextSignal)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          setActiveSignal(getNextSignal);
-        }
-      }}
     >
       <canvas ref={canvasRef} className="mesh-canvas" aria-hidden="true" />
-    </div>
+    </button>
   );
 }

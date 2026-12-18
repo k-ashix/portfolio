@@ -1,3 +1,29 @@
+export interface MeshPalette {
+  crestColor: readonly [number, number, number];
+  troughColor: readonly [number, number, number];
+  warmColor: readonly [number, number, number];
+}
+
+export const DARK_MESH_PALETTE: MeshPalette = {
+  // Reference 3-stop palette: cream #f1eee8, sand #bda58d, warm amber #d4743c
+  crestColor: [241, 238, 232],
+  troughColor: [189, 165, 141],
+  warmColor: [212, 116, 60],
+};
+
+export const LIGHT_MESH_PALETTE: MeshPalette = {
+  crestColor: [22, 20, 18],
+  troughColor: [110, 92, 73],
+  warmColor: [186, 78, 24],
+};
+
+export function readMeshThemePalette(): MeshPalette {
+  if (typeof document === "undefined") return DARK_MESH_PALETTE;
+  return document.documentElement.dataset.theme === "light"
+    ? LIGHT_MESH_PALETTE
+    : DARK_MESH_PALETTE;
+}
+
 export type MeshSignalId = "structure" | "ripples" | "constellation";
 
 export const MESH_SIGNAL_ORDER: readonly MeshSignalId[] = [
