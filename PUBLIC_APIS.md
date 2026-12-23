@@ -60,6 +60,10 @@
 - `SheetStack`: Scroll-driven sticky sheet stack container with desktop depth dimming.
 - Public types: `SheetStackProps`, `SheetItem`.
 
+## `@/app/components/SwitchView` (`app/components/SwitchView/index.ts`)
+- `SwitchView`: Two-option view mode switcher (`grid` and `sheet` via `lucide-react` filled `LayoutGridCircles` and filled `GalleryVerticalEnd`) with a gliding surface pill indicator and fill-only `:focus-visible`.
+- Public types: `SwitchViewMode`, `SwitchViewProps`.
+
 ## `@/app/components/TextReveal` (`app/components/TextReveal/index.ts`)
 - `TextReveal`: Scroll-scrubbed or mount-driven `SplitText` color-wave reveal component (used inside `TitleBand`).
 - Public types: `TextRevealElement`, `TextRevealProps`, `TextRevealSplitBy`, `TextRevealTrigger`.

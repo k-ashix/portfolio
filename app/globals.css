@@ -25,8 +25,8 @@
   --theme-btn-focus-bg: light-dark(#7d796e, #696863);
   --theme-selection-bg: light-dark(#c92a00, var(--color-loader-accent));
   --theme-selection-fg: light-dark(var(--color-light-tone), var(--color-black));
-  --theme-reveal-rest: light-dark(#9e3814, #c94e1c);
-  --theme-reveal-heat: light-dark(#c92a00, var(--color-loader-accent));
+  --theme-reveal-rest: light-dark(#b83200, #c94e1c);
+  --theme-reveal-heat: light-dark(#e63800, var(--color-loader-accent));
   --theme-texture-opacity: 0;
   --theme-field-line: light-dark(rgba(0, 0, 0, 0.07), rgba(245, 245, 240, 0.07));
   --theme-field-mark: light-dark(rgba(0, 0, 0, 0.16), rgba(245, 245, 240, 0.16));

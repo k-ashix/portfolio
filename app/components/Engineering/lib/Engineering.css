@@ -20,7 +20,6 @@
 
 .engineering-lead-italic,
 .engineering-headline {
-  transform: translate3d(0, 0, 0);
   text-rendering: geometricPrecision;
 }
 
@@ -83,7 +82,6 @@
 .engineering-project-title,
 .engineering-project-subtitle,
 .engineering-project-tagline {
-  transform: translate3d(0, 0, 0);
   text-rendering: geometricPrecision;
 }
 
@@ -127,3 +125,59 @@
 .engineering-project-bullet {
   color: light-dark(#c92a00, var(--color-loader-accent));
 }
+
+/* --- ENGINEERING GRID VIEW --- */
+
+.engineering-grid-card {
+  background-color: transparent;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.15), rgba(246, 245, 240, 0.15));
+  transition: border-color var(--theme-transition-duration) var(--ease-calm);
+}
+
+.engineering-grid-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--theme-reveal-rest);
+  font-size: clamp(1.75rem, 1.35rem + 1.35vw, 2.5rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.engineering-grid-subtitle {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--theme-reveal-rest);
+  font-size: clamp(1rem, 0.92rem + 0.3vw, 1.2rem);
+  line-height: 1.2;
+}
+
+.engineering-grid-tagline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--theme-reveal-rest);
+  font-size: clamp(1.05rem, 0.9rem + 0.55vw, 1.35rem);
+  line-height: 1.12;
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .engineering-grid-card {
+    transition: none;
+  }
+
+  .engineering-grid-title,
+  .engineering-grid-tagline {
+    color: var(--theme-fg);
+  }
+
+  .engineering-grid-subtitle {
+    color: var(--theme-muted);
+  }
+}
+
+/* --- ENGINEERING GRID VIEW (END) --- */

@@ -251,7 +251,7 @@ export function useTextReveal({
           "--r-s": "0%",
           scale: 1,
           rotation: 0,
-          force3D: true,
+          force3D: false,
         });
 
         if (trigger === "on-mount") {

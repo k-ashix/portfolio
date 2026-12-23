@@ -152,6 +152,21 @@ export function EngineeringReadMore({
           nextTarget = following;
         }
       }
+    } else {
+      const currentCard =
+        anchorRef.current?.closest<HTMLElement>("[data-grid-card]") ?? null;
+      const hostSection = anchorRef.current?.closest("section") ?? null;
+      if (currentCard && hostSection) {
+        const cards = Array.from(
+          hostSection.querySelectorAll<HTMLElement>("[data-grid-card]")
+        );
+        const currentIndex = cards.indexOf(currentCard);
+        if (currentIndex >= 0 && currentIndex + 1 < cards.length) {
+          nextTarget = cards[currentIndex + 1];
+        } else if (hostSection.nextElementSibling instanceof HTMLElement) {
+          nextTarget = hostSection.nextElementSibling;
+        }
+      }
     }
 
     setIsOpen(false);

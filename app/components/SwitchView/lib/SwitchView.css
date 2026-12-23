@@ -1,0 +1,84 @@
+/* --- SWITCH VIEW CONTROLS --- */
+
+.switch-view-group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.switch-view-liquid-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.switch-view-blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background-color: var(--theme-surface);
+  will-change: transform;
+  transition: background-color var(--theme-transition-duration) var(--ease-calm);
+}
+
+.switch-view-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background-color: transparent;
+  color: var(--theme-muted);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    color 240ms var(--ease-calm),
+    background-color 180ms var(--ease-calm);
+}
+
+.switch-view-btn:hover {
+  color: var(--theme-fg);
+}
+
+.switch-view-btn:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.switch-view-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background-color: var(--theme-btn-focus-bg);
+  color: var(--theme-fg);
+  transition-duration: 0ms;
+}
+
+.switch-view-btn[data-active="true"] {
+  color: var(--theme-fg);
+}
+
+.switch-view-btn[data-active="true"]:focus-visible {
+  background-color: var(--theme-btn-focus-bg);
+  color: var(--theme-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-view-blob,
+  .switch-view-btn {
+    transition: none;
+  }
+}
+
+/* --- SWITCH VIEW CONTROLS (END) --- */

@@ -12,6 +12,8 @@ export const ENGINEERING_SPLIT_GRID_CLASS =
 export interface EngineeringSheetFrameProps {
   /** Semantic element (`div` for intro sheet, `article` for project sheets). */
   as?: "div" | "article";
+  /** Optional control slot anchored at the top of the stage above the centered container. */
+  topSlot?: ReactNode;
   children: ReactNode;
 }
 
@@ -22,10 +24,16 @@ export interface EngineeringSheetFrameProps {
  */
 export function EngineeringSheetFrame({
   as: Tag = "div",
+  topSlot,
   children,
 }: EngineeringSheetFrameProps) {
   return (
     <Tag className={ENGINEERING_STAGE_CLASS}>
+      {topSlot && (
+        <div className="relative z-20 mb-6 hidden w-full justify-center md:flex lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-10 lg:mb-0">
+          <div className="lg:pointer-events-auto">{topSlot}</div>
+        </div>
+      )}
       <div className={ENGINEERING_CONTAINER_CLASS}>{children}</div>
     </Tag>
   );
