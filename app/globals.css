@@ -15,10 +15,14 @@
   --theme-muted: light-dark(rgba(0, 0, 0, 0.72), rgba(245, 245, 240, 0.72));
   --theme-surface: light-dark(#e6e4dc, #161616);
   --theme-surface-hover: light-dark(#dad7cd, #222222);
-  --theme-btn-active-bg: light-dark(var(--color-black),
-      var(--color-light-tone));
-  --theme-btn-active-fg: light-dark(var(--color-light-tone),
-      var(--color-black));
+  --theme-btn-active-bg: light-dark(
+    var(--color-black),
+    var(--color-light-tone)
+  );
+  --theme-btn-active-fg: light-dark(
+    var(--color-light-tone),
+    var(--color-black)
+  );
   --theme-btn-active-focus-bg: light-dark(#5e5e59, #8c8a82);
   --theme-btn-inactive-bg: var(--theme-surface);
   --theme-btn-inactive-fg: var(--theme-fg);
@@ -28,8 +32,14 @@
   --theme-reveal-rest: light-dark(#b83200, #c94e1c);
   --theme-reveal-heat: light-dark(#e63800, var(--color-loader-accent));
   --theme-texture-opacity: 0;
-  --theme-field-line: light-dark(rgba(0, 0, 0, 0.07), rgba(245, 245, 240, 0.07));
-  --theme-field-mark: light-dark(rgba(0, 0, 0, 0.16), rgba(245, 245, 240, 0.16));
+  --theme-field-line: light-dark(
+    rgba(0, 0, 0, 0.07),
+    rgba(245, 245, 240, 0.07)
+  );
+  --theme-field-mark: light-dark(
+    rgba(0, 0, 0, 0.16),
+    rgba(245, 245, 240, 0.16)
+  );
   --theme-field-dot-rest: rgba(250, 54, 0, 0.32);
   --theme-field-dot-active: var(--color-loader-accent);
 
@@ -41,7 +51,7 @@
 
   /* Shared easing — keep in sync with app/lib/motion.ts */
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
-  --theme-transition-duration: 0.85s;
+  --theme-transition-duration: 0.5s;
 }
 
 :root[data-theme="light"] {
@@ -77,87 +87,72 @@
   transform: translate3d(0, 0, 0);
 }
 
-:root[data-theme-switching="true"] .paper-texture {
-  transition: opacity var(--theme-transition-duration) var(--ease-calm);
-}
-
 /* --- SHARED SURFACE TEXTURE (END) --- */
 
-/* --- DESKTOP RADIAL VIEW TRANSITION --- */
+/* --- VIEW TRANSITION SHADE CROSSFADE --- */
 
-:root[data-theme-radial="true"]::view-transition-old(root),
-:root[data-theme-radial="true"]::view-transition-new(root) {
-  animation-duration: 780ms;
-  animation-timing-function: var(--ease-calm);
-  animation-fill-mode: both;
-  mix-blend-mode: normal;
+/* Freeze all CSS transitions while capturing and swapping the Shade snapshot. */
+:root[data-theme-switching="true"],
+:root[data-theme-switching="true"] *,
+:root[data-theme-switching="true"] *::before,
+:root[data-theme-switching="true"] *::after {
+  transition: none !important;
+}
+
+::view-transition,
+::view-transition-group(root),
+::view-transition-image-pair(root),
+::view-transition-old(root),
+::view-transition-new(root) {
   pointer-events: none;
 }
 
-:root[data-theme-radial="true"]::view-transition-old(root) {
-  z-index: 1;
-  animation-name: vt-radial-old;
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--theme-transition-duration);
+  animation-timing-function: var(--ease-calm);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
 }
 
-:root[data-theme-radial="true"]::view-transition-new(root) {
-  z-index: 2;
-  animation-name: vt-radial-new;
+::view-transition-old(root) {
+  animation-name: vt-shade-out;
 }
 
-@keyframes vt-radial-old {
-  0% {
-    filter: blur(0px);
+::view-transition-new(root) {
+  animation-name: vt-shade-in;
+}
+
+@keyframes vt-shade-out {
+  from {
     opacity: 1;
   }
 
-  100% {
-    filter: blur(6px);
-    opacity: 0.92;
+  to {
+    opacity: 0;
   }
 }
 
-@keyframes vt-radial-new {
-  0% {
-    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
-    filter: blur(8px);
+@keyframes vt-shade-in {
+  from {
+    opacity: 0;
   }
 
-  45% {
-    filter: blur(2.5px);
-  }
-
-  100% {
-    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
-    filter: blur(0px);
+  to {
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  :root[data-theme-radial="true"]::view-transition-old(root),
-  :root[data-theme-radial="true"]::view-transition-new(root) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
     animation: none !important;
   }
 }
 
-/* --- DESKTOP RADIAL VIEW TRANSITION (END) --- */
+/* --- VIEW TRANSITION SHADE CROSSFADE (END) --- */
 
-/* --- COORDINATED SHADE TRANSITION --- */
-
-:root[data-theme-switching="true"],
-:root[data-theme-switching="true"] body,
-:root[data-theme-switching="true"] .about-section,
-:root[data-theme-switching="true"] .engineering-section,
-:root[data-theme-switching="true"] .sheet-stack-surface,
-:root[data-theme-switching="true"] .title-band,
-:root[data-theme-switching="true"] .cover-sheet-panel,
-:root[data-theme-switching="true"] .ss-immersion-track,
-:root[data-theme-switching="true"] .ss-backdrop-light {
-  transition:
-    background-color var(--theme-transition-duration) var(--ease-calm),
-    color var(--theme-transition-duration) var(--ease-calm),
-    border-color var(--theme-transition-duration) var(--ease-calm);
-}
+/* --- REVEAL COLOR TOKENS --- */
 
 .reveal-color-unit {
   --r-h: 0%;
@@ -183,74 +178,7 @@
   --r-ink: var(--theme-reveal-heat);
 }
 
-:root[data-theme-switching="true"] .reveal-color-unit,
-:root[data-theme-switching="true"] .text-reveal-unit,
-:root[data-theme-switching="true"] .about-subtext,
-:root[data-theme-switching="true"] .about-since,
-:root[data-theme-switching="true"] .about-since-year,
-:root[data-theme-switching="true"] .engineering-eyebrow,
-:root[data-theme-switching="true"] .engineering-project-eyebrow,
-:root[data-theme-switching="true"] .story-fg,
-:root[data-theme-switching="true"] .story-muted,
-:root[data-theme-switching="true"] .story-accent,
-:root[data-theme-switching="true"] .story-tan {
-  transition: color var(--theme-transition-duration) var(--ease-calm);
-}
-
-:root[data-theme-switching="true"] .about-contributions-surface,
-:root[data-theme-switching="true"] .about-contributions-divider,
-:root[data-theme-switching="true"] .about-contrib-cell,
-:root[data-theme-switching="true"] .story-divider,
-:root[data-theme-switching="true"] .navbar-frame,
-:root[data-theme-switching="true"] .navbar-cell-divider,
-:root[data-theme-switching="true"] .navbar-dropdown-panel {
-  transition:
-    background-color var(--theme-transition-duration) var(--ease-calm),
-    border-color var(--theme-transition-duration) var(--ease-calm);
-}
-
-:root[data-theme-switching="true"] .navbar-brand,
-:root[data-theme-switching="true"] .navbar-status {
-  transition: color var(--theme-transition-duration) var(--ease-calm);
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .paper-texture,
-  :root[data-theme-switching="true"],
-  :root[data-theme-switching="true"] body,
-  :root[data-theme-switching="true"] .about-section,
-  :root[data-theme-switching="true"] .engineering-section,
-  :root[data-theme-switching="true"] .sheet-stack-surface,
-  :root[data-theme-switching="true"] .title-band,
-  :root[data-theme-switching="true"] .cover-sheet-panel,
-  :root[data-theme-switching="true"] .ss-immersion-track,
-  :root[data-theme-switching="true"] .ss-backdrop-light,
-  :root[data-theme-switching="true"] .reveal-color-unit,
-  :root[data-theme-switching="true"] .text-reveal-unit,
-  :root[data-theme-switching="true"] .about-subtext,
-  :root[data-theme-switching="true"] .about-since,
-  :root[data-theme-switching="true"] .about-since-year,
-  :root[data-theme-switching="true"] .engineering-eyebrow,
-  :root[data-theme-switching="true"] .engineering-project-eyebrow,
-  :root[data-theme-switching="true"] .story-fg,
-  :root[data-theme-switching="true"] .story-muted,
-  :root[data-theme-switching="true"] .story-accent,
-  :root[data-theme-switching="true"] .story-tan,
-  :root[data-theme-switching="true"] .about-contributions-surface,
-  :root[data-theme-switching="true"] .about-contributions-divider,
-  :root[data-theme-switching="true"] .about-contrib-cell,
-  :root[data-theme-switching="true"] .story-divider,
-  :root[data-theme-switching="true"] .navbar-frame,
-  :root[data-theme-switching="true"] .navbar-cell-divider,
-  :root[data-theme-switching="true"] .navbar-dropdown-panel,
-  :root[data-theme-switching="true"] .navbar-brand,
-  :root[data-theme-switching="true"] .navbar-status {
-    transition: none !important;
-  }
-}
-
-/* --- COORDINATED SHADE TRANSITION (END) --- */
+/* --- REVEAL COLOR TOKENS (END) --- */
 
 /* --- BASE LAYOUT --- */
 

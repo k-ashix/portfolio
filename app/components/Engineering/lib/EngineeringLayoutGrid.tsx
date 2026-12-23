@@ -13,7 +13,9 @@ export interface EngineeringLayoutGridProps {
  * `bullets`, `CTA`) so sibling cards align on identical baselines without the
  * right-hand preview frame.
  */
-export function EngineeringLayoutGrid({ projects }: EngineeringLayoutGridProps) {
+export function EngineeringLayoutGrid({
+  projects,
+}: EngineeringLayoutGridProps) {
   return (
     <div
       role="region"
@@ -24,6 +26,7 @@ export function EngineeringLayoutGrid({ projects }: EngineeringLayoutGridProps) 
         {projects.map((project) => (
           <article
             key={project.id}
+            id={project.id}
             data-grid-card=""
             data-engineering-project-copy=""
             className="engineering-grid-card row-span-5 mb-4 grid min-w-0 grid-rows-subgrid gap-y-0 p-5 sm:p-6 lg:mb-6"

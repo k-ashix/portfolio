@@ -151,7 +151,6 @@ export function EngineeringMotion({
             heatDuration: 0.28,
             settleDuration: 0.34,
             invalidateOnRefresh: true,
-            force3D: false,
           });
         }
         for (const group of projectGroups) {
@@ -168,7 +167,6 @@ export function EngineeringMotion({
             heatDuration: 0.28,
             settleDuration: 0.34,
             invalidateOnRefresh: true,
-            force3D: false,
           });
         }
       }, root);
@@ -182,33 +180,37 @@ export function EngineeringMotion({
       };
     }
 
-    const cancelProximity = onElementProximityOrIntent(root, "120px 0px", async () => {
-      const [
-        { default: gsapLib },
-        { ScrollTrigger },
-        { SplitText },
-        { buildSplitColorWave },
-      ] = await Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-        import("gsap/SplitText"),
-        import("@/app/lib/split-wave"),
-      ]);
-      if (disposed) return;
+    const cancelProximity = onElementProximityOrIntent(
+      root,
+      "120px 0px",
+      async () => {
+        const [
+          { default: gsapLib },
+          { ScrollTrigger },
+          { SplitText },
+          { buildSplitColorWave },
+        ] = await Promise.all([
+          import("gsap"),
+          import("gsap/ScrollTrigger"),
+          import("gsap/SplitText"),
+          import("@/app/lib/split-wave"),
+        ]);
+        if (disposed) return;
 
-      gsapLib.registerPlugin(ScrollTrigger, SplitText);
-      await document.fonts.ready;
-      if (disposed) return;
+        gsapLib.registerPlugin(ScrollTrigger, SplitText);
+        await document.fonts.ready;
+        if (disposed) return;
 
-      const mods: LoadedGsapModules = {
-        gsapLib,
-        ScrollTrigger,
-        SplitText,
-        buildSplitColorWave,
-      };
-      modulesRef.current = mods;
-      mountReveals(mods);
-    });
+        const mods: LoadedGsapModules = {
+          gsapLib,
+          ScrollTrigger,
+          SplitText,
+          buildSplitColorWave,
+        };
+        modulesRef.current = mods;
+        mountReveals(mods);
+      }
+    );
 
     return () => {
       disposed = true;

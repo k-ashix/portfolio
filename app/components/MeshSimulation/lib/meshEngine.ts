@@ -438,9 +438,11 @@ export function createMeshEngine({
       startLoop();
     },
     refreshPalette() {
-      syncPaletteTargets(isReducedMotion);
+      syncPaletteTargets(true);
       if (isReducedMotion) {
         drawFrame(STATIC_PREVIEW_TIME, 0.016, true);
+      } else if (isVisible) {
+        renderer.render(scene, camera);
       }
     },
     destroy() {

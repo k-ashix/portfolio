@@ -10,7 +10,6 @@ export interface SplitColorWaveOptions {
   heatDuration: number;
   settleDuration: number;
   invalidateOnRefresh?: boolean;
-  force3D?: boolean;
 }
 
 /**
@@ -27,12 +26,10 @@ export function buildSplitColorWave({
   heatDuration,
   settleDuration,
   invalidateOnRefresh = false,
-  force3D = false,
 }: SplitColorWaveOptions): gsap.core.Timeline {
   gsap.set(targets, {
     "--r-h": "0%",
     "--r-s": "0%",
-    ...(force3D ? { force3D: true } : {}),
   });
 
   const tl = gsap.timeline({

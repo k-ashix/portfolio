@@ -1,5 +1,10 @@
 import Image from "next/image";
 import type { ContributionItem } from "./aboutData";
+import {
+  ContributionAnchorLink,
+  SelfContributionCell,
+  UpcomingContributionCell,
+} from "./ContributionCell";
 
 interface ContributionsStripProps {
   label: string;
@@ -46,15 +51,33 @@ export function ContributionsStrip({ label, items }: ContributionsStripProps) {
               key={item.id}
               className="about-contrib-cell flex min-h-[3.25rem] md:min-h-[3.75rem] lg:min-h-[4rem] items-center justify-center"
             >
-              {item.href ? (
-                <a
-                  href={item.href}
-                  target={isExternal ? "_blank" : undefined}
-                  rel={isExternal ? "noopener noreferrer" : undefined}
-                  className="about-contrib-link flex h-full w-full items-center justify-center gap-2 px-3 py-3 text-sm font-medium tracking-[0.01em] no-underline"
-                >
-                  <ContributionContent item={item} />
-                </a>
+              {item.behavior === "upcoming" ? (
+                <UpcomingContributionCell
+                  revealLabel={item.revealLabel ?? "Soon"}
+                />
+              ) : item.behavior === "self" ? (
+                <SelfContributionCell
+                  label={item.label}
+                  feedbackLabel={item.feedbackLabel ?? "Already here"}
+                />
+              ) : item.href ? (
+                isExternal || !item.href.startsWith("#") ? (
+                  <a
+                    href={item.href}
+                    target={isExternal ? "_blank" : undefined}
+                    rel={isExternal ? "noopener noreferrer" : undefined}
+                    className="about-contrib-link flex h-full w-full items-center justify-center gap-2 px-3 py-3 text-sm font-medium tracking-[0.01em] no-underline"
+                  >
+                    <ContributionContent item={item} />
+                  </a>
+                ) : (
+                  <ContributionAnchorLink
+                    href={item.href}
+                    className="about-contrib-link flex h-full w-full items-center justify-center gap-2 px-3 py-3 text-sm font-medium tracking-[0.01em] no-underline"
+                  >
+                    <ContributionContent item={item} />
+                  </ContributionAnchorLink>
+                )
               ) : (
                 <span className="about-contrib-link flex h-full w-full items-center justify-center gap-2 px-3 py-3 text-sm font-medium tracking-[0.01em]">
                   <ContributionContent item={item} />

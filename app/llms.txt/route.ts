@@ -24,10 +24,14 @@ export async function GET() {
     `- Showcase (${basePrefix}/): Scroll-driven 3D headset-to-sphere interactive showcase`,
     "",
     "## Featured Engineering Work",
-    ...SITE_SEO.projects.map(
-      (project) =>
-        `- **${project.name}** (${project.category}): ${project.description} [GitHub](${project.codeRepository}) | [Release](${project.downloadUrl})`
-    ),
+    ...SITE_SEO.projects.map((project) => {
+      const links = [
+        project.codeRepository ? `[GitHub](${project.codeRepository})` : null,
+        project.downloadUrl ? `[Release](${project.downloadUrl})` : null,
+      ].filter((value): value is string => value !== null);
+      const suffix = links.length > 0 ? ` ${links.join(" | ")}` : "";
+      return `- **${project.name}** (${project.category}): ${project.description}${suffix}`;
+    }),
     "",
     "## Profiles",
     `- GitHub: https://github.com/k-ashix`,

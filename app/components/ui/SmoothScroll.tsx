@@ -19,7 +19,12 @@ export interface SmoothScrollController {
   /** Smoothly scroll the document to a target element or Y offset, falling back to native scroll under reduced motion. */
   scrollTo: (
     target: HTMLElement | number | string,
-    options?: { offset?: number; duration?: number; immediate?: boolean }
+    options?: {
+      offset?: number;
+      duration?: number;
+      immediate?: boolean;
+      easing?: (t: number) => number;
+    }
   ) => void;
 }
 
@@ -61,39 +66,41 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
         import("lenis"),
         import("gsap"),
         import("gsap/ScrollTrigger"),
-      ]).then(([{ default: LenisCtor }, { default: gsap }, { ScrollTrigger }]) => {
-        if (disposed) return null;
+      ]).then(
+        ([{ default: LenisCtor }, { default: gsap }, { ScrollTrigger }]) => {
+          if (disposed) return null;
 
-        gsap.registerPlugin(ScrollTrigger);
-        ScrollTrigger.config({ ignoreMobileResize: true });
+          gsap.registerPlugin(ScrollTrigger);
+          ScrollTrigger.config({ ignoreMobileResize: true });
 
-        const lenis = new LenisCtor({
-          autoRaf: false,
-          duration: 0.85,
-          easing: (t) => 1 - Math.pow(1 - t, 4),
-          wheelMultiplier: 0.9,
-          smoothWheel: true,
-        });
+          const lenis = new LenisCtor({
+            autoRaf: false,
+            duration: 0.85,
+            easing: (t) => 1 - Math.pow(1 - t, 4),
+            wheelMultiplier: 0.9,
+            smoothWheel: true,
+          });
 
-        lenisRef.current = lenis;
-        lenis.on("scroll", ScrollTrigger.update);
+          lenisRef.current = lenis;
+          lenis.on("scroll", ScrollTrigger.update);
 
-        const tick = (time: number) => {
-          lenis.raf(time * 1000);
-        };
+          const tick = (time: number) => {
+            lenis.raf(time * 1000);
+          };
 
-        // 2nd arg `once = false`, 3rd arg `prioritize = true` so Lenis updates before ScrollTrigger.
-        gsap.ticker.add(tick, false, true);
-        gsap.ticker.lagSmoothing(0);
+          // 2nd arg `once = false`, 3rd arg `prioritize = true` so Lenis updates before ScrollTrigger.
+          gsap.ticker.add(tick, false, true);
+          gsap.ticker.lagSmoothing(0);
 
-        teardownLenis = () => {
-          gsap.ticker.remove(tick);
-          lenis.destroy();
-          lenisRef.current = null;
-        };
+          teardownLenis = () => {
+            gsap.ticker.remove(tick);
+            lenis.destroy();
+            lenisRef.current = null;
+          };
 
-        return lenis;
-      });
+          return lenis;
+        }
+      );
 
       return initPromise;
     };
@@ -104,7 +111,10 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
 
     const timerId = window.setTimeout(onIntent, 1800);
     window.addEventListener("wheel", onIntent, { once: true, passive: true });
-    window.addEventListener("touchmove", onIntent, { once: true, passive: true });
+    window.addEventListener("touchmove", onIntent, {
+      once: true,
+      passive: true,
+    });
     window.addEventListener("scroll", onIntent, { once: true, passive: true });
     window.addEventListener("keydown", onIntent, { once: true, passive: true });
 
@@ -142,17 +152,22 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
           offset: options?.offset ?? 0,
           duration: options?.duration,
           immediate: options?.immediate,
+          easing: options?.easing,
         });
         return;
       }
 
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && ensureInitRef.current) {
+      if (
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        ensureInitRef.current
+      ) {
         void ensureInitRef.current().then((readyLenis) => {
           if (readyLenis) {
             readyLenis.scrollTo(target, {
               offset: options?.offset ?? 0,
               duration: options?.duration,
               immediate: options?.immediate,
+              easing: options?.easing,
             });
           }
         });

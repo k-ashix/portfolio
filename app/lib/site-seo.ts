@@ -11,6 +11,50 @@ export function getSiteUrl(): string | undefined {
   return raw.replace(/\/+$/, "");
 }
 
+export interface SiteProject {
+  name: string;
+  category: string;
+  description: string;
+  codeRepository?: string;
+  downloadUrl?: string;
+  programmingLanguage: readonly string[];
+}
+
+export const SITE_PROJECTS: readonly SiteProject[] = [
+  {
+    name: "Edu Babu",
+    category: "Mobile Education Application",
+    description:
+      "Offline-first rural Indian education platform with multi-language support, textbook audio narration, and low-connectivity resilience.",
+    codeRepository: "https://github.com/k-ashix/edu-babu",
+    downloadUrl: "https://github.com/k-ashix/edu-babu/tree/main/releases",
+    programmingLanguage: ["React Native", "TypeScript"],
+  },
+  {
+    name: "Blend X",
+    category: "Studio Management System",
+    description:
+      "Server-side studio operations platform with PostgreSQL, Google Workspace integration, MFA, RBAC, ledger, orders, and Telegram bot automation.",
+    programmingLanguage: ["TypeScript", "PostgreSQL"],
+  },
+  {
+    name: "Be Note",
+    category: "Voice Notes Application",
+    description:
+      "On-device, offline-capable voice-only note transcription supporting multiple Indian languages.",
+    programmingLanguage: ["TypeScript"],
+  },
+  {
+    name: "Windhawk Mods",
+    category: "Windows Desktop Customization",
+    description:
+      "Event-driven C++ Windows system mods (including automated Temp & Recycle Bin cleanup) merged upstream with 150+ users.",
+    codeRepository: "https://github.com/k-ashix/ashix-windhawk-mods",
+    downloadUrl: "https://windhawk.net/mods",
+    programmingLanguage: ["C++", "Windows API"],
+  },
+];
+
 export const SITE_SEO = {
   brand: "ASHISH",
   name: "ASHISH",
@@ -38,6 +82,8 @@ export const SITE_SEO = {
     "Three.js",
     "GSAP",
     "Edu Babu",
+    "Blend X",
+    "Be Note",
     "Windhawk Mods",
   ],
   sameAs: [
@@ -46,26 +92,7 @@ export const SITE_SEO = {
     "https://x.com/k_ashix",
     "https://www.instagram.com/k.ashix/",
   ],
-  projects: [
-    {
-      name: "Edu Babu",
-      category: "Mobile Education Application",
-      description:
-        "Offline-first rural Indian education platform with multi-language support, textbook audio narration, and low-connectivity resilience.",
-      codeRepository: "https://github.com/k-ashix/edu-babu",
-      downloadUrl: "https://github.com/k-ashix/edu-babu/tree/main/releases",
-      programmingLanguage: ["React Native", "TypeScript"],
-    },
-    {
-      name: "Windhawk Mods",
-      category: "Windows Desktop Customization",
-      description:
-        "Event-driven C++ Windows system mods (including automated Temp & Recycle Bin cleanup) merged upstream with 150+ users.",
-      codeRepository: "https://github.com/k-ashix/ashix-windhawk-mods",
-      downloadUrl: "https://windhawk.net/mods",
-      programmingLanguage: ["C++", "Windows API"],
-    },
-  ],
+  projects: SITE_PROJECTS,
 } as const;
 
 export function buildStructuredData() {
@@ -120,12 +147,16 @@ export function buildStructuredData() {
       },
       ...SITE_SEO.projects.map((project, index) => ({
         "@type": "SoftwareSourceCode",
-        "@id": siteUrl ? `${siteUrl}/#project-${index + 1}` : `#project-${index + 1}`,
+        "@id": siteUrl
+          ? `${siteUrl}/#project-${index + 1}`
+          : `#project-${index + 1}`,
         name: project.name,
         description: project.description,
         applicationCategory: project.category,
-        codeRepository: project.codeRepository,
-        url: project.downloadUrl,
+        ...(project.codeRepository
+          ? { codeRepository: project.codeRepository }
+          : {}),
+        ...(project.downloadUrl ? { url: project.downloadUrl } : {}),
         programmingLanguage: [...project.programmingLanguage],
         author: { "@id": personId },
       })),

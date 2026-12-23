@@ -46,7 +46,7 @@
 }
 
 @media (min-width: 1024px) {
-  .about-contrib-cell+.about-contrib-cell {
+  .about-contrib-cell + .about-contrib-cell {
     border-left: 1px solid var(--contrib-border);
   }
 }
@@ -154,10 +154,63 @@
   background-color: var(--theme-btn-focus-bg);
 }
 
+.about-contrib-soon {
+  display: inline-block;
+  color: var(--theme-muted);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 450ms var(--ease-calm),
+    transform 450ms var(--ease-calm);
+}
+
+.about-contrib-soon[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 320ms var(--ease-calm),
+    transform 320ms var(--ease-calm);
+}
+
+.about-contrib-swap {
+  display: grid;
+  place-items: center;
+}
+
+.about-contrib-swap-layer {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 260ms var(--ease-calm),
+    transform 260ms var(--ease-calm);
+}
+
+.about-contrib-swap-layer[data-active="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.about-contrib-swap-feedback {
+  color: var(--theme-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-contrib-soon,
+  .about-contrib-swap-layer {
+    transform: none;
+    transition: opacity 180ms linear;
+  }
+
+  .about-contrib-soon[data-visible="true"] {
+    transform: none;
+    transition: opacity 180ms linear;
+  }
+}
+
 /* --- ABOUT SECTION LAYER & SURFACE STYLES (END) --- */
 
 @media (prefers-reduced-motion: reduce) {
-
   [data-about-media],
   [data-about-since],
   [data-about-contributions] {

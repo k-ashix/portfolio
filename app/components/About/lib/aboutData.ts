@@ -2,6 +2,9 @@ export interface ContributionItem {
   id: string;
   label: string;
   href?: string;
+  behavior?: "upcoming" | "self";
+  revealLabel?: string;
+  feedbackLabel?: string;
   image?: {
     src: string;
     alt: string;
@@ -36,12 +39,32 @@ export const DEFAULT_ABOUT_COPY: AboutCopy = {
 };
 
 export const DEFAULT_CONTRIBUTIONS: readonly ContributionItem[] = [
-  { id: "project-1", label: "Project_1" },
-  { id: "project-2", label: "Project_2" },
-  { id: "project-3", label: "Project_3" },
-  { id: "project-4", label: "Project_4" },
-  { id: "project-5", label: "Project_5" },
-  { id: "project-6", label: "Project_6" },
-  { id: "project-7", label: "Project_7" },
-  { id: "project-8", label: "Project_8" },
+  { id: "edu-babu", label: "Edu Babu", href: "#edu-babu" },
+  { id: "blend-x", label: "Blend X", href: "#blend-x" },
+  { id: "be-note", label: "Be Note", href: "#be-note" },
+  { id: "open-source", label: "Open-Source", href: "#windhawk" },
+  {
+    id: "upcoming-1",
+    label: "",
+    behavior: "upcoming",
+    revealLabel: "Soon",
+  },
+  {
+    id: "upcoming-2",
+    label: "",
+    behavior: "upcoming",
+    revealLabel: "Soon",
+  },
+  {
+    id: "upcoming-3",
+    label: "",
+    behavior: "upcoming",
+    revealLabel: "Soon",
+  },
+  {
+    id: "portfolio",
+    label: "Portfolio",
+    behavior: "self",
+    feedbackLabel: "Already here",
+  },
 ];

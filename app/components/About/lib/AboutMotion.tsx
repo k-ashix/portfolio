@@ -38,127 +38,132 @@ export function AboutMotion({
       splits = [];
     };
 
-    const cancelProximity = onElementProximityOrIntent(root, "120px 0px", async () => {
-      const [
-        { default: gsapLib },
-        { ScrollTrigger },
-        { SplitText },
-        { buildSplitColorWave },
-      ] = await Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-        import("gsap/SplitText"),
-        import("@/app/lib/split-wave"),
-      ]);
-      if (disposed) return;
+    const cancelProximity = onElementProximityOrIntent(
+      root,
+      "120px 0px",
+      async () => {
+        const [
+          { default: gsapLib },
+          { ScrollTrigger },
+          { SplitText },
+          { buildSplitColorWave },
+        ] = await Promise.all([
+          import("gsap"),
+          import("gsap/ScrollTrigger"),
+          import("gsap/SplitText"),
+          import("@/app/lib/split-wave"),
+        ]);
+        if (disposed) return;
 
-      gsapLib.registerPlugin(ScrollTrigger, SplitText);
+        gsapLib.registerPlugin(ScrollTrigger, SplitText);
 
-      sectionCtx = gsapLib.context(() => {
-        const stage = root.querySelector("[data-about-stage]");
-        const media = root.querySelector("[data-about-media]");
-        const since = root.querySelector("[data-about-since]");
-        const contributions = root.querySelector("[data-about-contributions]");
-
-        if (stage && media) {
-          gsapLib.fromTo(
-            media,
-            { scale: 0.97, opacity: 0.75 },
-            {
-              scale: 1,
-              opacity: 1,
-              ease: "none",
-              force3D: true,
-              scrollTrigger: {
-                trigger: stage,
-                start: "top 95%",
-                end: "top 45%",
-                scrub: 0.08,
-              },
-            }
+        sectionCtx = gsapLib.context(() => {
+          const stage = root.querySelector("[data-about-stage]");
+          const media = root.querySelector("[data-about-media]");
+          const since = root.querySelector("[data-about-since]");
+          const contributions = root.querySelector(
+            "[data-about-contributions]"
           );
-        }
 
-        if (stage && since) {
-          gsapLib.fromTo(
-            since,
-            { y: 12 },
-            {
-              y: 0,
-              ease: "none",
-              force3D: true,
-              scrollTrigger: {
-                trigger: stage,
-                start: "top 85%",
-                end: "top 42%",
-                scrub: 0.08,
-              },
-            }
-          );
-        }
+          if (stage && media) {
+            gsapLib.fromTo(
+              media,
+              { scale: 0.97, opacity: 0.75 },
+              {
+                scale: 1,
+                opacity: 1,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: stage,
+                  start: "top 95%",
+                  end: "top 45%",
+                  scrub: 0.08,
+                },
+              }
+            );
+          }
 
-        if (contributions) {
-          gsapLib.fromTo(
-            contributions,
-            { y: 16 },
-            {
-              y: 0,
-              ease: "none",
-              force3D: true,
-              scrollTrigger: {
-                trigger: contributions,
-                start: "top 95%",
-                end: "top 62%",
-                scrub: 0.08,
-              },
-            }
-          );
-        }
-      }, root);
+          if (stage && since) {
+            gsapLib.fromTo(
+              since,
+              { y: 12 },
+              {
+                y: 0,
+                ease: "none",
+                force3D: false,
+                scrollTrigger: {
+                  trigger: stage,
+                  start: "top 85%",
+                  end: "top 42%",
+                  scrub: 0.08,
+                },
+              }
+            );
+          }
 
-      await document.fonts.ready;
-      if (disposed) return;
+          if (contributions) {
+            gsapLib.fromTo(
+              contributions,
+              { y: 16 },
+              {
+                y: 0,
+                ease: "none",
+                force3D: false,
+                scrollTrigger: {
+                  trigger: contributions,
+                  start: "top 95%",
+                  end: "top 62%",
+                  scrub: 0.08,
+                },
+              }
+            );
+          }
+        }, root);
 
-      teardownHeadline();
-      const copyBlock = root.querySelector<HTMLElement>("[data-about-copy]");
-      const lines = Array.from(
-        root.querySelectorAll<HTMLElement>("[data-about-headline-line]")
-      );
-      if (!copyBlock || !lines.length) return;
+        await document.fonts.ready;
+        if (disposed) return;
 
-      const wordEls: HTMLElement[] = [];
-      for (const line of lines) {
-        const split = new SplitText(line, {
-          type: "words",
-          wordsClass: "reveal-color-unit",
-          aria: "none",
-        });
-        splits.push(split);
-        for (const word of split.words as HTMLElement[]) {
-          wordEls.push(word);
-        }
-      }
-
-      if (!wordEls.length) {
         teardownHeadline();
-        return;
-      }
+        const copyBlock = root.querySelector<HTMLElement>("[data-about-copy]");
+        const lines = Array.from(
+          root.querySelectorAll<HTMLElement>("[data-about-headline-line]")
+        );
+        if (!copyBlock || !lines.length) return;
 
-      // Slow, cinematic sequential wave across Line 1 -> Line 2 -> Line 3.
-      headlineCtx = gsapLib.context(() => {
-        buildSplitColorWave({
-          trigger: copyBlock,
-          targets: wordEls,
-          start: "top 95%",
-          end: "bottom 20%",
-          scrub: 0.14,
-          stagger: 0.28,
-          heatDuration: 0.42,
-          settleDuration: 0.48,
-          force3D: true,
-        });
-      }, copyBlock);
-    });
+        const wordEls: HTMLElement[] = [];
+        for (const line of lines) {
+          const split = new SplitText(line, {
+            type: "words",
+            wordsClass: "reveal-color-unit",
+            aria: "none",
+          });
+          splits.push(split);
+          for (const word of split.words as HTMLElement[]) {
+            wordEls.push(word);
+          }
+        }
+
+        if (!wordEls.length) {
+          teardownHeadline();
+          return;
+        }
+
+        // Slow, cinematic sequential wave across Line 1 -> Line 2 -> Line 3.
+        headlineCtx = gsapLib.context(() => {
+          buildSplitColorWave({
+            trigger: copyBlock,
+            targets: wordEls,
+            start: "top 95%",
+            end: "bottom 20%",
+            scrub: 0.14,
+            stagger: 0.28,
+            heatDuration: 0.42,
+            settleDuration: 0.48,
+          });
+        }, copyBlock);
+      }
+    );
 
     return () => {
       disposed = true;

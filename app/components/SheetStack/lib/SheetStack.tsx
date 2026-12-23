@@ -71,6 +71,7 @@ export function SheetStack({
         return (
           <div
             key={sheet.id}
+            id={sheet.id}
             data-sheet-slot=""
             data-sheet-index={index}
             className="sheet-stack-slot"
