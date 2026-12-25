@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import { useTheme } from "@/app/context";
+import { revealTheme, useTheme } from "@/app/context";
 import { CALM_EASE } from "@/app/lib/motion";
 import type { CoverSheetSection } from "./types";
 import "./CoverSheetRail.css";
@@ -39,7 +39,7 @@ function ShadeToggleButton({
   return (
     <button
       type="button"
-      onClick={() => setTheme(nextShade)}
+      onClick={(e) => revealTheme(() => setTheme(nextShade), e.currentTarget)}
       aria-label={isDark ? "Switch to Light shade" : "Switch to Dark shade"}
       aria-pressed={isDark}
       className={className}
@@ -142,9 +142,7 @@ export function CoverSheetRail({
     [sections]
   );
 
-  const [activeId, setActiveId] = useState<string | null>(
-    items[0]?.id ?? null
-  );
+  const [activeId, setActiveId] = useState<string | null>(items[0]?.id ?? null);
   const [expanded, setExpanded] = useState(false);
 
   const effectiveActiveId =
@@ -171,9 +169,7 @@ export function CoverSheetRail({
       (entries) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
-          .sort(
-            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top
-          );
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
 
         if (visible[0]) {
           const id = visible[0].target.getAttribute("data-cover-section");

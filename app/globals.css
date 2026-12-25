@@ -89,7 +89,7 @@
 
 /* --- SHARED SURFACE TEXTURE (END) --- */
 
-/* --- VIEW TRANSITION SHADE CROSSFADE --- */
+/* --- VIEW TRANSITION SHADE REVEAL --- */
 
 /* Freeze all CSS transitions while capturing and swapping the Shade snapshot. */
 :root[data-theme-switching="true"],
@@ -109,48 +109,103 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--theme-transition-duration);
-  animation-timing-function: var(--ease-calm);
-  animation-fill-mode: both;
+  animation: none;
   mix-blend-mode: normal;
 }
 
-::view-transition-old(root) {
-  animation-name: vt-shade-out;
+:root[data-theme-reveal="pixel"]::view-transition-new(root) {
+  -webkit-mask-image: url("/pixel-mask-hero.svg");
+  mask-image: url("/pixel-mask-hero.svg");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: var(--theme-pixel-mask-size);
+  mask-size: var(--theme-pixel-mask-size);
+  -webkit-mask-position: var(--theme-pixel-mask-pos);
+  mask-position: var(--theme-pixel-mask-pos);
 }
 
-::view-transition-new(root) {
-  animation-name: vt-shade-in;
+:root[data-theme-reveal="pixel"][data-theme-reveal-dir="rtl"]::view-transition-new(
+    root
+  ) {
+  -webkit-mask-image: url("/pixel-mask-hero-rtl.svg");
+  mask-image: url("/pixel-mask-hero-rtl.svg");
 }
 
-@keyframes vt-shade-out {
-  from {
+/* Isolate Hero portrait, name, and Shade controls above the background pixel wipe. */
+:root[data-theme-reveal="pixel"] .hero-foreground-layer {
+  view-transition-name: hero-foreground;
+}
+
+::view-transition-group(hero-foreground) {
+  z-index: 2;
+  animation: none;
+  pointer-events: none;
+}
+
+::view-transition-old(hero-foreground),
+::view-transition-new(hero-foreground) {
+  animation-duration: 640ms;
+  animation-delay: 140ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+
+::view-transition-old(hero-foreground) {
+  animation-name: vt-hero-fg-out;
+}
+
+::view-transition-new(hero-foreground) {
+  animation-name: vt-hero-fg-in;
+}
+
+@keyframes vt-hero-fg-out {
+  0% {
     opacity: 1;
+    filter: blur(0px);
+    transform: scale(1);
   }
 
-  to {
+  50% {
+    opacity: 0.45;
+    filter: blur(1.2px);
+  }
+
+  100% {
     opacity: 0;
+    filter: blur(1.5px);
+    transform: scale(0.994);
   }
 }
 
-@keyframes vt-shade-in {
-  from {
+@keyframes vt-hero-fg-in {
+  0% {
     opacity: 0;
+    filter: blur(1.5px);
+    transform: scale(0.994);
   }
 
-  to {
+  50% {
+    opacity: 0.55;
+    filter: blur(1.2px);
+  }
+
+  100% {
     opacity: 1;
+    filter: blur(0px);
+    transform: scale(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-old(hero-foreground),
+  ::view-transition-new(hero-foreground) {
     animation: none !important;
   }
 }
 
-/* --- VIEW TRANSITION SHADE CROSSFADE (END) --- */
+/* --- VIEW TRANSITION SHADE REVEAL (END) --- */
 
 /* --- REVEAL COLOR TOKENS --- */
 

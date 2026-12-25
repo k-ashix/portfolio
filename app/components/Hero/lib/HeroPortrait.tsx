@@ -54,7 +54,7 @@ export function HeroPortrait({ name }: HeroPortraitProps) {
   // Defer background fetch/decode of the inactive Shade portrait until user
   // intent or an idle window after reveal so LCP runs uncontested.
   useEffect(() => {
-    if (!isRevealing || shouldPreloadInactive) return;
+    if (shouldPreloadInactive) return;
     let done = false;
     const warm = () => {
       if (done) return;
@@ -62,7 +62,7 @@ export function HeroPortrait({ name }: HeroPortraitProps) {
       cleanup();
       setShouldPreloadInactive(true);
     };
-    const timerId = window.setTimeout(warm, 4500);
+    const timerId = isRevealing ? window.setTimeout(warm, 4500) : null;
     const heroRoot = stackRef.current?.closest(".hero-root");
     heroRoot?.addEventListener("pointerenter", warm, {
       once: true,
@@ -70,7 +70,7 @@ export function HeroPortrait({ name }: HeroPortraitProps) {
     });
     heroRoot?.addEventListener("focusin", warm, { once: true });
     const cleanup = () => {
-      window.clearTimeout(timerId);
+      if (timerId !== null) window.clearTimeout(timerId);
       heroRoot?.removeEventListener("pointerenter", warm);
       heroRoot?.removeEventListener("focusin", warm);
     };

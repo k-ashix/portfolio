@@ -6,11 +6,10 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useSyncExternalStore,
 } from "react";
 import type { ReactNode } from "react";
-import { flushSync } from "react-dom";
+import { cancelActiveThemeReveal } from "@/app/context/revealTheme";
 
 // --- PUBLIC TYPES ---
 
@@ -30,18 +29,6 @@ export interface ThemeProviderProps {
 
 const STORAGE_KEY = "portfolio-theme";
 const THEME_EVENT = "portfolio-theme-change";
-
-interface ViewTransitionLike {
-  finished: Promise<void>;
-  ready: Promise<void>;
-  skipTransition: () => void;
-}
-
-type DocumentWithViewTransition = Document & {
-  startViewTransition?: (
-    updateCallback: () => void | Promise<void>
-  ) => ViewTransitionLike;
-};
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
@@ -102,83 +89,18 @@ export function ThemeProvider({
     getServerSnapshot
   );
 
-  const switchTokenRef = useRef(0);
-  const activeTransitionRef = useRef<ViewTransitionLike | null>(null);
-
   useEffect(() => {
     syncDocumentTheme(theme);
   }, [theme]);
 
   useEffect(() => {
     return () => {
-      switchTokenRef.current += 1;
-      activeTransitionRef.current?.skipTransition();
-      activeTransitionRef.current = null;
-      delete document.documentElement.dataset.themeSwitching;
+      cancelActiveThemeReveal();
     };
   }, []);
 
   const setTheme = useCallback((shade: ThemeShade) => {
-    const root = document.documentElement;
-    const currentShade = root.dataset.theme;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const startViewTransition = (
-      document as DocumentWithViewTransition
-    ).startViewTransition?.bind(document);
-
-    // Advance token and skip any in-flight transition so older completions
-    // can never end or strip `data-theme-switching` from a newer switch.
-    const token = switchTokenRef.current + 1;
-    switchTokenRef.current = token;
-    if (activeTransitionRef.current) {
-      activeTransitionRef.current.skipTransition();
-      activeTransitionRef.current = null;
-    }
-
-    if (currentShade === shade || reducedMotion || !startViewTransition) {
-      delete root.dataset.themeSwitching;
-      applyThemeState(shade);
-      return;
-    }
-
-    root.dataset.themeSwitching = "true";
-
-    let transition: ViewTransitionLike;
-    try {
-      transition = startViewTransition(async () => {
-        flushSync(() => {
-          applyThemeState(shade);
-        });
-        // Yield one microtask so MutationObservers (hover-field, MeshSimulation)
-        // snap canvas/SVG colors before the new snapshot is captured.
-        await Promise.resolve();
-      });
-    } catch {
-      if (switchTokenRef.current === token) {
-        delete root.dataset.themeSwitching;
-      }
-      applyThemeState(shade);
-      return;
-    }
-
-    activeTransitionRef.current = transition;
-
-    transition.ready.catch(() => {
-      // Ignore AbortError caused by skipTransition() on rapid repeated clicks.
-    });
-
-    transition.finished
-      .catch(() => {
-        // Ignore AbortError caused by skipTransition() on rapid repeated clicks.
-      })
-      .finally(() => {
-        if (switchTokenRef.current === token) {
-          activeTransitionRef.current = null;
-          delete root.dataset.themeSwitching;
-        }
-      });
+    applyThemeState(shade);
   }, []);
 
   const value = useMemo<ThemeContextValue>(

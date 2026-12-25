@@ -44,13 +44,14 @@
 }
 
 .hero-portrait-feather {
-  mask-image: linear-gradient(to bottom,
-      rgb(0 0 0 / 1) 0%,
-      rgb(0 0 0 / 1) 88%,
-      /* Stay 100% solid down to top of text (prevents light-mode grey mud above text) */
-      rgb(0 0 0 / 0.55) 94%,
-      /* Crisp dissolve across overlapped letters */
-      rgb(0 0 0 / 0) 99%);
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 1) 0%,
+    rgb(0 0 0 / 1) 88%,
+    /* Stay 100% solid down to top of text (prevents light-mode grey mud above text) */
+    rgb(0 0 0 / 0.55) 94%,
+    /* Crisp dissolve across overlapped letters */ rgb(0 0 0 / 0) 99%
+  );
   /* Full transparent at text baseline */
 }
 
@@ -71,7 +72,8 @@
   color: transparent;
   -webkit-text-stroke: clamp(0.75px, 0.08cqi, 1.15px) var(--theme-fg);
   /* Top-layer outline thickness over portrait */
-  transition: -webkit-text-stroke-color var(--theme-transition-duration) var(--ease-calm);
+  transition: -webkit-text-stroke-color var(--theme-transition-duration)
+    var(--ease-calm);
 }
 
 .hero-prompt {
@@ -90,13 +92,19 @@
   background-color: var(--theme-btn-inactive-bg);
   color: var(--theme-btn-inactive-fg);
   transition:
-    background-color var(--theme-transition-duration) var(--ease-calm),
-    color var(--theme-transition-duration) var(--ease-calm);
+    background-color 180ms var(--ease-calm),
+    color 180ms var(--ease-calm),
+    transform 160ms var(--ease-calm);
 }
 
-.hero-shade-btn:hover {
-  background-color: var(--theme-surface-hover);
-  transition-duration: 180ms;
+.hero-shade-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-shade-btn:hover {
+    background-color: var(--theme-surface-hover);
+  }
 }
 
 .hero-shade-btn:focus {
@@ -111,10 +119,16 @@
   transition-duration: 0ms;
 }
 
-.hero-shade-btn-active,
-.hero-shade-btn-active:hover {
+.hero-shade-btn-active {
   background-color: var(--theme-btn-active-bg);
   color: var(--theme-btn-active-fg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-shade-btn-active:hover {
+    background-color: var(--theme-btn-active-bg);
+    color: var(--theme-btn-active-fg);
+  }
 }
 
 .hero-shade-btn-active:focus-visible {
@@ -130,12 +144,16 @@
   visibility: hidden;
 }
 
-:root[data-theme="light"] .hero-portrait-stack:not([data-hydrated]) .hero-portrait-dark {
+:root[data-theme="light"]
+  .hero-portrait-stack:not([data-hydrated])
+  .hero-portrait-dark {
   opacity: 0;
   visibility: hidden;
 }
 
-:root[data-theme="light"] .hero-portrait-stack:not([data-hydrated]) .hero-portrait-light {
+:root[data-theme="light"]
+  .hero-portrait-stack:not([data-hydrated])
+  .hero-portrait-light {
   opacity: 1;
   visibility: visible;
   -webkit-mask-image: none;
@@ -150,7 +168,6 @@
 /* --- HERO CUSTOM LAYER STYLES (END) --- */
 
 @media (prefers-reduced-motion: reduce) {
-
   .hero-root,
   .hero-name-solid,
   .hero-name-stroke,

@@ -7,6 +7,10 @@
 - `ThemeProvider`: Client provider component wrapping the application root.
 - `ThemeScript`: Server-renderable inline `<script>` component placed in `<head>` to apply the stored `ThemeShade` before first paint.
 - `ThemeScriptProps`: `{ defaultTheme?: ThemeShade }`
+- `ThemeRevealMode`: `"circle" | "pixel"`
+- `ThemeRevealDirection`: `"ltr" | "rtl"`
+- `preloadHeroPixelMask(direction?)`: Lazily loads and decodes the fine square-grid `48×24` Hero sprites (`/pixel-mask-hero.svg` for `"ltr"`, `/pixel-mask-hero-rtl.svg` for `"rtl"`, or both when omitted).
+- `revealTheme(apply, origin, mode?, direction?)`: Page-wide View Transition theme reveal (default `"circle"` over `560ms` with `cubic-bezier(0.4, 0, 0.2, 1)` expanding from the clicked element center; `"pixel"` over `920ms` stepping the 20-frame `48×24` Hero sprite — left-to-right for `The Dark`, right-to-left for `The Light` — behind the isolated `hero-foreground` layer with a calm `640ms` opacity/blur crossfade and `fill: "both"`). Falls back to immediate `apply()` when unsupported, reduced motion is active, or `origin` is null/disconnected.
 - `useTheme()`: Hook returning `ThemeContextValue` (throws if used outside `ThemeProvider`).
 
 ## `@/app/components/About` (`app/components/About/index.ts`)

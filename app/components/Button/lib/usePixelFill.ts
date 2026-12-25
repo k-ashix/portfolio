@@ -2,13 +2,16 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import type gsap from "gsap";
+import {
+  PIXEL_COLS,
+  PIXEL_DURATION_S,
+  PIXEL_MAX_FRAME,
+  PIXEL_ROWS,
+  pixelSCurve,
+  preloadPixelMask,
+} from "@/app/lib/pixel-mask";
 import "./PixelButton.css";
 
-const FILL_DURATION_S = 0.86;
-const PIXEL_COLS = 24;
-const PIXEL_ROWS = 6;
-// 20 discrete frames in pixel-mask.svg (0..19) => each frame sits at k * (100 / 19)%
-const MAX_FRAME = 19;
 // Desktop viewport threshold (> 991px) for the dithered pixel-mask hover
 const DESKTOP_MIN_WIDTH_PX = 992;
 
@@ -26,14 +29,15 @@ function sizePixelGrid(host: HTMLElement, bg: HTMLElement) {
 
 function canUsePixelMask(): boolean {
   if (typeof window === "undefined") return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return false;
   if (!window.matchMedia("(hover: hover)").matches) return false;
   return window.innerWidth >= DESKTOP_MIN_WIDTH_PX;
 }
 
 function setMaskFrame(bg: HTMLElement, frame: number) {
-  const clamped = Math.max(0, Math.min(MAX_FRAME, Math.round(frame)));
-  const pos = `${(clamped / MAX_FRAME) * 100}% 0`;
+  const clamped = Math.max(0, Math.min(PIXEL_MAX_FRAME, Math.round(frame)));
+  const pos = `${(clamped / PIXEL_MAX_FRAME) * 100}% 0`;
   bg.style.webkitMaskPosition = pos;
   bg.style.maskPosition = pos;
 }
@@ -101,17 +105,23 @@ export function usePixelFill(lockedActive = false) {
         return;
       }
 
-      const duration = Math.max(0.12, FILL_DURATION_S * (delta / MAX_FRAME));
-      void import("gsap").then(({ default: gsapLib }) => {
-        if (disposed || runId !== tweenGeneration) return;
-        activeTween = gsapLib.to(state, {
-          frame: targetFrame,
-          duration,
-          ease: "none",
-          onUpdate: () => setMaskFrame(bg, state.frame),
-          onComplete: onDone,
-        });
-      });
+      const duration = Math.max(
+        0.14,
+        PIXEL_DURATION_S * (delta / PIXEL_MAX_FRAME)
+      );
+
+      void Promise.all([import("gsap"), preloadPixelMask()]).then(
+        ([{ default: gsapLib }]) => {
+          if (disposed || runId !== tweenGeneration) return;
+          activeTween = gsapLib.to(state, {
+            frame: targetFrame,
+            duration,
+            ease: pixelSCurve,
+            onUpdate: () => setMaskFrame(bg, state.frame),
+            onComplete: onDone,
+          });
+        }
+      );
     };
 
     const playExit = () => {
@@ -139,8 +149,8 @@ export function usePixelFill(lockedActive = false) {
 
       if (!canUsePixelMask()) {
         activeTween?.kill();
-        state.frame = MAX_FRAME;
-        setMaskFrame(bg, MAX_FRAME);
+        state.frame = PIXEL_MAX_FRAME;
+        setMaskFrame(bg, PIXEL_MAX_FRAME);
         host.classList.add("is-fill-active", "is-fill-entered");
         return;
       }
@@ -148,9 +158,9 @@ export function usePixelFill(lockedActive = false) {
       host.classList.remove("is-fill-exiting", "is-fill-entered");
       host.classList.add("is-fill-active");
 
-      tweenToFrame(MAX_FRAME, () => {
+      tweenToFrame(PIXEL_MAX_FRAME, () => {
         if (isHoveredRef.current || lockedRef.current) {
-          setMaskFrame(bg, MAX_FRAME);
+          setMaskFrame(bg, PIXEL_MAX_FRAME);
           host.classList.add("is-fill-entered");
         } else {
           playExit();
@@ -166,8 +176,15 @@ export function usePixelFill(lockedActive = false) {
       playExit();
     };
 
+    const handleFocus = () => {
+      if (canUsePixelMask()) {
+        void preloadPixelMask();
+      }
+    };
+
     host.addEventListener("pointerenter", handlePointerEnter);
     host.addEventListener("pointerleave", handlePointerLeave);
+    host.addEventListener("focus", handleFocus);
 
     return () => {
       disposed = true;
@@ -175,6 +192,7 @@ export function usePixelFill(lockedActive = false) {
       exitTriggerRef.current = null;
       host.removeEventListener("pointerenter", handlePointerEnter);
       host.removeEventListener("pointerleave", handlePointerLeave);
+      host.removeEventListener("focus", handleFocus);
       observer?.disconnect();
       activeTween?.kill();
       resetClasses();

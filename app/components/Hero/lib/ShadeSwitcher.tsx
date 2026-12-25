@@ -1,6 +1,6 @@
 "use client";
 
-import { useTheme } from "@/app/context";
+import { preloadHeroPixelMask, revealTheme, useTheme } from "@/app/context";
 import type { ThemeShade } from "@/app/context";
 
 const SHADES: ReadonlyArray<{ id: ThemeShade; label: string }> = [
@@ -15,9 +15,11 @@ interface ShadeSwitcherProps {
 export function ShadeSwitcher({ labelledBy }: ShadeSwitcherProps) {
   const { theme, setTheme } = useTheme();
 
-  const handleSelectShade = (shade: ThemeShade) => {
+  const handleSelectShade = (shade: ThemeShade, origin: HTMLElement | null) => {
     if (shade === theme) return;
-    setTheme(shade);
+    // Dark reveals left -> right; Light reveals right -> left.
+    const direction = shade === "light" ? "rtl" : "ltr";
+    revealTheme(() => setTheme(shade), origin, "pixel", direction);
   };
 
   return (
@@ -32,7 +34,13 @@ export function ShadeSwitcher({ labelledBy }: ShadeSwitcherProps) {
           <button
             key={id}
             type="button"
-            onClick={() => handleSelectShade(id)}
+            onPointerEnter={() =>
+              void preloadHeroPixelMask(id === "light" ? "rtl" : "ltr")
+            }
+            onFocus={() =>
+              void preloadHeroPixelMask(id === "light" ? "rtl" : "ltr")
+            }
+            onClick={(e) => handleSelectShade(id, e.currentTarget)}
             aria-pressed={isActive}
             className={`hero-shade-btn min-h-[2.25rem] cursor-pointer select-none rounded-full px-5 py-2 text-xs font-semibold tracking-[0.02em] sm:text-sm ${
               isActive ? "hero-shade-btn-active" : ""

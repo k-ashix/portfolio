@@ -34,7 +34,7 @@ export function Hero({
       <PaperTexture />
       <HoverField className="hero-hover-field-mask" />
 
-      <div className="relative z-10 flex w-full max-w-[1120px] flex-col items-center gap-7 sm:gap-10">
+      <div className="hero-foreground-layer relative z-10 flex w-full max-w-[1120px] flex-col items-center gap-7 sm:gap-10">
         {/* 3-layer stack: solid text (z-10) -> primary portrait (z-20) -> stroke-only text (z-30) */}
         <div className="hero-stage relative isolate grid w-full select-none place-items-end justify-items-center">
           <h1

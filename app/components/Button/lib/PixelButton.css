@@ -10,7 +10,7 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate3d(-50%, -50%, 0);
   pointer-events: none;
   z-index: 0;
   opacity: 0;
@@ -28,6 +28,7 @@
 .pixel-fill-host.is-fill-active .pixel-fill-bg,
 .pixel-fill-host.is-fill-exiting .pixel-fill-bg {
   opacity: 1;
+  will-change: mask-position;
 }
 
 .pixel-fill-host.is-fill-entered .pixel-fill-bg {
@@ -37,7 +38,10 @@
 /* --- PIXEL BUTTON CTA --- */
 
 .pixel-btn {
-  --pixel-btn-border: light-dark(rgba(0, 0, 0, 0.22), rgba(246, 245, 240, 0.22));
+  --pixel-btn-border: light-dark(
+    rgba(0, 0, 0, 0.22),
+    rgba(246, 245, 240, 0.22)
+  );
   --pixel-btn-fg: var(--theme-fg);
   --pixel-btn-hover-fg: var(--theme-btn-active-fg);
   --pixel-fill-color: var(--theme-btn-active-bg);
@@ -173,9 +177,7 @@
   transform: translateX(0);
 }
 
-@media (hover: none),
-(max-width: 991px),
-(prefers-reduced-motion: reduce) {
+@media (hover: none), (max-width: 991px), (prefers-reduced-motion: reduce) {
   .pixel-fill-bg {
     display: none;
   }
@@ -187,7 +189,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .pixel-btn,
   .pixel-btn-track,
   .pixel-btn-arrow-track,

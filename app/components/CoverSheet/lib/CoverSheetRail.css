@@ -28,14 +28,20 @@
   color: light-dark(rgba(0, 0, 0, 0.74), rgba(245, 245, 240, 0.74));
   cursor: pointer;
   transition:
-    color 0.22s var(--ease-calm),
-    transform 0.24s var(--ease-calm);
+    color 180ms var(--ease-calm),
+    transform 160ms var(--ease-calm);
 }
 
-.cover-sheet-rail-theme:hover {
-  background-color: transparent;
-  color: var(--theme-fg);
-  transform: scale(1.12);
+.cover-sheet-rail-theme:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cover-sheet-rail-theme:hover {
+    background-color: transparent;
+    color: var(--theme-fg);
+    transform: scale(1.12);
+  }
 }
 
 .cover-sheet-rail-theme:focus,
@@ -118,10 +124,7 @@
   width: 6px;
   height: 6px;
   border-radius: 9999px;
-  background-color: light-dark(
-    rgba(0, 0, 0, 0.24),
-    rgba(245, 245, 240, 0.24)
-  );
+  background-color: light-dark(rgba(0, 0, 0, 0.24), rgba(245, 245, 240, 0.24));
   transform: translate3d(0, 0, 0) scale(1);
   will-change: transform;
   transition:
@@ -130,10 +133,7 @@
 }
 
 .cover-sheet-rail-item[data-active="true"] .cover-sheet-rail-dot {
-  background-color: light-dark(
-    rgba(0, 0, 0, 0.9),
-    rgba(245, 245, 240, 0.92)
-  );
+  background-color: light-dark(rgba(0, 0, 0, 0.9), rgba(245, 245, 240, 0.92));
   transform: translate3d(0, 0, 0) scale(1.35);
 }
 
