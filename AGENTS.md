@@ -31,4 +31,4 @@ Before the final response, run one reporting pass. If candidates remain, from th
 
 Components are deep modules: see [app/components/README.md](./app/components/README.md) before adding or importing one.
 
-Also follow [.agents/rules/AGENTS.md](./.agents/rules/AGENTS.md); when asking option/decision questions (`❓ Q#`), format choices with emojis (`➡️` Recommended/Yes, `🔀` Alt 1 / Alt 2, `💡` Novel), place 1 line of `*Impact:*` on the next line under each choice (`\`), and separate every option with a blank line (`\n\n`) so each choice renders on its own block instead of collapsing inline.
+Also follow [.agents/rules/AGENTS.md](./.agents/rules/AGENTS.md) — read only the sibling rule file matching your current task (always read [.agents/rules/git.md](./.agents/rules/git.md) before any git/GitHub action).

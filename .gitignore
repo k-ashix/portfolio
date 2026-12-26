@@ -46,7 +46,6 @@ next-env.d.ts
 # local agent skills & tooling outputs
 .agents/*
 !.agents/rules/
-!.agents/plugins/
 .taste-skill/
 shots/
 .claude/
