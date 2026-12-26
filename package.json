@@ -10,9 +10,10 @@
   ],
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "build:profile": "next build --profile",
-    "start": "next start",
+    "clean": "node scripts/clean-build-cache.mjs",
+    "build": "npm run clean && next build",
+    "build:profile": "npm run clean && next build --profile",
+    "start": "npm run build && next start",
     "test": "node --test app/components/*/tests/*",
     "lint": "eslint",
     "lint:boundaries": "depcruise app",
