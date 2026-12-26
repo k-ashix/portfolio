@@ -27,4 +27,4 @@ Load **only** the skills matching the task—use meaningfully, never blindly. Al
 | Domain terminology, `GLOSSARY.md`, or ADRs                             | `/domain-modeling`                                                             |
 | Untrusted input, auth, storage, headers, or dependency risk            | `/security-and-hardening`                                                      |
 | Memory leaks, high memory, or uncleaned listeners/WebGL resources      | `/memory-leak-debugging`                                                       |
-| Multi-step coordination, codebase orientation, or clarifying ambiguity | `/chief-of-staff`, `/wayfinder`, `/wait-what`                                  |
+| Multi-step coordination, codebase orientation, or clarifying ambiguity | `/wayfinder`, `/wait-what`                                                     |
