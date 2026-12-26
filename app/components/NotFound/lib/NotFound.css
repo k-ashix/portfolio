@@ -1,0 +1,876 @@
+/* --- NOT-FOUND SHELL & TOKENS --- */
+
+.not-found {
+  --nf-sans: var(--font-body);
+  --nf-display: var(--font-display);
+  --nf-ease: var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1));
+  --nf-out-duration: 0.34s;
+  --nf-in-duration: 0.46s;
+  --nf-d1: min(21.5vw, 15vh, 196px);
+  --nf-d2: min(33vw, 24vh, 330px);
+  --nf-d3: min(23vw, 17vh, 222px);
+  --nf-pad-x: clamp(18px, 3.2vw, 52px);
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  z-index: 50;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  padding-top: max(clamp(15px, 2.2vw, 28px), env(safe-area-inset-top));
+  padding-right: 0;
+  padding-bottom: max(clamp(20px, 3vh, 36px), env(safe-area-inset-bottom));
+  padding-left: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--nf-sans);
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  transition:
+    background-color 0.42s var(--nf-ease),
+    color 0.42s var(--nf-ease);
+}
+
+/* --- NOT-FOUND SHELL & TOKENS (END) --- */
+
+/* --- FILM GATE CHROME --- */
+
+.nf-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  min-width: 0;
+  padding-inline: max(var(--nf-pad-x), env(safe-area-inset-left))
+    max(var(--nf-pad-x), env(safe-area-inset-right));
+  font-size: clamp(11px, 0.8vw, 12.5px);
+  line-height: 1.2;
+  flex: 0 0 auto;
+}
+
+.nf-top-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+  margin: -12px 0 -12px -8px;
+  font-family: var(--font-tech);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.18s var(--nf-ease),
+    color 0.18s var(--nf-ease);
+}
+
+.nf-top-mark:focus-visible {
+  outline: none;
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.nf-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: clip;
+  contain: layout paint style;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.nf-crop {
+  position: absolute;
+  z-index: 3;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  color: var(--rule);
+}
+
+.nf-crop::before,
+.nf-crop::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+
+.nf-crop::before {
+  left: 0;
+  top: 4px;
+  width: 9px;
+  height: 1px;
+}
+
+.nf-crop::after {
+  top: 0;
+  left: 4px;
+  width: 1px;
+  height: 9px;
+}
+
+.nf-crop-a {
+  left: max(var(--nf-pad-x), env(safe-area-inset-left));
+  top: 0;
+}
+
+.nf-crop-b {
+  right: max(var(--nf-pad-x), env(safe-area-inset-right));
+  top: 0;
+}
+
+.nf-crop-c {
+  left: max(var(--nf-pad-x), env(safe-area-inset-left));
+  bottom: 0;
+}
+
+.nf-crop-d {
+  right: max(var(--nf-pad-x), env(safe-area-inset-right));
+  bottom: 0;
+}
+
+/* --- FILM GATE CHROME (END) --- */
+
+/* --- PLATE LAYER & SEQUENCED FADE --- */
+
+/* Single-plate smooth opacity fade-out -> breath -> fade-in (zero clash). */
+.nf-plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  padding-inline: max(var(--nf-pad-x), env(safe-area-inset-left))
+    max(var(--nf-pad-x), env(safe-area-inset-right));
+  padding-bottom: clamp(14px, 2.2vh, 26px);
+  overflow: clip;
+  background: var(--ground);
+  opacity: 1;
+  transition: opacity var(--nf-out-duration) var(--nf-ease);
+  contain: layout paint style;
+}
+
+/* Full-bleed bands and tickers run edge-to-edge with zero side margin. */
+.nf-plate:has(.nf-band),
+.nf-plate:has(.nf-ticker),
+.nf-plate:has(.nf-bleed) {
+  padding-inline: 0;
+}
+
+.nf-plate > * {
+  min-width: 0;
+}
+
+.nf-plate-out {
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  transition: opacity var(--nf-out-duration) var(--nf-ease);
+}
+
+.nf-plate-in {
+  opacity: 1;
+  will-change: opacity, transform;
+  animation: nf-fade-in var(--nf-in-duration) var(--nf-ease) both;
+}
+
+@keyframes nf-fade-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* --- PLATE LAYER & SEQUENCED FADE (END) --- */
+
+/* --- FOLIO PROGRESS --- */
+
+.nf-bot {
+  flex: 0 0 auto;
+  width: 100%;
+  padding-top: clamp(18px, 2.6vh, 30px);
+  padding-inline: max(var(--nf-pad-x), env(safe-area-inset-left))
+    max(var(--nf-pad-x), env(safe-area-inset-right));
+}
+
+.nf-folio {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+.nf-folio-meta {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.nf-folio-label {
+  display: block;
+  font-family: var(--font-tech);
+  font-size: clamp(10.5px, 0.72vw, 11.5px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nf-folio-label b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Clean Inter gesture cue gated strictly by input capability (zero shift). */
+.nf-hint {
+  display: none;
+  font-family: var(--font-body);
+  font-size: clamp(12px, 0.8vw, 13px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .nf-hint-touch {
+    display: block;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nf-hint-desktop {
+    display: block;
+  }
+}
+
+/* Minimal hairline progress rail — touch/tablet only (zero JS shift). */
+.nf-rail {
+  position: relative;
+  display: none;
+  width: 100%;
+  height: 2px;
+  overflow: clip;
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .nf-rail {
+    display: block;
+  }
+}
+
+.nf-rail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: left center;
+  transform: scaleX(var(--done, 0));
+  transition: transform 0.36s var(--nf-ease);
+}
+
+/* --- FOLIO PROGRESS (END) --- */
+
+.nf-accent {
+  color: var(--signal);
+}
+
+/* --- PLATE FORM: STATEMENT --- */
+
+.nf-statement {
+  place-content: end start;
+  display: grid;
+  min-width: 0;
+}
+
+.nf-statement .nf-ln {
+  display: block;
+  font-family: var(--nf-display);
+  font-weight: 400;
+  font-size: min(var(--nf-d1), 16vw);
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+
+.nf-statement[data-align="center"] {
+  place-content: end center;
+  text-align: center;
+}
+
+.nf-statement[data-align="right"] {
+  place-content: end end;
+  text-align: right;
+}
+
+/* --- PLATE FORM: STATEMENT (END) --- */
+
+/* --- PLATE FORM: BLEED --- */
+
+.nf-bleed {
+  place-content: center;
+  display: grid;
+  white-space: nowrap;
+}
+
+.nf-bleed-line {
+  display: block;
+  margin-left: -0.02em;
+  font-family: var(--nf-display);
+  font-weight: 400;
+  font-size: var(--nf-d2);
+  line-height: 0.78;
+  letter-spacing: -0.02em;
+}
+
+/* --- PLATE FORM: BLEED (END) --- */
+
+/* --- PLATE FORM: STAIR --- */
+
+.nf-stair {
+  place-content: end start;
+  display: grid;
+  align-content: end;
+}
+
+.nf-stair .nf-ln {
+  display: block;
+  font-family: var(--nf-display);
+  font-weight: 400;
+  line-height: 0.84;
+  letter-spacing: -0.03em;
+  font-size: min(var(--nf-d1), 15vw);
+  white-space: nowrap;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+
+.nf-stair .nf-ln:nth-child(2) {
+  margin-left: 9vw;
+  font-size: calc(var(--nf-d1) * 0.74);
+}
+
+.nf-stair .nf-ln:nth-child(3) {
+  margin-left: 18vw;
+  font-size: calc(var(--nf-d1) * 0.58);
+}
+
+.nf-stair[data-align="right"] {
+  justify-items: end;
+  text-align: right;
+}
+
+.nf-stair[data-align="right"] .nf-ln {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* --- PLATE FORM: STAIR (END) --- */
+
+/* --- PLATE FORM: SPLIT --- */
+
+.nf-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0 clamp(20px, 4vw, 64px);
+}
+
+.nf-split-txt {
+  min-width: 0;
+  display: grid;
+  padding-bottom: 0.04em;
+}
+
+.nf-split-txt .nf-ln {
+  display: block;
+  font-family: var(--nf-display);
+  font-weight: 400;
+  font-size: min(calc(var(--nf-d1) * 0.86), 11.5vw);
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+
+.nf-split-num {
+  flex-shrink: 0;
+  font-family: var(--nf-sans);
+  font-weight: 600;
+  font-size: min(var(--nf-d3), 22vw);
+  line-height: 0.72;
+  letter-spacing: -0.03em;
+  color: var(--signal);
+  padding-left: clamp(16px, 3vw, 42px);
+  border-left: 1px solid var(--rule);
+}
+
+/* --- PLATE FORM: SPLIT (END) --- */
+
+/* --- PLATE FORM: GHOST --- */
+
+.nf-ghost {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.nf-ghost-num {
+  display: flex;
+  gap: 0.045em;
+  font-family: var(--nf-sans);
+  font-weight: 600;
+  font-size: min(42vw, 30vh, 440px);
+  line-height: 0.7;
+  letter-spacing: 0;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--ink);
+  opacity: 0.5;
+  user-select: none;
+}
+
+.nf-ghost-cap {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 13ch;
+  font-family: var(--nf-display);
+  font-size: clamp(22px, 2.4vw, 34px);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+}
+
+/* --- PLATE FORM: GHOST (END) --- */
+
+/* --- PLATE FORM: DISC --- */
+
+.nf-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.nf-disc-shape {
+  position: absolute;
+  width: min(46vmin, 500px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--disc);
+}
+
+.nf-disc-txt {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  color: var(--disc-ink);
+  font-family: var(--nf-display);
+  font-size: clamp(19px, 3vw, 40px);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+
+/* --- PLATE FORM: DISC (END) --- */
+
+/* --- PLATE FORM: BAND --- */
+
+.nf-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-content: center;
+  align-content: center;
+  overflow: clip;
+}
+
+.nf-band .nf-b {
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  font-family: var(--nf-sans);
+  font-weight: 600;
+  font-size: min(9.4vw, 7.4vh, 104px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin-inline: 0;
+  padding: 0.16em 2vw 0.18em;
+  border-top: 1px solid var(--rule);
+  overflow: clip;
+}
+
+.nf-band .nf-b:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.nf-band .nf-b.nf-hot {
+  background: var(--signal);
+  color: var(--ground);
+  border-color: transparent;
+}
+
+.nf-band .nf-b.nf-hot .nf-accent {
+  color: var(--ground);
+}
+
+.nf-band .nf-b:nth-child(2) {
+  padding-left: 0;
+  text-indent: -6vw;
+}
+
+.nf-band .nf-b:nth-child(3) {
+  padding-left: 8vw;
+}
+
+.nf-b-gap {
+  display: inline-block;
+  width: 8vw;
+  flex: none;
+}
+
+/* --- PLATE FORM: BAND (END) --- */
+
+/* --- PLATE FORM: MARK --- */
+
+.nf-mark {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(14px, 2.2vh, 26px);
+  text-align: center;
+}
+
+.nf-mark-rule {
+  display: block;
+  width: clamp(40px, 7vw, 96px);
+  height: 1px;
+  background: var(--rule);
+}
+
+.nf-mark-txt {
+  font-family: var(--nf-display);
+  font-size: min(12vw, 9vh, 118px);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  max-width: 16ch;
+}
+
+/* --- PLATE FORM: MARK (END) --- */
+
+/* --- PLATE FORM: TICKER --- */
+
+.nf-ticker {
+  display: grid;
+  place-content: center;
+  align-content: center;
+  gap: 0.06em;
+  overflow: clip;
+}
+
+.nf-ticker .nf-t {
+  white-space: nowrap;
+  font-family: var(--nf-sans);
+  font-weight: 500;
+  font-size: min(7.4vw, 6.2vh, 92px);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+}
+
+.nf-ticker .nf-t:nth-child(1) {
+  transform: translate3d(-6%, 0, 0);
+}
+
+.nf-ticker .nf-t:nth-child(2) {
+  transform: translate3d(-19%, 0, 0);
+}
+
+.nf-ticker .nf-t:nth-child(3) {
+  transform: translate3d(-1%, 0, 0);
+}
+
+.nf-t-gap {
+  display: inline-block;
+  width: 1.6em;
+}
+
+/* --- PLATE FORM: TICKER (END) --- */
+
+/* --- PLATE FORM: NUMERAL --- */
+
+.nf-numeral {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(8px, 1.6vh, 20px);
+}
+
+.nf-n404 {
+  display: flex;
+  gap: 0.02em;
+  font-family: var(--nf-sans);
+  font-weight: 600;
+  font-size: min(30vw, 38vh, 330px);
+  line-height: 0.72;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.nf-n404 .nf-zero {
+  color: var(--signal);
+  transform: translate3d(0, -0.06em, 0);
+}
+
+.nf-num-cap {
+  font-family: var(--nf-display);
+  font-size: clamp(16px, 1.5vw, 23px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.nf-numeral[data-align="left"] {
+  justify-items: start;
+  text-align: left;
+}
+
+/* --- PLATE FORM: NUMERAL (END) --- */
+
+/* --- PLATE FORM: COLUMNS --- */
+
+.nf-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  align-content: center;
+  gap: 0 clamp(12px, 2vw, 30px);
+}
+
+.nf-columns .nf-col {
+  min-width: 0;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--rule);
+}
+
+.nf-columns .nf-col + .nf-col {
+  padding-left: clamp(12px, 2vw, 30px);
+  border-left: 1px solid var(--rule);
+}
+
+.nf-columns .nf-ln {
+  display: block;
+  font-family: var(--nf-display);
+  font-weight: 400;
+  font-size: min(5.4vw, 8.4vh, 104px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+
+.nf-columns .nf-col[data-col="1"] {
+  transform: translate3d(0, 9vh, 0);
+}
+
+.nf-columns .nf-col[data-col="2"] {
+  transform: translate3d(0, 3vh, 0);
+}
+
+/* --- PLATE FORM: COLUMNS (END) --- */
+
+/* --- PLATE FORM: VERTICAL --- */
+
+.nf-vertical {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: clamp(0px, 2vw, 28px);
+}
+
+.nf-vertical .nf-v {
+  writing-mode: vertical-rl;
+  max-height: 100%;
+  font-family: var(--nf-display);
+  font-weight: 400;
+  font-size: min(calc(66vh / var(--len, 12)), 15vw);
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+/* --- PLATE FORM: VERTICAL (END) --- */
+
+/* --- PLATE FORM: EDGE --- */
+
+.nf-edge {
+  display: grid;
+  align-content: space-between;
+  padding-block: clamp(4px, 1vh, 12px);
+  font-family: var(--nf-display);
+  font-weight: 400;
+  font-size: calc(var(--nf-d1) * 0.92);
+  line-height: 0.82;
+  letter-spacing: -0.035em;
+}
+
+.nf-e-first {
+  justify-self: start;
+  align-self: start;
+}
+
+.nf-e-last {
+  justify-self: end;
+  align-self: end;
+  text-align: right;
+  max-width: 70%;
+}
+
+/* --- PLATE FORM: EDGE (END) --- */
+
+/* --- HOME EXIT TRANSITION --- */
+
+/* Lift upward on double-click / double-tap, opposite the downward reveal. */
+.not-found.is-leaving {
+  pointer-events: none;
+}
+
+.not-found.is-leaving .nf-stage {
+  opacity: 0;
+  transform: translate3d(0, -28px, 0);
+  transition:
+    opacity 0.48s var(--nf-ease),
+    transform 0.48s var(--nf-ease);
+}
+
+.not-found.is-leaving .nf-top,
+.not-found.is-leaving .nf-bot {
+  opacity: 0;
+  transition: opacity 0.36s var(--nf-ease);
+}
+
+/* --- HOME EXIT TRANSITION (END) --- */
+
+/* --- RESPONSIVE & ACCESSIBILITY --- */
+
+@media (max-width: 900px) {
+  .nf-split {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    gap: clamp(12px, 2vh, 22px);
+  }
+
+  .nf-split-txt .nf-ln {
+    font-size: min(var(--nf-d1), 16vw);
+  }
+
+  .nf-split-num {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    padding-top: 0.24em;
+    justify-self: start;
+    font-size: min(calc(var(--nf-d3) * 0.85), 22vw);
+  }
+}
+
+@media (max-width: 640px) {
+  .not-found {
+    --nf-d1: min(20vw, 14vh, 120px);
+    --nf-d2: min(26vw, 22vh, 220px);
+    --nf-d3: min(26vw, 18vh, 150px);
+  }
+
+  .nf-columns {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 0;
+  }
+
+  .nf-columns .nf-col {
+    padding: 0.16em 0 0.2em;
+    border-top: 1px solid var(--rule);
+  }
+
+  .nf-columns .nf-col + .nf-col {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .nf-columns .nf-col[data-col] {
+    transform: none;
+  }
+
+  .nf-columns .nf-ln {
+    font-size: min(16vw, 9vh, 74px);
+  }
+
+  .nf-band .nf-b {
+    font-size: min(13vw, 7.4vh, 78px);
+  }
+
+  .nf-ghost-cap {
+    max-width: 10ch;
+  }
+
+  .nf-crop {
+    display: none;
+  }
+
+  .nf-rail {
+    height: 2px;
+  }
+
+  .nf-vertical .nf-v {
+    font-size: min(calc(66vh / var(--len, 12)), 17vw);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .not-found {
+    --muted: var(--ink);
+    --rule: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found,
+  .not-found.is-leaving .nf-stage,
+  .not-found.is-leaving .nf-top,
+  .not-found.is-leaving .nf-bot,
+  .nf-top-mark,
+  .nf-rail::after {
+    transition: none;
+  }
+
+  .nf-plate-in,
+  .nf-plate-out {
+    animation: none;
+    will-change: auto;
+  }
+
+  .nf-plate-out {
+    display: none;
+  }
+
+  .nf-ticker .nf-t:nth-child(2) {
+    transform: translate3d(-12%, 0, 0);
+  }
+}
+
+/* --- RESPONSIVE & ACCESSIBILITY (END) --- */

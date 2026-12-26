@@ -73,6 +73,12 @@
 - `PostFooter`: Hidden-by-default `ASHIX` wordmark plate revealed on bottom overscroll with `PointerInk`.
 - Public types: `PostFooterProps`.
 
+## `@/app/components/NotFound` (`app/components/NotFound/index.ts`)
+
+- `NotFound`: Full-viewport global 404 typographic sequence presenting the same 51 match-cut / jump-cut plates in both Light (`paper`) and Dark (`ink`) themes matched to the active `data-theme`, with sequenced arc transitions, swipe/scroll frame browsing, live hairline progress rail, double-tap/double-click home navigation, reduced-motion single-plate fallback, safe-area insets, and automatic `data-navbar-suppress="not-found"` lifecycle management. Mounted by both `app/global-not-found.tsx` (unmatched routes globally) and `app/not-found.tsx` (programmatic `notFound()`).
+- `TOTAL_NOT_FOUND_PLATES`: Total number of plates in each theme's 404 sequence (`51`).
+- Public types: `NotFoundProps`, `NotFoundAlign`, `NotFoundField`, `NotFoundFormName`, `NotFoundPlate`, `NotFoundSequenceItem`.
+
 ## `@/app/components/SheetStack` (`app/components/SheetStack/index.ts`)
 
 - `SheetStack`: Scroll-driven sticky sheet stack container with desktop depth dimming.
