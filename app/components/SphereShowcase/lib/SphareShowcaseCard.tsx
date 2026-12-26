@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, {
   createContext,
@@ -9,16 +9,16 @@ import React, {
   useMemo,
   useRef,
   useState,
-} from 'react';
-import Image, { type StaticImageData } from 'next/image';
-import type { DomRectLike, SphareRibbonConfig } from './ribbon-math';
+} from "react";
+import Image, { type StaticImageData } from "next/image";
+import type { DomRectLike, SphareRibbonConfig } from "./ribbon-math";
 import {
   RibbonStageEngine,
   type SphareCustomScrollSource,
   type SphareLenisLike,
   type SphareScrollSource,
   acquireDefaultRibbonEngine,
-} from './ribbon-stage-engine';
+} from "./ribbon-stage-engine";
 
 export type {
   DomRectLike,
@@ -29,7 +29,7 @@ export type {
 };
 
 function cn(...parts: Array<string | false | null | undefined>): string {
-  return parts.filter(Boolean).join(' ');
+  return parts.filter(Boolean).join(" ");
 }
 
 const StageEngineContext = createContext<RibbonStageEngine | null>(null);
@@ -53,7 +53,9 @@ export function SphareShowcaseStage({
   className,
   children,
 }: SphareShowcaseStageProps) {
-  const [engine] = useState(() => new RibbonStageEngine({ scrollSource, config }));
+  const [engine] = useState(
+    () => new RibbonStageEngine({ scrollSource, config })
+  );
 
   useEffect(() => {
     engine.init();
@@ -66,13 +68,14 @@ export function SphareShowcaseStage({
     engine.setScrollSource(scrollSource);
   }, [engine, scrollSource]);
 
-  const preloadKey = preload
-    ?.map((item) => (typeof item === 'string' ? item : item.src))
-    .join('|') ?? '';
+  const preloadKey =
+    preload
+      ?.map((item) => (typeof item === "string" ? item : item.src))
+      .join("|") ?? "";
 
   const stablePreloadSrcs = useMemo(
-    () => (preloadKey ? preloadKey.split('|') : []),
-    [preloadKey],
+    () => (preloadKey ? preloadKey.split("|") : []),
+    [preloadKey]
   );
 
   useEffect(() => {
@@ -156,11 +159,7 @@ export interface SphareShowcaseCardProps {
 }
 
 type ModalPhase =
-  | 'closed'
-  | 'opening'
-  | 'revealed'
-  | 'closing-text'
-  | 'closing-card';
+  "closed" | "opening" | "revealed" | "closing-text" | "closing-card";
 
 // Guard: Locked mobile & tablet text-exit choreography. Do not alter without explicit user confirmation.
 const TEXT_TUCK_MS = 680;
@@ -174,7 +173,7 @@ export function SphareShowcaseCard({
   alt,
   borderRadius = 16,
   priority = false,
-  sizes = '(max-width: 1023px) 92vw, 900px',
+  sizes = "(max-width: 1023px) 92vw, 900px",
   className,
   eyebrow,
   title,
@@ -188,16 +187,21 @@ export function SphareShowcaseCard({
 }: SphareShowcaseCardProps) {
   const isModalMode = open !== undefined;
   const isOpen = Boolean(open);
-  const resolvedSrc = typeof src === 'string' ? src : src.src;
+  const resolvedSrc = typeof src === "string" ? src : src.src;
   const cardId = useId();
   const contextEngine = useContext(StageEngineContext);
 
-  const childBlocks = useMemo(() => React.Children.toArray(children), [children]);
-  const hasDetails = Boolean(eyebrow || title || subtitle || description || childBlocks.length > 0);
+  const childBlocks = useMemo(
+    () => React.Children.toArray(children),
+    [children]
+  );
+  const hasDetails = Boolean(
+    eyebrow || title || subtitle || description || childBlocks.length > 0
+  );
 
   const [prevOpen, setPrevOpen] = useState(false);
   const [phase, setPhase] = useState<ModalPhase>(() =>
-    isModalMode && isOpen ? 'opening' : 'closed',
+    isModalMode && isOpen ? "opening" : "closed"
   );
   const [backdropVisible, setBackdropVisible] = useState(false);
   const [cardSettled, setCardSettled] = useState(false);
@@ -208,18 +212,18 @@ export function SphareShowcaseCard({
     setPrevOpen(isOpen);
     setCardSettled(false);
     if (isOpen) {
-      setPhase('opening');
+      setPhase("opening");
       setGlFailed(false);
-    } else if (phase === 'revealed' && hasDetails) {
-      setPhase('closing-text');
-    } else if (phase !== 'closed') {
-      setPhase('closing-card');
+    } else if (phase === "revealed" && hasDetails) {
+      setPhase("closing-text");
+    } else if (phase !== "closed") {
+      setPhase("closing-card");
     }
   }
 
-  const isMounted = !isModalMode || phase !== 'closed';
-  const textVisible = phase === 'revealed';
-  const isClosing = phase === 'closing-text' || phase === 'closing-card';
+  const isMounted = !isModalMode || phase !== "closed";
+  const textVisible = phase === "revealed";
+  const isClosing = phase === "closing-text" || phase === "closing-card";
   const backVisible = cardSettled && isOpen && !isClosing;
 
   const slotRef = useRef<HTMLDivElement | null>(null);
@@ -272,11 +276,11 @@ export function SphareShowcaseCard({
         onCloseRef.current?.();
       }
     },
-    [],
+    []
   );
 
   useEffect(() => {
-    if (isModalMode && phase === 'opening' && textScrollRef.current) {
+    if (isModalMode && phase === "opening" && textScrollRef.current) {
       textScrollRef.current.scrollTop = 0;
     }
   }, [isModalMode, phase, resolvedSrc]);
@@ -291,7 +295,7 @@ export function SphareShowcaseCard({
   useEffect(() => {
     if (!isModalMode || !isMounted) return;
     const nextBackdrop =
-      phase === 'opening' || phase === 'revealed' || phase === 'closing-text';
+      phase === "opening" || phase === "revealed" || phase === "closing-text";
     if (nextBackdrop === backdropVisible) return;
     const raf = window.requestAnimationFrame(() => {
       setBackdropVisible(nextBackdrop);
@@ -304,13 +308,13 @@ export function SphareShowcaseCard({
   useEffect(() => {
     if (!isModalMode || !isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         onCloseRef.current?.();
       }
     };
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [isModalMode, isOpen]);
 
@@ -339,16 +343,16 @@ export function SphareShowcaseCard({
       borderRadius: borderRadiusRef.current,
       initialFlight: isModalMode
         ? {
-          mode: isOpenRef.current ? 'opening' : 'closing',
-          originRect: originRectRef.current ?? null,
-          heroReveal: hasDetailsRef.current,
-          onHeroSettleStart: () => {
-            setPhase((curr) => (curr === 'opening' ? 'revealed' : curr));
-          },
-          onOpenComplete: () => {
-            setCardSettled(true);
-          },
-        }
+            mode: isOpenRef.current ? "opening" : "closing",
+            originRect: originRectRef.current ?? null,
+            heroReveal: hasDetailsRef.current,
+            onHeroSettleStart: () => {
+              setPhase((curr) => (curr === "opening" ? "revealed" : curr));
+            },
+            onOpenComplete: () => {
+              setCardSettled(true);
+            },
+          }
         : null,
       onGlStateChange: (active) => {
         setGlActive((prev) => (prev === active ? prev : active));
@@ -362,7 +366,7 @@ export function SphareShowcaseCard({
       const raf = window.requestAnimationFrame(() => {
         setGlFailed(true);
         if (isModalMode && isOpenRef.current) {
-          setPhase('revealed');
+          setPhase("revealed");
           setCardSettled(true);
         }
       });
@@ -384,7 +388,8 @@ export function SphareShowcaseCard({
   }, [contextEngine, cardId, isMounted, isModalMode]);
 
   useEffect(() => {
-    if (!isMounted || !registeredRef.current || !activeEngineRef.current) return;
+    if (!isMounted || !registeredRef.current || !activeEngineRef.current)
+      return;
     activeEngineRef.current.updateCard(cardId, {
       src: resolvedSrc,
       borderRadius,
@@ -401,7 +406,7 @@ export function SphareShowcaseCard({
     if (!isModalMode || !isMounted) return;
     const engine = activeEngineRef.current;
 
-    if (phase === 'opening') {
+    if (phase === "opening") {
       if (!mountedFlightInitializedRef.current) {
         mountedFlightInitializedRef.current = true;
         if (registeredRef.current && engine?.isWebGLAvailable()) {
@@ -410,11 +415,11 @@ export function SphareShowcaseCard({
       }
       if (registeredRef.current && engine?.isWebGLAvailable()) {
         engine.setCardFlight(cardId, {
-          mode: 'opening',
+          mode: "opening",
           originRect: originRect ?? null,
           heroReveal: hasDetails,
           onHeroSettleStart: () => {
-            setPhase((curr) => (curr === 'opening' ? 'revealed' : curr));
+            setPhase((curr) => (curr === "opening" ? "revealed" : curr));
           },
           onOpenComplete: () => {
             setCardSettled(true);
@@ -422,7 +427,7 @@ export function SphareShowcaseCard({
         });
       } else {
         const fallbackReveal = window.setTimeout(() => {
-          setPhase((curr) => (curr === 'opening' ? 'revealed' : curr));
+          setPhase((curr) => (curr === "opening" ? "revealed" : curr));
           setCardSettled(true);
         }, 180);
         return () => window.clearTimeout(fallbackReveal);
@@ -430,25 +435,25 @@ export function SphareShowcaseCard({
       return;
     }
 
-    if (phase === 'closing-text') {
+    if (phase === "closing-text") {
       const tuckTimer = window.setTimeout(() => {
-        setPhase((curr) => (curr === 'closing-text' ? 'closing-card' : curr));
+        setPhase((curr) => (curr === "closing-text" ? "closing-card" : curr));
       }, TEXT_TUCK_MS);
       return () => {
         window.clearTimeout(tuckTimer);
       };
     }
 
-    if (phase === 'closing-card') {
+    if (phase === "closing-card") {
       const returnRect = originRect ?? lastOriginRectRef.current ?? null;
       if (registeredRef.current && engine?.isWebGLAvailable()) {
         engine.setCardFlight(cardId, {
-          mode: 'closing',
+          mode: "closing",
           originRect: returnRect,
           heroReveal: false,
           onCloseComplete: () => {
             lastOriginRectRef.current = null;
-            setPhase('closed');
+            setPhase("closed");
             onSpherePauseChangeRef.current?.(false);
           },
         });
@@ -457,7 +462,7 @@ export function SphareShowcaseCard({
 
       const fallbackTimer = window.setTimeout(() => {
         lastOriginRectRef.current = null;
-        setPhase('closed');
+        setPhase("closed");
         onSpherePauseChangeRef.current?.(false);
       }, 280);
       return () => {
@@ -479,12 +484,12 @@ export function SphareShowcaseCard({
           aria-hidden="true"
           onClick={isOpen ? handleCloseClick : undefined}
           className={cn(
-            'fixed inset-0 z-10 bg-black/52 backdrop-blur-[20px] backdrop-saturate-180 backdrop-contrast-[1.06] will-change-[opacity] transition-opacity duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+            "fixed inset-0 z-10 bg-black/52 backdrop-blur-[20px] backdrop-saturate-180 backdrop-contrast-[1.06] will-change-[opacity] transition-opacity duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             backdropVisible && !isClosing
-              ? 'pointer-events-auto opacity-100'
-              : phase === 'closing-text'
-                ? 'pointer-events-none opacity-100'
-                : 'pointer-events-none opacity-0',
+              ? "pointer-events-auto opacity-100"
+              : phase === "closing-text"
+                ? "pointer-events-none opacity-100"
+                : "pointer-events-none opacity-0"
           )}
         />
 
@@ -494,7 +499,10 @@ export function SphareShowcaseCard({
             className="pointer-events-none fixed inset-0 z-[15] flex justify-center"
           >
             <div className="flex h-full w-full max-w-[min(92vw,1320px)] flex-col px-4 pt-3 pb-5 sm:px-8 sm:pt-5 lg:grid lg:max-w-[min(92vw,1480px)] lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:px-0 lg:py-10 xl:max-w-[min(90vw,1600px)] xl:gap-14">
-              <div aria-hidden="true" className="mb-3 h-11 shrink-0 sm:mb-4 lg:hidden" />
+              <div
+                aria-hidden="true"
+                className="mb-3 h-11 shrink-0 sm:mb-4 lg:hidden"
+              />
               <div
                 aria-hidden="true"
                 className="mx-auto aspect-video w-full max-w-[680px] shrink-0 sm:max-w-[min(740px,calc(45svh*16/9))] lg:block lg:max-w-[680px]"
@@ -504,17 +512,17 @@ export function SphareShowcaseCard({
               <div
                 ref={textScrollRef}
                 data-testid="sphare-showcase-details"
-                data-revealed={textVisible ? 'true' : 'false'}
+                data-revealed={textVisible ? "true" : "false"}
                 onClick={handleDetailsClick}
                 className={cn(
-                  'relative -mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-smooth pt-9 pb-12 [mask-image:linear-gradient(to_bottom,transparent_0px,black_44px,black_calc(100%-24px),transparent_100%)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-                  'mx-auto w-full max-w-[680px] sm:max-w-[min(740px,calc(45svh*16/9))]',
-                  'lg:mt-0 lg:max-h-[min(80vh,700px)] lg:max-w-none lg:flex-initial lg:pt-4 lg:pr-3 lg:pb-6 lg:[mask-image:linear-gradient(to_bottom,transparent_0px,black_18px,black_calc(100%-22px),transparent_100%)]',
-                  'transition-[opacity,transform] duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none',
-                  !textVisible && 'will-change-[transform,opacity]',
+                  "relative -mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-smooth pt-9 pb-12 [mask-image:linear-gradient(to_bottom,transparent_0px,black_44px,black_calc(100%-24px),transparent_100%)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                  "mx-auto w-full max-w-[680px] sm:max-w-[min(740px,calc(45svh*16/9))]",
+                  "lg:mt-0 lg:max-h-[min(80vh,700px)] lg:max-w-none lg:flex-initial lg:pt-4 lg:pr-3 lg:pb-6 lg:[mask-image:linear-gradient(to_bottom,transparent_0px,black_18px,black_calc(100%-22px),transparent_100%)]",
+                  "transition-[opacity,transform] duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none",
+                  !textVisible && "will-change-[transform,opacity]",
                   textVisible
-                    ? 'pointer-events-auto translate-y-0 opacity-100 sm:duration-[700ms] lg:translate-x-0 lg:duration-[600ms]'
-                    : 'pointer-events-none -translate-y-10 opacity-0 duration-[580ms] ease-[cubic-bezier(0.4,0,0.2,1)] sm:-translate-y-14 lg:translate-y-0 lg:-translate-x-14',
+                    ? "pointer-events-auto translate-y-0 opacity-100 sm:duration-[700ms] lg:translate-x-0 lg:duration-[600ms]"
+                    : "pointer-events-none -translate-y-10 opacity-0 duration-[580ms] ease-[cubic-bezier(0.4,0,0.2,1)] sm:-translate-y-14 lg:translate-y-0 lg:-translate-x-14"
                 )}
               >
                 <article
@@ -525,14 +533,14 @@ export function SphareShowcaseCard({
                     <p
                       style={{
                         transitionDelay: textVisible
-                          ? '40ms'
+                          ? "40ms"
                           : `${(childBlocks.length + 3) * 50}ms`,
                       }}
                       className={cn(
-                        'text-[11px] font-medium tracking-[0.22em] text-[#B8AFA6] uppercase md:text-xs lg:text-xs transition-[opacity,transform,filter] duration-[640ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none',
+                        "text-[11px] font-medium tracking-[0.22em] text-[#B8AFA6] uppercase md:text-xs lg:text-xs transition-[opacity,transform,filter] duration-[640ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none",
                         textVisible
-                          ? 'translate-y-0 opacity-100 blur-0 sm:duration-[740ms] lg:duration-[640ms]'
-                          : '-translate-y-3 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.4,0,0.2,1)] sm:-translate-y-5 lg:translate-y-0 lg:-translate-x-5',
+                          ? "translate-y-0 opacity-100 blur-0 sm:duration-[740ms] lg:duration-[640ms]"
+                          : "-translate-y-3 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.4,0,0.2,1)] sm:-translate-y-5 lg:translate-y-0 lg:-translate-x-5"
                       )}
                     >
                       {eyebrow}
@@ -543,14 +551,14 @@ export function SphareShowcaseCard({
                     <h2
                       style={{
                         transitionDelay: textVisible
-                          ? '95ms'
+                          ? "95ms"
                           : `${(childBlocks.length + 2) * 50}ms`,
                       }}
                       className={cn(
-                        'text-2xl font-medium tracking-[-0.02em] text-[#F5F1EC] sm:text-3xl md:text-[2.15rem] md:leading-[1.15] lg:text-[2.45rem] lg:leading-[1.15] xl:text-[2.75rem] transition-[opacity,transform,filter] duration-[640ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none',
+                        "text-2xl font-medium tracking-[-0.02em] text-[#F5F1EC] sm:text-3xl md:text-[2.15rem] md:leading-[1.15] lg:text-[2.45rem] lg:leading-[1.15] xl:text-[2.75rem] transition-[opacity,transform,filter] duration-[640ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none",
                         textVisible
-                          ? 'translate-y-0 opacity-100 blur-0 sm:duration-[740ms] lg:duration-[640ms]'
-                          : '-translate-y-3.5 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.4,0,0.2,1)] sm:-translate-y-5 lg:translate-y-0 lg:-translate-x-5',
+                          ? "translate-y-0 opacity-100 blur-0 sm:duration-[740ms] lg:duration-[640ms]"
+                          : "-translate-y-3.5 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.4,0,0.2,1)] sm:-translate-y-5 lg:translate-y-0 lg:-translate-x-5"
                       )}
                     >
                       {title}
@@ -561,14 +569,14 @@ export function SphareShowcaseCard({
                     <p
                       style={{
                         transitionDelay: textVisible
-                          ? '145ms'
+                          ? "145ms"
                           : `${(childBlocks.length + 1) * 50}ms`,
                       }}
                       className={cn(
-                        'text-sm font-normal tracking-wide text-[#C9C1B8] sm:text-base md:text-[17px] lg:text-lg transition-[opacity,transform,filter] duration-[640ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none',
+                        "text-sm font-normal tracking-wide text-[#C9C1B8] sm:text-base md:text-[17px] lg:text-lg transition-[opacity,transform,filter] duration-[640ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none",
                         textVisible
-                          ? 'translate-y-0 opacity-100 blur-0 sm:duration-[740ms] lg:duration-[640ms]'
-                          : '-translate-y-3.5 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.4,0,0.2,1)] sm:-translate-y-5 lg:translate-y-0 lg:-translate-x-5',
+                          ? "translate-y-0 opacity-100 blur-0 sm:duration-[740ms] lg:duration-[640ms]"
+                          : "-translate-y-3.5 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.4,0,0.2,1)] sm:-translate-y-5 lg:translate-y-0 lg:-translate-x-5"
                       )}
                     >
                       {subtitle}
@@ -579,14 +587,14 @@ export function SphareShowcaseCard({
                     <p
                       style={{
                         transitionDelay: textVisible
-                          ? '195ms'
+                          ? "195ms"
                           : `${childBlocks.length * 50}ms`,
                       }}
                       className={cn(
-                        'text-sm leading-relaxed text-[#D8D2CA]/90 sm:text-[15px] md:text-base lg:text-base xl:text-[17px] transition-[opacity,transform,filter] duration-[640ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none',
+                        "text-sm leading-relaxed text-[#D8D2CA]/90 sm:text-[15px] md:text-base lg:text-base xl:text-[17px] transition-[opacity,transform,filter] duration-[640ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none",
                         textVisible
-                          ? 'translate-y-0 opacity-100 blur-0 sm:duration-[740ms] lg:duration-[640ms]'
-                          : '-translate-y-3.5 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.4,0,0.2,1)] sm:-translate-y-5 lg:translate-y-0 lg:-translate-x-5',
+                          ? "translate-y-0 opacity-100 blur-0 sm:duration-[740ms] lg:duration-[640ms]"
+                          : "-translate-y-3.5 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.4,0,0.2,1)] sm:-translate-y-5 lg:translate-y-0 lg:-translate-x-5"
                       )}
                     >
                       {description}
@@ -604,10 +612,10 @@ export function SphareShowcaseCard({
                               : `${(childBlocks.length - 1 - index) * 50}ms`,
                           }}
                           className={cn(
-                            'transition-[opacity,transform,filter] duration-[640ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none',
+                            "transition-[opacity,transform,filter] duration-[640ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none",
                             textVisible
-                              ? 'translate-y-0 opacity-100 blur-0 sm:duration-[740ms] lg:duration-[640ms]'
-                              : '-translate-y-4 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.4,0,0.2,1)] sm:-translate-y-5 lg:translate-y-0 lg:-translate-x-5',
+                              ? "translate-y-0 opacity-100 blur-0 sm:duration-[740ms] lg:duration-[640ms]"
+                              : "-translate-y-4 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.4,0,0.2,1)] sm:-translate-y-5 lg:translate-y-0 lg:-translate-x-5"
                           )}
                         >
                           {block}
@@ -628,17 +636,17 @@ export function SphareShowcaseCard({
           {/* Guard: Locked desktop (lg/xl) and tablet (sm/md) container proportions and image slot sizing. Do not alter without explicit user confirmation. */}
           <div
             className={cn(
-              'flex h-full w-full max-w-[min(92vw,1320px)] flex-col px-4 pt-3 pb-5 sm:px-8 sm:pt-5 lg:max-w-[min(92vw,1480px)] lg:px-0 lg:py-10 xl:max-w-[min(90vw,1600px)]',
+              "flex h-full w-full max-w-[min(92vw,1320px)] flex-col px-4 pt-3 pb-5 sm:px-8 sm:pt-5 lg:max-w-[min(92vw,1480px)] lg:px-0 lg:py-10 xl:max-w-[min(90vw,1600px)]",
               hasDetails
-                ? 'lg:grid lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] lg:items-center lg:gap-10 xl:gap-14'
-                : 'items-center justify-center',
+                ? "lg:grid lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] lg:items-center lg:gap-10 xl:gap-14"
+                : "items-center justify-center"
             )}
           >
             <div
               className={cn(
-                'mb-3 flex h-11 shrink-0 items-center sm:mb-4 lg:hidden',
+                "mb-3 flex h-11 shrink-0 items-center sm:mb-4 lg:hidden",
                 hasDetails &&
-                  'mx-auto w-full max-w-[680px] sm:max-w-[min(740px,calc(45svh*16/9))]',
+                  "mx-auto w-full max-w-[680px] sm:max-w-[min(740px,calc(45svh*16/9))]"
               )}
             >
               <button
@@ -650,10 +658,10 @@ export function SphareShowcaseCard({
                 tabIndex={backVisible ? 0 : -1}
                 onClick={isOpen ? handleCloseClick : undefined}
                 className={cn(
-                  'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--color-light-tone)] px-4 text-[13px] font-medium tracking-wide text-[var(--color-black)] shadow-none will-change-[transform,opacity,filter] transition-[opacity,transform,filter,background-color] hover:bg-[#e8e6de] focus:outline-none focus-visible:bg-[#dcdcd4] focus-visible:outline-none focus-visible:shadow-none active:scale-95 motion-reduce:transition-none motion-reduce:transform-none',
+                  "inline-flex h-11 touch-manipulation select-none items-center justify-center gap-2 rounded-full bg-[var(--color-light-tone)] px-4 text-[13px] font-medium tracking-wide text-[var(--color-black)] shadow-none will-change-[transform,opacity,filter] transition-[opacity,transform,filter,background-color] hover:bg-[#e8e6de] focus:outline-none focus-visible:bg-[#dcdcd4] focus-visible:outline-none focus-visible:shadow-none active:scale-95 motion-reduce:transition-none motion-reduce:transform-none",
                   backVisible
-                    ? 'pointer-events-auto translate-x-0 opacity-100 blur-0 duration-[640ms] ease-[cubic-bezier(0.37,0,0.63,1)]'
-                    : 'pointer-events-none -translate-x-2 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.37,0,0.63,1)]',
+                    ? "pointer-events-auto translate-x-0 opacity-100 blur-0 duration-[640ms] ease-[cubic-bezier(0.37,0,0.63,1)]"
+                    : "pointer-events-none -translate-x-2 opacity-0 blur-[6px] duration-[560ms] ease-[cubic-bezier(0.37,0,0.63,1)]"
                 )}
               >
                 <svg
@@ -676,14 +684,14 @@ export function SphareShowcaseCard({
             <div
               ref={slotRef}
               data-testid="sphare-showcase-card"
-              data-gl-active={glActive ? 'true' : 'false'}
+              data-gl-active={glActive ? "true" : "false"}
               data-flight-state={phase}
               className={cn(
-                'relative aspect-video shrink-0 select-none',
+                "relative aspect-video shrink-0 select-none",
                 hasDetails
-                  ? 'mx-auto w-full max-w-[680px] sm:max-w-[min(740px,calc(45svh*16/9))] lg:mx-0 lg:max-w-none'
-                  : 'w-[min(92vw,calc(86vh*16/9))]',
-                className,
+                  ? "mx-auto w-full max-w-[680px] sm:max-w-[min(740px,calc(45svh*16/9))] lg:mx-0 lg:max-w-none"
+                  : "w-[min(92vw,calc(86vh*16/9))]",
+                className
               )}
             >
               <div
@@ -694,14 +702,16 @@ export function SphareShowcaseCard({
                 onClick={(event) => event.stopPropagation()}
                 style={{ borderRadius: `${borderRadius}px` }}
                 className={cn(
-                  'relative h-full w-full overflow-hidden transition-opacity duration-300 motion-reduce:transition-none',
-                  isOpen && !isClosing ? 'pointer-events-auto' : 'pointer-events-none',
-                  glFailed && !glActive ? 'bg-[#121010]' : 'bg-transparent',
+                  "relative h-full w-full overflow-hidden transition-opacity duration-300 motion-reduce:transition-none",
+                  isOpen && !isClosing
+                    ? "pointer-events-auto"
+                    : "pointer-events-none",
+                  glFailed && !glActive ? "bg-[#121010]" : "bg-transparent",
                   glFailed && !glActive && backdropVisible && !isClosing
-                    ? 'opacity-100'
+                    ? "opacity-100"
                     : glFailed && !glActive
-                      ? 'opacity-0'
-                      : '',
+                      ? "opacity-0"
+                      : ""
                 )}
               >
                 <Image
@@ -713,8 +723,8 @@ export function SphareShowcaseCard({
                   draggable={false}
                   referrerPolicy="no-referrer"
                   className={cn(
-                    'block h-full w-full object-cover',
-                    glActive || !glFailed ? 'invisible' : 'visible',
+                    "block h-full w-full object-cover",
+                    glActive || !glFailed ? "invisible" : "visible"
                   )}
                 />
               </div>
@@ -733,15 +743,15 @@ export function SphareShowcaseCard({
     <div
       ref={slotRef}
       data-testid="sphare-showcase-card"
-      data-gl-active={glActive ? 'true' : 'false'}
-      className={cn('relative aspect-video w-full select-none', className)}
+      data-gl-active={glActive ? "true" : "false"}
+      className={cn("relative aspect-video w-full select-none", className)}
     >
       <div
         ref={hitRef}
         style={{ borderRadius: `${borderRadius}px` }}
         className={cn(
-          'relative h-full w-full overflow-hidden transition-colors duration-200',
-          glActive ? 'bg-transparent' : 'bg-[#161212]',
+          "relative h-full w-full overflow-hidden transition-colors duration-200",
+          glActive ? "bg-transparent" : "bg-[#161212]"
         )}
       >
         <Image
@@ -753,8 +763,8 @@ export function SphareShowcaseCard({
           draggable={false}
           referrerPolicy="no-referrer"
           className={cn(
-            'block h-full w-full object-cover',
-            glActive ? 'invisible' : 'visible',
+            "block h-full w-full object-cover",
+            glActive ? "invisible" : "visible"
           )}
         />
       </div>

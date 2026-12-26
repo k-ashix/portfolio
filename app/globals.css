@@ -240,7 +240,10 @@
 html,
 body {
   overflow-x: clip;
+  overscroll-behavior: none;
   scrollbar-width: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
   background-color: var(--theme-bg);
   color: var(--theme-fg);
   font-family: var(--font-jost), sans-serif;

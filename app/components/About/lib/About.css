@@ -131,6 +131,8 @@
 
 .about-contrib-link {
   color: var(--theme-muted);
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
   outline: none;
   box-shadow: none;
   transition:
@@ -138,8 +140,15 @@
     background-color 180ms var(--ease-calm);
 }
 
-.about-contrib-link:hover {
-  color: var(--theme-fg);
+button.about-contrib-link {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about-contrib-link:hover {
+    color: var(--theme-fg);
+  }
 }
 
 .about-contrib-link:focus {

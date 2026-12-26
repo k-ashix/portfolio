@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { fontVariables } from "@/app/fonts";
 import { ThemeProvider, ThemeScript } from "@/app/context";
@@ -10,6 +10,16 @@ import { SITE_SEO, getSiteUrl } from "@/app/lib/site-seo";
 import "@/app/globals.css";
 
 const siteUrl = getSiteUrl();
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
+};
 
 export const metadata: Metadata = {
   // TODO: Set NEXT_PUBLIC_SITE_URL once production domain is live to populate metadataBase and canonical URL.

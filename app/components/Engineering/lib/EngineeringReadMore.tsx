@@ -69,6 +69,7 @@ export function EngineeringReadMore({
   const anchorRef = useRef<HTMLDivElement>(null);
   const underlyingRef = useRef<HTMLElement | null>(null);
   const pendingScrollTimerRef = useRef<number | null>(null);
+  const openRequestIdRef = useRef(0);
   const mountedRef = useRef(true);
   const { scrollTo } = useSmoothScroll();
 
@@ -90,9 +91,7 @@ export function EngineeringReadMore({
     const cached = getCachedStorySections(resolvedStoryId);
     const [loaded, FooterComp] = await Promise.all([
       cached ? Promise.resolve(cached) : loadStorySections(resolvedStoryId),
-      ClosingFooter
-        ? Promise.resolve(ClosingFooter)
-        : loadStoryClosingFooter(),
+      ClosingFooter ? Promise.resolve(ClosingFooter) : loadStoryClosingFooter(),
     ]);
     if (mountedRef.current) {
       if (loaded) setSections(loaded);
@@ -111,6 +110,7 @@ export function EngineeringReadMore({
 
   const handleOpen = useCallback(() => {
     if (href) return;
+    const requestId = ++openRequestIdRef.current;
     setHasMountedSheet(true);
     const cached = getCachedStorySections(resolvedStoryId);
     if (cached && ClosingFooter) {
@@ -119,13 +119,14 @@ export function EngineeringReadMore({
       return;
     }
     void ensureStoryLoaded().finally(() => {
-      if (mountedRef.current) {
+      if (mountedRef.current && openRequestIdRef.current === requestId) {
         setIsOpen(true);
       }
     });
   }, [href, resolvedStoryId, ClosingFooter, ensureStoryLoaded]);
 
   const handleClose = useCallback(() => {
+    openRequestIdRef.current += 1;
     setIsOpen(false);
   }, []);
 
@@ -169,6 +170,7 @@ export function EngineeringReadMore({
       }
     }
 
+    openRequestIdRef.current += 1;
     setIsOpen(false);
 
     if (nextTarget) {

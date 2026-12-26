@@ -254,6 +254,7 @@ export function useBoundaryOverscroll({
     el.addEventListener("touchstart", handleTouchStart, { passive: true });
     el.addEventListener("touchmove", handleTouchMove, { passive: true });
     el.addEventListener("touchend", handleTouchEnd, { passive: true });
+    el.addEventListener("touchcancel", handleTouchEnd, { passive: true });
 
     return () => {
       clearResetTimer();
@@ -263,6 +264,7 @@ export function useBoundaryOverscroll({
       el.removeEventListener("touchstart", handleTouchStart);
       el.removeEventListener("touchmove", handleTouchMove);
       el.removeEventListener("touchend", handleTouchEnd);
+      el.removeEventListener("touchcancel", handleTouchEnd);
     };
   }, [isOpen, scrollRef, topEdgeRef, bottomEdgeRef]);
 }

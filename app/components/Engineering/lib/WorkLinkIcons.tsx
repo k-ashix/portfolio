@@ -141,7 +141,7 @@ export function WorkLinkIconRow({
                 target={isExternal ? "_blank" : undefined}
                 rel={isExternal ? "noopener noreferrer" : undefined}
                 aria-label={accessibleLabel}
-                className={`inline-flex min-h-9 min-w-9 items-center justify-center p-1.5 outline-none shadow-none transition-[opacity,background-color] duration-200 hover:opacity-65 focus-visible:bg-[var(--theme-btn-focus-bg)] ${linkClassName}`}
+                className={`inline-flex min-h-11 min-w-11 touch-manipulation items-center justify-center p-2 outline-none shadow-none transition-[opacity,background-color] duration-200 ease-[var(--ease-calm)] motion-reduce:transition-none hover:opacity-65 active:opacity-50 focus-visible:bg-[var(--theme-btn-focus-bg)] ${linkClassName}`}
               >
                 <WorkLinkIcon label={link.label} size={iconSize} />
               </a>

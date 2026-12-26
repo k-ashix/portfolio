@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import { GalleryVerticalEnd, LayoutGridCircles } from "lucide-react";
 import { Tooltip } from "@/app/components/Tooltip";
+import { CALM_EASE } from "@/app/lib/motion";
 import "./SwitchView.css";
 
 // --- PUBLIC TYPES ---
@@ -34,7 +35,6 @@ const VIEW_OPTIONS: ReadonlyArray<{
 
 // Matches button width (2.75rem = 44px) + group gap (0.75rem = 12px).
 const STEP_PX = 56;
-const CALM_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 /**
  * Two-option view mode switcher (`grid` and `sheet`) with a liquid metaball
@@ -46,7 +46,8 @@ export function SwitchView({
   onChange,
   className,
 }: SwitchViewProps) {
-  const [internalMode, setInternalMode] = useState<SwitchViewMode>(defaultValue);
+  const [internalMode, setInternalMode] =
+    useState<SwitchViewMode>(defaultValue);
   const activeMode = value ?? internalMode;
   const prefersReducedMotion = useReducedMotion();
   const gooFilterId = `switch-view-goo-${useId().replace(/:/g, "")}`;

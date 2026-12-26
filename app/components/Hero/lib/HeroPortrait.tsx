@@ -17,7 +17,7 @@ interface HeroPortraitProps {
 }
 
 const PORTRAIT_TRANSFORM_CLASSES =
-  "block h-auto max-h-[74dvh] w-full translate-x-0 translate-y-21 scale-115 select-none object-contain object-bottom";
+  "block h-auto max-h-[74svh] w-full translate-x-0 translate-y-21 scale-115 select-none object-contain object-bottom";
 
 export function HeroPortrait({ name }: HeroPortraitProps) {
   const { theme } = useTheme();

@@ -66,7 +66,10 @@
   box-shadow: none;
 }
 
-.mobile-nav .burger:focus-visible,
+.mobile-nav .burger:focus-visible {
+  background-color: var(--theme-btn-focus-bg);
+}
+
 .mobile-nav .mn-g > button:focus-visible,
 .mobile-nav .mn-sub-item:focus-visible,
 .mobile-nav .logo:focus-visible {
@@ -95,6 +98,7 @@
   top: 0;
   right: 0;
   left: 0;
+  padding-top: env(safe-area-inset-top, 0px);
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
@@ -126,6 +130,7 @@
 }
 
 .mobile-nav .burger {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -138,6 +143,10 @@
   background: var(--theme-surface, #e6e4dc);
   border: 0;
   border-radius: 999px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   transform: translate3d(0, 0, 0) scale(1);
   will-change: transform;
   transition:
@@ -146,7 +155,14 @@
     color 260ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-@media (hover: hover) {
+/* Expand touch hitbox to >= 44px height without changing visual pill size */
+.mobile-nav .burger::before {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
   .mobile-nav .burger:hover {
     background: var(--theme-surface-hover, #dad7cd);
     transform: translate3d(0, 0, 0) scale(1.03);
@@ -224,7 +240,8 @@
 .mobile-nav .logo-bar {
   z-index: 3;
   pointer-events: none;
-  height: 64px;
+  height: calc(64px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
   position: absolute;
   top: 0;
   right: 0;
@@ -271,7 +288,8 @@
   display: flex;
   flex-direction: column;
   inset: 0;
-  padding: 84px var(--mn-gut) max(22px, env(safe-area-inset-bottom));
+  padding: calc(84px + env(safe-area-inset-top, 0px)) var(--mn-gut)
+    max(22px, env(safe-area-inset-bottom, 0px));
   color: var(--mn-paper);
   background: var(--mn-ink);
   overscroll-behavior: contain;
@@ -319,6 +337,10 @@
   letter-spacing: -0.055em;
   text-align: left;
   border-bottom: 1px solid #f4f2ee1f;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .mobile-nav button.mn-l {
@@ -426,6 +448,7 @@
   color: #f4f2eee0;
   font: 500 17px/1.2 var(--mn-f);
   letter-spacing: -0.02em;
+  touch-action: manipulation;
   opacity: 0;
   transform: translateY(8px);
   transition:
@@ -523,6 +546,10 @@
   background: var(--mn-ink);
   border-radius: 999px;
   position: relative;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   transition: background-color var(--mn-t-ui) var(--mn-ease);
 }
 
@@ -531,8 +558,10 @@
   background: var(--mn-acc);
 }
 
-.mobile-nav a.btn.acc:hover {
-  background: var(--mn-acc-2);
+@media (hover: hover) and (pointer: fine) {
+  .mobile-nav a.btn.acc:hover {
+    background: var(--mn-acc-2);
+  }
 }
 
 .mobile-nav .btn .ic {
@@ -559,12 +588,14 @@
   transition: transform 0.42s var(--mn-ease);
 }
 
-.mobile-nav a.btn:hover .ic svg:first-child {
-  transform: translate(28px);
-}
+@media (hover: hover) and (pointer: fine) {
+  .mobile-nav a.btn:hover .ic svg:first-child {
+    transform: translate(28px);
+  }
 
-.mobile-nav a.btn:hover .ic svg + svg {
-  transform: none;
+  .mobile-nav a.btn:hover .ic svg + svg {
+    transform: none;
+  }
 }
 
 .mobile-nav .mn-meta {
@@ -597,8 +628,10 @@
   transition: color 180ms var(--ease-calm, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-.mobile-nav .mn-meta a:hover {
-  color: var(--mn-paper);
+@media (hover: hover) and (pointer: fine) {
+  .mobile-nav .mn-meta a:hover {
+    color: var(--mn-paper);
+  }
 }
 
 .mobile-nav .mn-meta a:focus-visible {

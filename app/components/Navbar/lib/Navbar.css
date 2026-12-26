@@ -9,9 +9,14 @@
   --navbar-accent: light-dark(#c92a00, var(--color-loader-accent));
   --navbar-hover-bg: light-dark(#282828, var(--color-light-tone));
   --navbar-hover-fg: light-dark(#ffffff, var(--color-black));
-  --navbar-accent-hover-fg: light-dark(var(--color-light-tone), var(--color-black));
-  --navbar-panel-shadow: light-dark(0 12px 28px rgba(0, 0, 0, 0.08),
-      0 14px 32px rgba(0, 0, 0, 0.55));
+  --navbar-accent-hover-fg: light-dark(
+    var(--color-light-tone),
+    var(--color-black)
+  );
+  --navbar-panel-shadow: light-dark(
+    0 12px 28px rgba(0, 0, 0, 0.08),
+    0 14px 32px rgba(0, 0, 0, 0.55)
+  );
   transition:
     transform 220ms var(--ease-calm),
     opacity 220ms ease-out;
@@ -78,6 +83,10 @@
   color: var(--navbar-text);
   background-color: transparent;
   font-family: var(--font-jost), sans-serif;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   outline: none;
   box-shadow: none;
   transition: color 420ms var(--ease-calm) 120ms;
@@ -90,7 +99,14 @@
   transition: transform 200ms var(--ease-calm);
 }
 
-.navbar-cell-btn:hover .navbar-corner-indicator,
+@media (hover: hover) and (pointer: fine) {
+  .navbar-cell-btn:hover .navbar-corner-indicator {
+    inset-block-end: auto;
+    inset-block-start: 0.75rem;
+    transform: scaleY(-1);
+  }
+}
+
 .navbar-cell-btn[aria-expanded="true"] .navbar-corner-indicator,
 .navbar-cell-btn:focus-visible .navbar-corner-indicator {
   inset-block-end: auto;
@@ -142,8 +158,7 @@
   color: var(--navbar-hover-fg);
 }
 
-@media (hover: none),
-(max-width: 991px) {
+@media (hover: none), (max-width: 991px) {
   .navbar-cell-btn {
     transition:
       background-color 220ms var(--ease-calm),
@@ -163,27 +178,42 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* Use backwards-only fill so finished entrance transforms do not leave a Backdrop Root on <li> that blocks dropdown backdrop-filter */
-  .navbar-shell[data-entered="true"] nav>ul>.navbar-cell-divider {
+  .navbar-shell[data-entered="true"] nav > ul > .navbar-cell-divider {
     animation: navbar-cell-enter 320ms var(--ease-calm) backwards;
   }
 
-  .navbar-shell[data-entered="true"] nav>ul>.navbar-cell-divider:nth-child(1) {
+  .navbar-shell[data-entered="true"]
+    nav
+    > ul
+    > .navbar-cell-divider:nth-child(1) {
     animation-delay: 40ms;
   }
 
-  .navbar-shell[data-entered="true"] nav>ul>.navbar-cell-divider:nth-child(2) {
+  .navbar-shell[data-entered="true"]
+    nav
+    > ul
+    > .navbar-cell-divider:nth-child(2) {
     animation-delay: 80ms;
   }
 
-  .navbar-shell[data-entered="true"] nav>ul>.navbar-cell-divider:nth-child(3) {
+  .navbar-shell[data-entered="true"]
+    nav
+    > ul
+    > .navbar-cell-divider:nth-child(3) {
     animation-delay: 120ms;
   }
 
-  .navbar-shell[data-entered="true"] nav>ul>.navbar-cell-divider:nth-child(4) {
+  .navbar-shell[data-entered="true"]
+    nav
+    > ul
+    > .navbar-cell-divider:nth-child(4) {
     animation-delay: 160ms;
   }
 
-  .navbar-shell[data-entered="true"] nav>ul>.navbar-cell-divider:nth-child(5) {
+  .navbar-shell[data-entered="true"]
+    nav
+    > ul
+    > .navbar-cell-divider:nth-child(5) {
     animation-delay: 200ms;
   }
 }
@@ -204,7 +234,12 @@
   transition: transform 320ms var(--ease-calm);
 }
 
-.navbar-cell-accent:hover .navbar-arrow-indicator,
+@media (hover: hover) and (pointer: fine) {
+  .navbar-cell-accent:hover .navbar-arrow-indicator {
+    transform: translateX(2px);
+  }
+}
+
 .navbar-cell-accent:focus-visible .navbar-arrow-indicator {
   transform: translateX(2px);
 }
@@ -232,7 +267,12 @@
   white-space: nowrap;
 }
 
-.navbar-cell-btn:hover .navbar-box-track,
+@media (hover: hover) and (pointer: fine) {
+  .navbar-cell-btn:hover .navbar-box-track {
+    transform: translateY(-1.25em);
+  }
+}
+
 .navbar-cell-btn[aria-expanded="true"] .navbar-box-track,
 .navbar-cell-btn:focus-visible .navbar-box-track {
   transform: translateY(-1.25em);
@@ -256,9 +296,11 @@
     color 360ms var(--ease-calm);
 }
 
-.navbar-subitem:hover {
-  background-color: var(--navbar-hover-bg);
-  color: var(--navbar-hover-fg);
+@media (hover: hover) and (pointer: fine) {
+  .navbar-subitem:hover {
+    background-color: var(--navbar-hover-bg);
+    color: var(--navbar-hover-fg);
+  }
 }
 
 .navbar-subitem:focus-visible {
@@ -268,8 +310,9 @@
   color: var(--navbar-hover-fg);
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
   .navbar-frame,
   .navbar-dropdown-panel {
     background-color: var(--theme-bg);
@@ -277,7 +320,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .navbar-shell,
   .navbar-box-track,
   .navbar-corner-indicator,
@@ -293,7 +335,6 @@
 }
 
 @media (forced-colors: active) {
-
   .navbar-frame,
   .navbar-cell-divider,
   .navbar-dropdown-panel {

@@ -91,7 +91,7 @@ export function AboutMotion({
               {
                 y: 0,
                 ease: "none",
-                force3D: false,
+                force3D: true,
                 scrollTrigger: {
                   trigger: stage,
                   start: "top 85%",
@@ -109,7 +109,7 @@ export function AboutMotion({
               {
                 y: 0,
                 ease: "none",
-                force3D: false,
+                force3D: true,
                 scrollTrigger: {
                   trigger: contributions,
                   start: "top 95%",

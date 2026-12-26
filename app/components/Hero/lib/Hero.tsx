@@ -29,7 +29,7 @@ export function Hero({
 }: HeroProps) {
   return (
     <HeroEntrance
-      className={`hero-root relative isolate z-10 flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-5 py-10 sm:px-8 ${className ?? ""}`}
+      className={`hero-root relative isolate z-10 flex min-h-svh w-full flex-col items-center justify-center overflow-hidden px-5 py-10 sm:px-8 ${className ?? ""}`}
     >
       <PaperTexture />
       <HoverField className="hero-hover-field-mask" />

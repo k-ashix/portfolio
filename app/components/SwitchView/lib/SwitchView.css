@@ -41,15 +41,19 @@
   background-color: transparent;
   color: var(--theme-muted);
   cursor: pointer;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   transition:
     color 240ms var(--ease-calm),
     background-color 180ms var(--ease-calm);
 }
 
-.switch-view-btn:hover {
-  color: var(--theme-fg);
+@media (hover: hover) and (pointer: fine) {
+  .switch-view-btn:hover {
+    color: var(--theme-fg);
+  }
 }
 
 .switch-view-btn:focus {

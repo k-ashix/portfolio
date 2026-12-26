@@ -201,7 +201,7 @@ export function Tooltip({
         id={describe ? tooltipId : undefined}
         role={describe ? "tooltip" : undefined}
         aria-hidden={describe ? !isVisible : "true"}
-        className={`absolute z-30 w-max max-w-[calc(100vw-24px)] px-2.5 py-1 text-center text-[0.65rem] leading-tight tracking-[0.08em] uppercase transition-[opacity,transform] duration-150 ${alignClasses} ${placementClasses} ${
+        className={`absolute z-30 w-max max-w-[calc(100vw-24px)] px-2.5 py-1 text-center text-[0.65rem] leading-tight tracking-[0.08em] uppercase transition-[opacity,transform] duration-150 ease-[var(--ease-calm)] motion-reduce:transition-none ${alignClasses} ${placementClasses} ${
           isVisible
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0"

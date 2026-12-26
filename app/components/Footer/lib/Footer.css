@@ -74,7 +74,13 @@
   transition:
     opacity var(--duration-footer-fade) var(--ease-cinematic),
     transform calc(var(--duration-footer-fade) * 1.15) var(--ease-gentle);
-  will-change: opacity, transform;
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .footer-cells__image,
+  .footer-cells__video {
+    will-change: opacity, transform;
+  }
 }
 
 /* When scrubbing (hovering any cell), switch transition duration to calm cinematic 450ms */
@@ -111,6 +117,8 @@
 
 /* Contact CTA & Navigation Links */
 .the-footer__cta {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
   transition: color 250ms var(--ease-cinematic);
 }
 
@@ -131,17 +139,26 @@
   transition: transform 250ms var(--ease-cinematic);
 }
 
-.the-footer__cta:hover .the-footer__cta-arrow,
+@media (hover: hover) and (pointer: fine) {
+  .the-footer__cta:hover .the-footer__cta-arrow {
+    transform: translateX(2px);
+  }
+}
+
 .the-footer__cta:focus-visible .the-footer__cta-arrow {
   transform: translateX(2px);
 }
 
 .the-footer__link {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
   transition: color 200ms var(--ease-cinematic);
 }
 
-.the-footer__link:not(.the-footer__link--pending):hover {
-  color: var(--color-loader-accent, #fa3600);
+@media (hover: hover) and (pointer: fine) {
+  .the-footer__link:not(.the-footer__link--pending):hover {
+    color: var(--color-loader-accent, #fa3600);
+  }
 }
 
 .the-footer__availability-italic {
@@ -161,6 +178,10 @@
   border-radius: 0;
   background-color: #161616;
   color: var(--color-light-tone, #f5f5f0);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   transition: color 250ms ease-out;
 }
 
@@ -203,7 +224,13 @@
     mask-position 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.the-footer__top:hover,
+@media (hover: hover) and (pointer: fine) {
+  .the-footer__top:hover {
+    --footer-wipe-pos: 50%;
+    color: var(--color-light-tone, #f5f5f0);
+  }
+}
+
 .the-footer__top:focus-visible {
   --footer-wipe-pos: 50%;
   color: var(--color-light-tone, #f5f5f0);
@@ -213,8 +240,10 @@
   transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.the-footer__top:hover .the-footer__top-arrow {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .the-footer__top:hover .the-footer__top-arrow {
+    transform: translateY(-2px);
+  }
 }
 
 /* Fill-only focus indicators (ADR 0001) */

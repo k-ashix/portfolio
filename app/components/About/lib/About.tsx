@@ -27,11 +27,7 @@ export interface AboutProps {
 function renderAccentPunctuation(text: string) {
   return text.split(/([,.])/).map((part, idx) =>
     part === "," || part === "." ? (
-      <span
-        key={idx}
-        data-headline-ink="accent"
-        className="about-since-dot"
-      >
+      <span key={idx} data-headline-ink="accent" className="about-since-dot">
         {part}
       </span>
     ) : (
@@ -69,7 +65,7 @@ export function About({
       {/* Foreground stage matches Hero height above PaperTexture */}
       <div
         {...aboutTargets.stage}
-        className="about-stage relative z-10 flex min-h-dvh w-full flex-col justify-center px-5 py-12 sm:px-8 sm:py-16 md:px-10 md:py-20"
+        className="about-stage relative z-10 flex min-h-svh w-full flex-col justify-center px-5 py-12 sm:px-8 sm:py-16 md:px-10 md:py-20"
       >
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] xl:max-w-[1400px] flex-col gap-12 sm:gap-14 lg:gap-16">
           <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 md:gap-12 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:gap-12 xl:gap-16">

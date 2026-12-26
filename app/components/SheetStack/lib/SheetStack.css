@@ -26,7 +26,6 @@
   z-index: 1;
   width: 100%;
   transform: translate3d(0, 0, 0);
-  will-change: transform, opacity;
 }
 
 .sheet-stack-scrim {
@@ -35,12 +34,13 @@
   z-index: 2;
   pointer-events: none;
   opacity: 0;
-  will-change: opacity;
   background-color: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.45));
 }
 
-.sheet-stack-slot[data-sheet-index]:not([data-sheet-index="0"]) .sheet-stack-surface {
-  border-top: 1px solid light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14));
+.sheet-stack-slot[data-sheet-index]:not([data-sheet-index="0"])
+  .sheet-stack-surface {
+  border-top: 1px solid
+    light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14));
 }
 
 @media (min-width: 1024px) {
@@ -63,15 +63,29 @@
   }
 }
 
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .sheet-stack-content {
+    will-change: transform, opacity;
+  }
+
+  .sheet-stack-scrim {
+    will-change: opacity;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sheet-stack-slot {
     position: relative;
     top: auto;
+    height: auto;
     min-height: auto;
+    overflow: visible;
   }
 
   .sheet-stack-surface {
+    height: auto;
     min-height: auto;
+    overflow: visible;
   }
 
   .sheet-stack-content {
