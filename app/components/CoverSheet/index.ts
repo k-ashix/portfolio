@@ -1,5 +1,5 @@
 export { CoverSheet } from "./lib/CoverSheet";
-export { CoverSheetRail } from "./lib/CoverSheetRail";
+export { CoverSheetRail, ShadeToggleButton } from "./lib/CoverSheetRail";
 export type {
   CoverSheetRailItem,
   CoverSheetRailProps,

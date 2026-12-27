@@ -28,6 +28,7 @@
 
 - `CoverSheet`: Full-viewport lateral sheet with scoped `Lenis` scrolling, `inert` background containment with focus restoration, boundary overscroll transitions, and automatic `CoverSheetRail` chapter navigation when 2+ sections specify `navLabel`.
 - `CoverSheetRail`: Reusable desktop (`lg:`+) right-margin dot/label proximity chapter jump and progress rail.
+- `ShadeToggleButton`: Reusable interruptible Sun/Moon theme toggle button (fixed-box stacked SVGs, zero flash or width shift).
 - Public types: `CoverSheetDirection`, `CoverSheetMedia`, `CoverSheetProps`, `CoverSheetSection`, `CoverSheetRailItem`, `CoverSheetRailProps`.
 
 ## `@/app/components/Engineering` (`app/components/Engineering/index.ts`)
@@ -52,8 +53,8 @@
 
 ## `@/app/components/MediaFrame` (`app/components/MediaFrame/index.ts`)
 
-- `MediaFrame`: Sharp-cornered (`0px`) media container supporting `fit="cover" | "natural"`, `corners="sharp" | "natural"`, `fallback`, and opt-in `seam` prop (currently enabled on `Engineering` and `CoverSheet` only).
-- `MediaFrameProps`, `MediaFrameFit`, `MediaFrameCorners`: Component prop and sizing/corner option types.
+- `MediaFrame`: Sharp-cornered (`0px`) media container supporting `fit="cover" | "natural"`, `corners="sharp" | "natural"`, `position="center" | "shift-right" | "trim-top"`, `fallback`, and opt-in `seam` prop (currently enabled on `Engineering` and `CoverSheet` only).
+- `MediaFrameProps`, `MediaFrameFit`, `MediaFrameCorners`, `MediaFramePosition`: Component prop and sizing/corner/framing option types.
 
 ## `@/app/components/MeshSimulation` (`app/components/MeshSimulation/index.ts`)
 

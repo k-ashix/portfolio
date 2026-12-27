@@ -23,16 +23,6 @@
   will-change: transform, opacity;
 }
 
-.cover-sheet-panel[data-cover-direction="from-right"] {
-  border-left: 1px solid
-    light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14));
-}
-
-.cover-sheet-panel[data-cover-direction="from-left"] {
-  border-right: 1px solid
-    light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14));
-}
-
 .cover-sheet-scroll {
   position: relative;
   flex: 1 1 auto;

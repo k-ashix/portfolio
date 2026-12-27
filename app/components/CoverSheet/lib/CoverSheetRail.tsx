@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { revealTheme, useTheme } from "@/app/context";
 import { CALM_EASE } from "@/app/lib/motion";
 import type { CoverSheetSection } from "./types";
@@ -26,7 +26,7 @@ export interface CoverSheetRailProps {
 
 const SCROLLABLE_RAIL_THRESHOLD = 10;
 
-function ShadeToggleButton({
+export function ShadeToggleButton({
   className = "cover-sheet-rail-theme",
 }: {
   className?: string;
@@ -42,79 +42,72 @@ function ShadeToggleButton({
       onClick={(e) => revealTheme(() => setTheme(nextShade), e.currentTarget)}
       aria-label={isDark ? "Switch to Light shade" : "Switch to Dark shade"}
       aria-pressed={isDark}
-      className={className}
+      className={`relative ${className}`.trim()}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        {isDark ? (
-          <m.svg
-            key="sun"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            initial={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : { opacity: 0, rotate: -65, scale: 0.65 }
-            }
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : { opacity: 0, rotate: 65, scale: 0.65 }
-            }
-            transition={{
-              duration: prefersReducedMotion ? 0 : 0.3,
-              ease: CALM_EASE,
-            }}
-          >
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2" />
-            <path d="M12 20v2" />
-            <path d="m4.93 4.93 1.41 1.41" />
-            <path d="m17.66 17.66 1.41 1.41" />
-            <path d="M2 12h2" />
-            <path d="M20 12h2" />
-            <path d="m6.34 17.66-1.41 1.41" />
-            <path d="m19.07 4.93-1.41 1.41" />
-          </m.svg>
-        ) : (
-          <m.svg
-            key="moon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            initial={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : { opacity: 0, rotate: 65, scale: 0.65 }
-            }
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : { opacity: 0, rotate: -65, scale: 0.65 }
-            }
-            transition={{
-              duration: prefersReducedMotion ? 0 : 0.3,
-              ease: CALM_EASE,
-            }}
-          >
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-          </m.svg>
-        )}
-      </AnimatePresence>
+      <span aria-hidden="true" className="relative block h-4 w-4 shrink-0">
+        <m.svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={false}
+          animate={
+            prefersReducedMotion
+              ? { opacity: isDark ? 1 : 0 }
+              : {
+                  opacity: isDark ? 1 : 0,
+                  rotate: isDark ? 0 : 65,
+                  scale: isDark ? 1 : 0.65,
+                }
+          }
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.28,
+            ease: CALM_EASE,
+          }}
+          className="absolute inset-0 h-4 w-4"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </m.svg>
+        <m.svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={false}
+          animate={
+            prefersReducedMotion
+              ? { opacity: isDark ? 0 : 1 }
+              : {
+                  opacity: isDark ? 0 : 1,
+                  rotate: isDark ? -65 : 0,
+                  scale: isDark ? 0.65 : 1,
+                }
+          }
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.28,
+            ease: CALM_EASE,
+          }}
+          className="absolute inset-0 h-4 w-4"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </m.svg>
+      </span>
     </button>
   );
 }

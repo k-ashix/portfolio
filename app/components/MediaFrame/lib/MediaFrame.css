@@ -32,6 +32,16 @@
  */
 .media-frame-surface[data-media-fit="natural"][data-media-corners="sharp"] img {
   transform: scale(var(--media-sharp-scale, 1.06))
-    translateX(var(--media-sharp-x, 0%));
+    translate(var(--media-sharp-x, 0%), var(--media-sharp-y, 0%));
   transform-origin: center;
+}
+
+/* Named framing presets for external screenshots with baked-in padding or edge fade. */
+.media-frame-surface[data-media-fit="natural"][data-media-corners="sharp"][data-media-position="shift-right"] {
+  --media-sharp-x: 1.5%;
+}
+
+.media-frame-surface[data-media-fit="natural"][data-media-corners="sharp"][data-media-position="trim-top"] {
+  --media-sharp-scale: 1.09;
+  --media-sharp-y: -2.4%;
 }

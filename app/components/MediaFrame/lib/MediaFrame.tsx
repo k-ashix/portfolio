@@ -7,6 +7,7 @@ import "./MediaFrame.css";
 
 export type MediaFrameFit = "cover" | "natural";
 export type MediaFrameCorners = "sharp" | "natural";
+export type MediaFramePosition = "center" | "shift-right" | "trim-top";
 
 export interface MediaFrameProps {
   /** Image source URL. Omit to render `fallback` or an outline-only placeholder. */
@@ -32,6 +33,11 @@ export interface MediaFrameProps {
    * - `"natural"`: leaves the image unscaled (`scale(1)`) so any baked-in PNG corner radius remains untouched.
    */
   corners?: MediaFrameCorners;
+  /**
+   * Optional framing preset for `fit="natural"` + `corners="sharp"` images with
+   * baked-in padding or edge fade (replaces fragile inline CSS custom properties).
+   */
+  position?: MediaFramePosition;
   /** Optional fallback node rendered when `src` is omitted. */
   fallback?: ReactNode;
   /**
@@ -58,6 +64,7 @@ export function MediaFrame({
   aspectClassName = "aspect-[4/3]",
   fit = "cover",
   corners = "sharp",
+  position = "center",
   fallback,
   seam = false,
   className,
@@ -80,13 +87,12 @@ export function MediaFrame({
         <div
           data-media-fit="natural"
           data-media-corners={corners}
+          data-media-position={position !== "center" ? position : undefined}
           style={style}
           className={`media-frame-surface relative w-full overflow-hidden ${className ?? ""}`}
         >
           {seam ? (
-            <MediaSeam prewarmSrc={src}>
-              {imageNode}
-            </MediaSeam>
+            <MediaSeam prewarmSrc={src}>{imageNode}</MediaSeam>
           ) : (
             imageNode
           )}
@@ -95,13 +101,7 @@ export function MediaFrame({
     }
 
     const coverImageNode = (
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        sizes={sizes}
-        className="object-cover"
-      />
+      <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
     );
 
     return (

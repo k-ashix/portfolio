@@ -82,7 +82,7 @@ export const WINDHAWK_CASE_LINKS: Record<string, readonly StoryActionLink[]> = {
   "printscreen-quick-actions": [
     {
       label: "GitHub",
-      href: "https://github.com/k-ashix/ashix-windhawk-mods/tree/main/Print%20Screen%20Quick-Actions",
+      href: "https://github.com/k-ashix/ashix-windhawk-mods/tree/main/Enhanced%20Snipping",
     },
     {
       label: "Windhawk",

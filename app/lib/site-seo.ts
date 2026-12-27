@@ -48,7 +48,7 @@ export const SITE_PROJECTS: readonly SiteProject[] = [
     name: "Windhawk Mods",
     category: "Windows Desktop Customization",
     description:
-      "Event-driven C++ Windows system mods (including automated Temp & Recycle Bin cleanup) merged upstream with 150+ users.",
+      "Event-driven C++ Windows system mods (AutoClean, !Net, Vision, and Left Taskbar Quick Pin Dock) with 4 mods merged upstream and 500+ users.",
     codeRepository: "https://github.com/k-ashix/ashix-windhawk-mods",
     downloadUrl: "https://windhawk.net/mods",
     programmingLanguage: ["C++", "Windows API"],
