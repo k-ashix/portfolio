@@ -25,9 +25,9 @@ export interface EngineeringStageProps {
 }
 
 /**
- * Client view-mode coordinator for Engineering: defaults to `"sheet"`
- * (`SheetStack`) and switches cleanly to `"grid"` (`EngineeringLayoutGrid`)
- * while keeping the intro stage and `SwitchView` anchored in place.
+ * Client view-mode coordinator for Engineering: defaults to `"grid"` on tablet
+ * and desktop (`>=768px`) and locks mobile (`<768px`) to `"sheet"`, while
+ * letting users switch freely between `grid` and `sheet` modes.
  */
 export function EngineeringStage({
   title,
@@ -37,12 +37,12 @@ export function EngineeringStage({
   children,
   className,
 }: EngineeringStageProps) {
-  const [viewMode, setViewMode] = useState<SwitchViewMode>("sheet");
+  const [viewMode, setViewMode] = useState<SwitchViewMode>("grid");
   const hasUserToggledRef = useRef(false);
 
   // Keep mobile (<768px) locked to "sheet" even across resizes, and sync
-  // tablet (768px–1023px -> "grid") / desktop (>=1024px -> "sheet") defaults
-  // on mount and breakpoint crossings unless the user manually toggled.
+  // tablet/desktop (>=768px -> "grid") defaults on mount and breakpoint
+  // crossings unless the user manually toggled.
   useEffect(() => {
     const mobileQuery = window.matchMedia("(max-width: 767px)");
     const tabletQuery = window.matchMedia(
@@ -52,7 +52,10 @@ export function EngineeringStage({
 
     if (mobileQuery.matches) {
       setViewMode((current) => (current === "sheet" ? current : "sheet"));
-    } else if (!hasUserToggledRef.current && tabletQuery.matches) {
+    } else if (
+      !hasUserToggledRef.current &&
+      (tabletQuery.matches || desktopQuery.matches)
+    ) {
       setViewMode("grid");
     }
 
@@ -73,7 +76,7 @@ export function EngineeringStage({
     const handleDesktopChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
         hasUserToggledRef.current = false;
-        setViewMode("sheet");
+        setViewMode("grid");
       }
     };
 
