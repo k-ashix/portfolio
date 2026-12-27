@@ -2,10 +2,14 @@ import { Fragment } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { PixelButton } from "@/app/components/Button";
 import { LiquidText } from "@/app/components/LiquidText";
-import { MediaFrame } from "@/app/components/MediaFrame";
+import {
+  MediaFrame,
+  type MediaFramePosition,
+} from "@/app/components/MediaFrame";
 import { Tooltip } from "@/app/components/Tooltip";
 import { DEFAULT_WORK_CONTACT_LINKS } from "../workLinks";
 import { WorkLinkIconRow } from "../WorkLinkIcons";
+import { ShadeToggleButton } from "@/app/components/CoverSheet";
 import { StoryClickReveal } from "./StoryClickReveal";
 import "./StoryLayout.css";
 
@@ -15,7 +19,7 @@ import "./StoryLayout.css";
  * for `CoverSheetRail`.
  */
 export const STORY_CONTAINER_CLASS =
-  "mx-auto w-full max-w-[1140px] px-5 sm:px-8 md:px-10 lg:pl-10 lg:pr-16 xl:max-w-[1220px] xl:pr-20 2xl:max-w-[1260px]";
+  "mx-auto w-full max-w-[1140px] px-5 sm:px-8 md:px-10 lg:pl-10 lg:pr-16 xl:max-w-[1320px] xl:pr-20 2xl:max-w-[1400px] 2xl:pr-24";
 
 /**
  * Uniform block reveal window inside `CoverSheet`: every heading, paragraph,
@@ -34,6 +38,30 @@ export interface StoryHeaderProps {
   links?: readonly StoryActionLink[];
 }
 
+/**
+ * Highlights headline stats (`4`, `500+`) in header metadata without popping
+ * calendar years (`2026`) or secondary WIP counts.
+ */
+function renderHeaderStats(stats: string): ReactNode {
+  const parts = stats.split(/(\b\d[\d,]*\+|\b\d+(?=\s+Merged))/gi);
+
+  return parts.map((part, index) => {
+    if (/^\d[\d,]*\+$/i.test(part) || /^\d+$/.test(part)) {
+      return (
+        <span
+          key={`${part}-${index}`}
+          className="story-accent font-semibold tabular-nums"
+          style={{ fontSize: "1.18em", letterSpacing: "0.04em" }}
+        >
+          {part}
+        </span>
+      );
+    }
+
+    return <Fragment key={`${part}-${index}`}>{part}</Fragment>;
+  });
+}
+
 export function StoryHeader({
   title,
   subtitle,
@@ -44,8 +72,8 @@ export function StoryHeader({
     <header
       className={`${STORY_CONTAINER_CLASS} pt-16 pb-4 sm:pt-20 sm:pb-6 lg:pt-28 lg:pb-8`}
     >
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:gap-8">
-        <div className="pointer-events-none flex max-w-[52rem] flex-col gap-4 sm:gap-5">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:gap-10">
+        <div className="pointer-events-none flex min-w-0 max-w-[58rem] flex-col gap-4 sm:gap-5">
           <LiquidText
             as="h1"
             variant="display"
@@ -80,31 +108,27 @@ export function StoryHeader({
               }}
             />
 
-            <LiquidText
-              as="p"
-              variant="caption"
-              reveal="line"
-              once
-              tone="neutral"
-              engine="css"
-              scrollRange={STORY_LIQUID_RANGE}
-              text={stats}
-              className="story-muted m-0 whitespace-normal leading-[1.45] uppercase lg:whitespace-nowrap"
+            <p
+              className="story-muted m-0 whitespace-normal leading-[1.55] uppercase"
               style={{
                 fontFamily: "var(--font-tech)",
-                fontSize: "clamp(0.56rem, 0.52rem + 0.3vw, 0.96rem)",
-                letterSpacing: "clamp(0.04em, 0.2vw, 0.14em)",
+                fontSize: "clamp(0.6rem, 0.54rem + 0.2vw, 0.82rem)",
+                letterSpacing: "clamp(0.03em, 0.1vw, 0.08em)",
+                textWrap: "pretty",
               }}
-            />
+            >
+              {renderHeaderStats(stats)}
+            </p>
           </div>
         </div>
 
-        <div className="lg:pb-1">
+        <div className="flex shrink-0 items-center gap-1 lg:pb-1">
           <WorkLinkIconRow
             links={links}
             workTitle={title}
             dividerHeightClass="hidden h-12 lg:block"
           />
+          <ShadeToggleButton className="story-fg inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent p-0 transition-colors duration-200 hover:bg-[var(--theme-btn-focus-bg)] focus:outline-none focus:shadow-none focus-visible:bg-[var(--theme-btn-focus-bg)] focus-visible:outline-none focus-visible:shadow-none lg:hidden" />
         </div>
       </div>
     </header>
@@ -112,7 +136,7 @@ export function StoryHeader({
 }
 
 export function StoryDivider() {
-  return <div aria-hidden="true" className="story-divider" />;
+  return null;
 }
 
 export function StoryHeadingBlock({
@@ -386,13 +410,27 @@ export function StoryInlineQuote({
   );
 }
 
-export function StoryMutedLead({ children }: { children: string }) {
+export function StoryMutedLead({
+  children,
+  variant = "italic",
+}: {
+  children: string;
+  variant?: "italic" | "bold";
+}) {
+  const isBold = variant === "bold";
+
   return (
     <p
-      className="story-muted m-0 font-normal italic leading-[1.6] opacity-85"
+      className={`story-muted m-0 leading-[1.45] opacity-100 ${
+        isBold
+          ? "font-bold not-italic tracking-[-0.01em]"
+          : "font-medium italic"
+      }`}
       style={{
-        fontFamily: "var(--font-editorial)",
-        fontSize: "clamp(0.98rem, 0.9rem + 0.25vw, 1.25rem)",
+        fontFamily: isBold ? "var(--font-body)" : "var(--font-editorial)",
+        fontSize: isBold
+          ? "clamp(1.06rem, 0.96rem + 0.3vw, 1.32rem)"
+          : "clamp(1.12rem, 1rem + 0.38vw, 1.42rem)",
       }}
     >
       {children}
@@ -401,67 +439,298 @@ export function StoryMutedLead({ children }: { children: string }) {
 }
 
 export interface StoryMediaSplitChapterProps {
+  eyebrow?: string;
   heading: string;
   status: string;
+  /** Optional one-line thesis displayed at the top of the primary text column. */
+  lead?: string;
+  /** Visual style for `lead`. Defaults to `"italic"` (Edu Babu untouched). */
+  leadVariant?: "italic" | "bold";
   imageSrc?: string;
   imageAlt: string;
+  /** Optional second screenshot paired beside/below `imageSrc` (e.g. Taskbar Quick Pin + Edge Pill). */
+  secondaryImageSrc?: string;
+  secondaryImageAlt?: string;
   links: readonly StoryActionLink[];
+  /** Side for the media column when `imageSrc` is present. Defaults to `"right"`. */
   align?: "left" | "right";
+  /** Tighter vertical spacing for brief or in-development entries. */
+  compact?: boolean;
+  /** Named framing preset forwarded to `MediaFrame` (replaces inline CSS overrides). */
+  mediaPosition?: MediaFramePosition;
+  /**
+   * Tablet-only (`md:`) editorial layout override for cases with full-width
+   * intro prose followed by a two-column pair above the image (zero change on
+   * mobile or desktop).
+   */
+  tabletSplitAboveImage?: boolean;
+  /**
+   * Tablet-only (`md:`) two-column grid for `details.right` directly below the
+   * image so short prose blocks use the full width instead of leaving dead space.
+   */
+  tabletSplitBelowImage?: boolean;
+  /** Centers the `lead` line on tablet (`md:`) only. */
+  tabletCenterLead?: boolean;
+  /**
+   * Optional two-column companion content:
+   * - With `imageSrc`: `details.right` stacks directly below the image inside
+   *   the media column (eliminating dead vertical space), and `details.left`
+   *   continues in the opposite column.
+   * - Without `imageSrc`: renders a clean full-width two-column layout with
+   *   `details.left` on the left and `details.right` on the right.
+   */
+  details?: {
+    left: ReactNode;
+    right: ReactNode;
+  };
+  /** Optional full-width paragraph note rendered below `details` and above the bottom CTA bar. */
+  note?: ReactNode;
   mediaStyle?: CSSProperties;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 /**
- * Full-width alternating 2-column chapter (`text` + `image & action links`)
- * with the section headline spanning above both columns. Omits `MediaFrame`
- * cleanly when `imageSrc` is not set (zero dead space).
+ * Adaptive editorial case-study chapter:
+ * - With `imageSrc`: two-column stack (`content` opposite `image` + stacked
+ *   companion `content`) with a separate fixed bottom CTA bar across the
+ *   chapter width.
+ * - Without `imageSrc`: collapses cleanly to a neutral two-column layout with
+ *   zero empty media column, sharing the exact same fixed bottom CTA bar.
  */
 export function StoryMediaSplitChapter({
+  eyebrow,
   heading,
   status,
+  lead,
+  leadVariant = "italic",
   imageSrc,
   imageAlt,
+  secondaryImageSrc,
+  secondaryImageAlt,
   links,
-  align = "left",
+  align = "right",
+  compact = false,
+  mediaPosition = "center",
+  tabletSplitAboveImage = false,
+  tabletSplitBelowImage = false,
+  tabletCenterLead = false,
+  details,
+  note,
   mediaStyle,
   children,
 }: StoryMediaSplitChapterProps) {
-  const isMediaFirst = align === "right";
+  const isMediaLeft = align === "left";
   const hasImage = Boolean(imageSrc?.trim());
+  const sectionPadding = compact
+    ? "py-4 sm:py-5 md:py-6"
+    : STORY_SECTION_PADDING;
+  const innerPadding = compact
+    ? "flex flex-col gap-4 pt-5 sm:gap-5 sm:pt-6"
+    : STORY_SECTION_INNER;
+
+  const hasTextColumn = Boolean(lead || children || details?.left);
+  const useStackedFlow =
+    tabletSplitAboveImage || tabletSplitBelowImage || tabletCenterLead;
 
   return (
-    <div className={`${STORY_CONTAINER_CLASS} ${STORY_SECTION_PADDING}`}>
+    <div className={`${STORY_CONTAINER_CLASS} ${sectionPadding}`}>
       <StoryDivider />
-      <div className={STORY_SECTION_INNER}>
-        <StoryHeadingBlock heading={heading} />
+      <div className={innerPadding}>
+        <StoryHeadingBlock eyebrow={eyebrow} heading={heading} />
 
-        <div className="grid grid-cols-1 items-start gap-8 sm:gap-10 md:gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 xl:gap-16">
+        {hasImage ? (
           <div
-            className={`flex max-w-[68ch] flex-col gap-4 sm:gap-5 ${isMediaFirst ? "lg:order-2" : "lg:order-1"}`}
+            className={
+              useStackedFlow
+                ? "grid grid-cols-1 items-start gap-7 sm:gap-9 md:grid-cols-2 md:gap-x-8 md:gap-y-5 lg:gap-x-12 lg:gap-y-7 xl:gap-x-16 xl:gap-y-8"
+                : "grid grid-cols-1 items-start gap-7 sm:gap-9 md:grid-cols-2 md:gap-x-8 md:gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12 xl:gap-16"
+            }
           >
-            <div className="-mt-2">
-              <StorySubheading>{status}</StorySubheading>
-            </div>
-            {children}
-          </div>
-
-          <div
-            className={`flex flex-col gap-5 ${isMediaFirst ? "lg:order-1" : "lg:order-2"}`}
-          >
-            {hasImage && (
-              /* Story screenshots use fit="natural" + borderless surface so baked-in PNG rounded corners and full UI stay uncropped. */
-              <MediaFrame
-                src={imageSrc}
-                alt={imageAlt}
-                fit="natural"
-                sizes="(min-width: 1024px) 44vw, 90vw"
-                seam
-                style={mediaStyle}
-                className="story-media-frameless"
-              />
+            {hasTextColumn && (
+              <div
+                className={
+                  useStackedFlow
+                    ? "flex min-w-0 max-w-[68ch] flex-col gap-4 sm:gap-5 md:contents"
+                    : `flex min-w-0 max-w-[68ch] flex-col gap-4 sm:gap-5 md:contents lg:flex ${
+                        isMediaLeft ? "lg:order-2" : "lg:order-1"
+                      }`
+                }
+              >
+                {lead && !tabletSplitAboveImage && tabletCenterLead && (
+                  <div className="min-w-0 md:col-span-2 md:row-start-1 md:text-center">
+                    <StoryMutedLead variant={leadVariant}>
+                      {lead}
+                    </StoryMutedLead>
+                  </div>
+                )}
+                {(lead || children) && (
+                  <div
+                    className={`flex min-w-0 flex-col gap-4 sm:gap-5 ${
+                      tabletSplitAboveImage
+                        ? "md:col-span-2 md:row-start-1"
+                        : tabletCenterLead
+                          ? "md:col-start-1 md:row-start-2"
+                          : "md:col-start-1 md:row-start-1"
+                    }`}
+                  >
+                    {lead && (
+                      <div
+                        className={
+                          tabletCenterLead
+                            ? tabletSplitAboveImage
+                              ? "md:text-center"
+                              : "md:hidden"
+                            : undefined
+                        }
+                      >
+                        <StoryMutedLead variant={leadVariant}>
+                          {lead}
+                        </StoryMutedLead>
+                      </div>
+                    )}
+                    {children}
+                  </div>
+                )}
+                {details?.left && (
+                  <div
+                    className={
+                      tabletSplitAboveImage
+                        ? "flex min-w-0 flex-col gap-4 pt-0 sm:gap-5 md:col-span-2 md:row-start-2 md:grid md:grid-cols-2 md:items-start md:gap-8 md:pt-4 lg:gap-12 xl:gap-16"
+                        : `flex min-w-0 flex-col gap-4 sm:gap-5 ${
+                            lead || children
+                              ? tabletCenterLead
+                                ? "md:col-start-2 md:row-start-2"
+                                : "md:col-start-2 md:row-start-1"
+                              : "md:col-span-2 md:row-start-1"
+                          }`
+                    }
+                  >
+                    {details.left}
+                  </div>
+                )}
+              </div>
             )}
-            <StoryActionRow links={links} />
+
+            <div
+              className={
+                useStackedFlow
+                  ? "flex min-w-0 flex-col gap-3.5 sm:gap-4 md:contents"
+                  : `flex min-w-0 flex-col gap-3.5 sm:gap-4 md:contents lg:flex lg:gap-6 ${
+                      isMediaLeft ? "lg:order-1" : "lg:order-2"
+                    }`
+              }
+            >
+              {/* Story screenshots use fit="natural" + borderless surface so baked-in PNG rounded corners and full UI stay uncropped. */}
+              <div
+                className={`min-w-0 md:col-span-2 ${
+                  tabletSplitAboveImage || (lead && tabletCenterLead)
+                    ? "md:row-start-3"
+                    : "md:row-start-2"
+                } ${
+                  secondaryImageSrc?.trim()
+                    ? "grid w-full grid-cols-1 gap-3.5 sm:gap-4 md:grid-cols-2 lg:gap-5 xl:gap-6"
+                    : useStackedFlow
+                      ? "mx-auto w-full lg:max-w-[980px] xl:max-w-[1060px]"
+                      : ""
+                }`.trim()}
+              >
+                <MediaFrame
+                  src={imageSrc}
+                  alt={imageAlt}
+                  fit="natural"
+                  position={mediaPosition}
+                  sizes={
+                    useStackedFlow && !secondaryImageSrc?.trim()
+                      ? "(min-width: 1280px) 1060px, (min-width: 1024px) 980px, 92vw"
+                      : "(min-width: 1024px) 46vw, 92vw"
+                  }
+                  seam
+                  style={mediaStyle}
+                  className="story-media-frameless"
+                />
+                {secondaryImageSrc?.trim() && (
+                  <MediaFrame
+                    src={secondaryImageSrc}
+                    alt={secondaryImageAlt ?? ""}
+                    fit="natural"
+                    sizes="(min-width: 1024px) 46vw, 92vw"
+                    seam
+                    className="story-media-frameless"
+                  />
+                )}
+              </div>
+              {details?.right && (
+                <div
+                  className={
+                    tabletSplitBelowImage
+                      ? `flex min-w-0 max-w-[70ch] flex-col gap-3.5 sm:gap-4 md:col-span-2 md:max-w-none md:grid md:grid-cols-2 md:items-start md:gap-8 lg:gap-12 xl:gap-16 ${
+                          tabletSplitAboveImage || (lead && tabletCenterLead)
+                            ? "md:row-start-4"
+                            : "md:row-start-3"
+                        }`
+                      : useStackedFlow
+                        ? `flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:max-w-none ${
+                            tabletSplitAboveImage || (lead && tabletCenterLead)
+                              ? "md:row-start-4"
+                              : "md:row-start-3"
+                          }`
+                        : `flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:max-w-none lg:max-w-[70ch] ${
+                            tabletSplitAboveImage || (lead && tabletCenterLead)
+                              ? "md:row-start-4"
+                              : "md:row-start-3"
+                          }`
+                  }
+                >
+                  {details.right}
+                </div>
+              )}
+            </div>
           </div>
+        ) : (
+          <div className="flex flex-col gap-5 sm:gap-6">
+            {(lead || children) && (
+              <div className="flex min-w-0 max-w-[70ch] flex-col gap-4 sm:gap-5 md:max-w-none">
+                {lead && (
+                  <div
+                    className={tabletCenterLead ? "md:text-center" : undefined}
+                  >
+                    <StoryMutedLead variant={leadVariant}>
+                      {lead}
+                    </StoryMutedLead>
+                  </div>
+                )}
+                {children}
+              </div>
+            )}
+
+            {details && (
+              <div className="grid grid-cols-1 items-start gap-6 sm:gap-8 md:grid-cols-2 md:gap-10 lg:gap-12 xl:gap-16">
+                <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
+                  {details.left}
+                </div>
+                <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
+                  {details.right}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {note && (
+          <div className="min-w-0 max-w-[70ch] md:max-w-none">{note}</div>
+        )}
+
+        <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:pt-3">
+          <StoryActionRow links={links} className="pt-0" />
+          <span
+            className="story-muted shrink-0 uppercase tracking-[0.12em] opacity-85"
+            style={{
+              fontFamily: "var(--font-tech)",
+              fontSize: "clamp(0.68rem, 0.64rem + 0.14vw, 0.8rem)",
+            }}
+          >
+            {renderStatusWithMetrics(status)}
+          </span>
         </div>
       </div>
     </div>
@@ -543,17 +812,43 @@ export interface StoryActionLink {
  * are omitted cleanly (zero dead space or error UI in production); once a URL
  * is supplied, the button renders automatically.
  */
+/**
+ * Highlights only numeric metric tokens (e.g. `150+`, `80+`, `70+`, `50+`) in
+ * status metadata so numbers pop without emphasizing the whole sentence.
+ */
+function renderStatusWithMetrics(status: string): ReactNode {
+  const parts = status.split(/(\d[\d,]*\+?)/g);
+
+  return parts.map((part, index) => {
+    if (/^\d[\d,]*\+?$/.test(part)) {
+      return (
+        <span
+          key={`${part}-${index}`}
+          className="story-accent font-semibold tabular-nums"
+          style={{ fontSize: "1.14em", letterSpacing: "0.04em" }}
+        >
+          {part}
+        </span>
+      );
+    }
+
+    return <Fragment key={`${part}-${index}`}>{part}</Fragment>;
+  });
+}
+
 export function StoryActionRow({
   links,
+  className = "pt-2",
 }: {
   links: readonly StoryActionLink[];
+  className?: string;
 }) {
   const validLinks = links.filter((link) => Boolean(link.href?.trim()));
 
   if (validLinks.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-3 pt-2">
+    <div className={`flex flex-wrap gap-3 ${className}`.trim()}>
       {validLinks.map((link) => (
         <PixelButton key={link.label} label={link.label} href={link.href} />
       ))}
