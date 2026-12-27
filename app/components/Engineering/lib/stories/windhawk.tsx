@@ -47,7 +47,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
       <StoryHeader
         title="WindHawk Mods"
         subtitle="Windows already does everything. It just makes you do it the long way."
-        stats="4 Merged Upstream · 500+ Users (as of Dec 2026) · 1 Pre-Release · 1 Ready to Release"
+        stats="4 Merged Upstream · 500+ Combined Users (as of Dec 2026) · 1 Pre-Release · 1 Ready to Release"
         links={WORK_LINKS["windhawk"]}
       />
     ),
@@ -65,12 +65,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
             <StorySubheading>Why I build them</StorySubheading>
             <StoryParagraph>
               {
-                "Windows already does everything. It just makes you do it the ***long way***."
-              }
-            </StoryParagraph>
-            <StoryParagraph>
-              {
-                "Windhawk lets you extend Windows without hacks or architectural risk.\nSo it became my ***workshop***."
+                "Windhawk lets you extend Windows without modifying system files.\nSo it became my ***workshop***."
               }
             </StoryParagraph>
           </>
@@ -194,6 +189,14 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                     ]}
                   />
                 </div>
+              </div>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
+                <StorySubheading>Problem I Faced</StorySubheading>
+                <StoryParagraph>
+                  {
+                    "Adding safe guardrails and deciding which files should never be touched — like active temp files, junctions, symlinks, and AI-agent scratch folders — mattered more than deleting aggressively."
+                  }
+                </StoryParagraph>
               </div>
               <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
                 <StorySubheading>Guardrails</StorySubheading>
@@ -402,6 +405,15 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
             </div>
           </div>
 
+          <div className="flex flex-col gap-3.5 sm:gap-4">
+            <StorySubheading>Problem I Faced</StorySubheading>
+            <StoryParagraph>
+              {
+                "Drawing and resizing shapes on top of live screenshots caused heavy lag, making smooth real-time annotation much harder than expected."
+              }
+            </StoryParagraph>
+          </div>
+
           <div className="flex flex-col gap-4 sm:gap-5">
             <StorySubheading>Launch gestures</StorySubheading>
             <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 md:grid-cols-2 md:gap-10 lg:gap-12 xl:gap-16">
@@ -482,6 +494,14 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                     ]}
                   />
                 </div>
+              </div>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
+                <StorySubheading>Problem I Faced</StorySubheading>
+                <StoryParagraph>
+                  {
+                    "Detecting selected file paths and folders reliably with Ctrl+drag inside Explorer was tricky because Explorer exposes different drag states across tabs and shell surfaces — and reopening them back into the same workspace instead of separate windows was even harder."
+                  }
+                </StoryParagraph>
               </div>
               <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
                 <StorySubheading>Key capabilities</StorySubheading>
@@ -591,7 +611,15 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                   <StorySubheading>The fix</StorySubheading>
                   <StoryParagraph>
                     {
-                      "Block only while focused. Switch away and it reconnects; if returned again, it's blocked again."
+                      "Block only while focused. Switch away to reconnect; switch back and it blocks again."
+                    }
+                  </StoryParagraph>
+                </div>
+                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
+                  <StorySubheading>Problem I Faced</StorySubheading>
+                  <StoryParagraph>
+                    {
+                      "Blocking apps dynamically without interfering with system rules or Wi-Fi/networking services — and staying reliably focus-aware every time you switch windows — took careful rule scoping."
                     }
                   </StoryParagraph>
                 </div>
@@ -600,7 +628,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                   <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-12 xl:gap-16">
                     <StoryBulletList
                       items={[
-                        "**WFP dynamic** session-only & auto-blocked rules",
+                        "**WFP dynamic** session-only & auto-removed rules",
                         "3 directions: **Offline**, Outbound, Inbound",
                       ]}
                     />
@@ -695,6 +723,14 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                     ]}
                   />
                 </div>
+              </div>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
+                <StorySubheading>Problem I Faced</StorySubheading>
+                <StoryParagraph>
+                  {
+                    "The overlay flickered during rapid clicks because uncoordinated redraws conflicted under repeated input, so I nested the dim/filter layer to its parent window and refined rapid-click handling."
+                  }
+                </StoryParagraph>
               </div>
               <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
                 <StorySubheading>Thoughtful details</StorySubheading>
