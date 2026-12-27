@@ -46,6 +46,12 @@ export const WORK_LINKS: Record<string, readonly StoryActionLink[]> = {
       href: "https://github.com/k-ashix/edu-babu/tree/main/releases",
     },
   ],
+  "blend-x": [
+    {
+      label: "Live in Production",
+      href: "https://blendx.vercel.app/",
+    },
+  ],
   windhawk: [
     {
       label: "GitHub",

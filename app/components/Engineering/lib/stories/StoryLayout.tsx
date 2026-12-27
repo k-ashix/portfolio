@@ -233,6 +233,8 @@ export interface StoryTwoColumnChapterProps {
   heading: string;
   /** Optional intro paragraph directly below the chapter heading. */
   lead?: string;
+  /** Centers the optional `lead` line horizontally across the chapter. */
+  centerLead?: boolean;
   left: ReactNode;
   right: ReactNode;
 }
@@ -248,6 +250,7 @@ export function StoryTwoColumnChapter({
   eyebrow,
   heading,
   lead,
+  centerLead = false,
   left,
   right,
 }: StoryTwoColumnChapterProps) {
@@ -257,8 +260,14 @@ export function StoryTwoColumnChapter({
       <div className={STORY_SECTION_INNER}>
         <StoryHeadingBlock eyebrow={eyebrow} heading={heading} />
         {lead && (
-          <div className="max-w-[70ch]">
-            <StoryParagraph>{lead}</StoryParagraph>
+          <div
+            className={
+              centerLead ? "mx-auto w-full text-center" : "max-w-[70ch]"
+            }
+          >
+            <StoryParagraph className={centerLead ? "text-center" : ""}>
+              {lead}
+            </StoryParagraph>
           </div>
         )}
 
@@ -1097,23 +1106,25 @@ export function StoryClosingFooter({
           />
         </div>
 
-        <div className="mx-auto max-w-full text-center">
-          <LiquidText
-            as="p"
-            variant="body"
-            reveal="line"
-            once
-            tone="neutral"
-            engine="css"
-            scrollRange={{ start: 0.98, end: 0.88 }}
-            text={resolvedClosingNote}
-            className="story-muted m-0 whitespace-nowrap font-normal leading-[1.6]"
-            style={{
-              fontFamily: "var(--font-body)",
-              fontSize: "clamp(0.62rem, 2.25vw, 0.98rem)",
-            }}
-          />
-        </div>
+        {resolvedClosingNote && (
+          <div className="mx-auto max-w-full text-center">
+            <LiquidText
+              as="p"
+              variant="body"
+              reveal="line"
+              once
+              tone="neutral"
+              engine="css"
+              scrollRange={{ start: 0.98, end: 0.88 }}
+              text={resolvedClosingNote}
+              className="story-muted m-0 whitespace-nowrap font-normal leading-[1.6]"
+              style={{
+                fontFamily: "var(--font-body)",
+                fontSize: "clamp(0.62rem, 2.25vw, 0.98rem)",
+              }}
+            />
+          </div>
+        )}
       </div>
     </footer>
   );
