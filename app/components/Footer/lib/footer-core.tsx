@@ -132,6 +132,7 @@ export function FooterCore({
 
   return (
     <footer
+      id="contact"
       className={`the-footer relative flex w-full flex-col justify-end bg-black pt-4 pb-6 text-white md:pt-6 md:pb-8 ${className}`}
     >
       {/* Interactive Slots / Cursor Reveal Section (4-col hover on desktop; 1-slot 2s loop on mobile) */}

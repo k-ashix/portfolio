@@ -9,6 +9,8 @@ export type MobileNavLink = {
 };
 
 export type MobileNavSubLink = {
+  /** Optional stable identifier used to mark visited items across desktop and mobile. */
+  id?: string;
   label: string;
   /** Optional. Add an href to make this row a link. */
   href?: string;
@@ -75,4 +77,8 @@ export type MobileNavProps = {
   onNavigate?: (href: string) => void;
   /** Called whenever the drawer open state changes. */
   onOpenChange?: (open: boolean) => void;
+  /** Optional set of visited sub-link IDs (synced with desktop Navbar until refresh). */
+  visitedIds?: ReadonlySet<string>;
+  /** Called when a sub-link with an `id` is selected. */
+  onMarkVisited?: (id: string) => void;
 };

@@ -1,84 +1,78 @@
+import {
+  ENGINEERING_PROJECTS,
+  WORK_QUERY_PARAM,
+} from "@/app/components/Engineering";
 import type { MobileNavContent, MobileNavItem } from "./MobileNav";
 
 export interface NavSubItem {
   id: string;
   label: string;
   note?: string;
-  // TODO: Add `href` when target section/route is created (e.g. "/#featured-builds")
   href?: string;
+  /** Canonical project ID for opening its `CoverSheet` directly on `/`. */
+  workId?: string;
 }
 
 export interface NavItem {
   id: string;
   label: string;
   variant?: "default" | "accent";
-  // TODO: Add `href` when target section/route is created (e.g. "/#experience")
   href?: string;
   children?: ReadonlyArray<NavSubItem>;
 }
 
 export const BRAND_NAME = "ASHISH";
 export const HERO_STATUS_LABEL = "OPEN TO NEW WORK";
+export const CONTACT_EMAIL = "officialashish8434@gmail.com";
+
+// --- PRIMARY NAVIGATION CONFIG ---
 
 /**
- * Primary navigation items.
- * Section anchors (`href`) are intentionally left commented out until the
- * corresponding portfolio sections are created.
+ * Primary navigation items derived from live sections and `ENGINEERING_PROJECTS`.
+ * Unbuilt dedicated routes (`/about`, `/elements`, and full-README
+ * `/work/[slug]` pages) are intentionally kept as TODOs rather than stub routes.
  */
 export const NAV_ITEMS: ReadonlyArray<NavItem> = [
   {
     id: "work",
     label: "WORK",
     children: [
+      ...ENGINEERING_PROJECTS.map((project) => ({
+        id: project.id,
+        label: project.title,
+        // Opens the project's CoverSheet over `/`; future SEO routes can target
+        // `/work/<slug>` rendering the full README/story instead of the sheet.
+        href: `/?${WORK_QUERY_PARAM}=${project.id}`,
+        workId: project.id,
+      })),
       {
-        id: "featured-builds",
-        label: "Featured Builds",
-        note: "Section coming soon",
-        // TODO: href: "/#work",
-      },
-      {
-        id: "experiments",
-        label: "3D & Experiments",
-        note: "Section coming soon",
-        // TODO: href: "/#experiments",
-      },
-    ],
-  },
-  {
-    id: "experience",
-    label: "EXPERIENCE",
-    // TODO: href: "/#experience",
-  },
-  {
-    id: "stack",
-    label: "STACK",
-    children: [
-      {
-        id: "frontend-motion",
-        label: "Frontend & Motion",
-        note: "Section coming soon",
-        // TODO: href: "/#stack",
-      },
-      {
-        id: "tools-workflow",
-        label: "Tools & Workflow",
-        note: "Section coming soon",
-        // TODO: href: "/#tools",
+        id: "3d-elem",
+        label: "3D Elem",
+        // TODO: href: "/elements" (or "/work/elements") when 3D Elem library & live components showcase ships
       },
     ],
   },
   {
     id: "about",
     label: "ABOUT",
-    // TODO: href: "/#about",
+    // TODO: href: "/about" when dedicated background/education page ships.
+    // Intentionally NOT wired to the homepage `#about` intro band.
+  },
+  {
+    id: "showcase",
+    label: "SHOWCASE",
+    href: "/#showcase",
   },
   {
     id: "contact",
     label: "CONTACT",
     variant: "accent",
-    // TODO: href: "/#contact",
+    href: `mailto:${CONTACT_EMAIL}`,
+    // TODO: Switch to "/#contact" if a dedicated contact section is added.
   },
 ];
+
+// --- PRIMARY NAVIGATION CONFIG (END) ---
 
 const mobileContactItem = NAV_ITEMS.find((item) => item.variant === "accent");
 
@@ -97,6 +91,7 @@ export const MOBILE_NAV_CONTENT: MobileNavContent = {
             label: item.label,
             count: String(item.children.length).padStart(2, "0"),
             children: item.children.map((sub) => ({
+              id: sub.id,
               label: sub.label,
               href: sub.href,
             })),
@@ -111,13 +106,13 @@ export const MOBILE_NAV_CONTENT: MobileNavContent = {
   primaryAction: mobileContactItem
     ? {
         label: "Get in Touch",
-        href: "mailto:officialashish8434@gmail.com",
+        href: `mailto:${CONTACT_EMAIL}`,
       }
     : undefined,
   meta: [
     {
-      value: "officialashish8434@gmail.com",
-      href: "mailto:officialashish8434@gmail.com",
+      value: CONTACT_EMAIL,
+      href: `mailto:${CONTACT_EMAIL}`,
     },
   ],
 };

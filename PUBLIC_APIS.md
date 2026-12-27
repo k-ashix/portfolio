@@ -34,6 +34,7 @@
 ## `@/app/components/Engineering` (`app/components/Engineering/index.ts`)
 
 - `Engineering`, `DEFAULT_ENGINEERING_TITLE`, `DEFAULT_ENGINEERING_EYEBROW`: Section presenting the intro sheet and stacked project sheets (`ENGINEERING_PROJECTS`).
+- `WORK_QUERY_PARAM`, `OPEN_WORK_SHEET_EVENT`, `dispatchOpenWorkSheet`: Shared query param (`?work=<id>`) and client event contract for opening a project's `CoverSheet` from navigation surfaces.
 - Public types: `EngineeringProps`, `EngineeringMedia`, `EngineeringProject`, `EngineeringProjectMedia`, `EngineeringProjectCta`.
 
 ## `@/app/components/Footer` (`app/components/Footer/index.ts`)

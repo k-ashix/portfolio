@@ -78,10 +78,10 @@ const FOCUS_WORD_WINDOWS: readonly {
   holdEnd: number;
   exitEnd: number;
 }[] = [
-    { enterStart: 0, enterEnd: 0, holdEnd: INTRO_BLUR_START, exitEnd: 0.125 },
-    { enterStart: 0.085, enterEnd: 0.145, holdEnd: 0.195, exitEnd: 0.255 },
-    { enterStart: 0.215, enterEnd: 0.275, holdEnd: 1, exitEnd: 1 },
-  ];
+  { enterStart: 0, enterEnd: 0, holdEnd: INTRO_BLUR_START, exitEnd: 0.125 },
+  { enterStart: 0.085, enterEnd: 0.145, holdEnd: 0.195, exitEnd: 0.255 },
+  { enterStart: 0.215, enterEnd: 0.275, holdEnd: 1, exitEnd: 1 },
+];
 
 function smoothstep01(t: number): number {
   const x = t < 0 ? 0 : t > 1 ? 1 : t;
@@ -224,12 +224,14 @@ export function SphereShowcaseRuntime({
   const lastRevealFieldAlphaRef = useRef(-1);
 
   const [webglUnsupported, setWebglUnsupported] = useState(false);
-  const [activePanel, setActivePanel] = useState<SpherePanelClickPayload | null>(null);
+  const [activePanel, setActivePanel] =
+    useState<SpherePanelClickPayload | null>(null);
   const [isCardOpen, setIsCardOpen] = useState(false);
   const [isSpherePaused, setIsSpherePaused] = useState(false);
   const isModalActive = isCardOpen || isSpherePaused;
   const isModalActiveRef = useRef(false);
-  const { stop: stopSmoothScroll, start: startSmoothScroll } = useSmoothScroll();
+  const { stop: stopSmoothScroll, start: startSmoothScroll } =
+    useSmoothScroll();
 
   useEffect(() => {
     isModalActiveRef.current = isModalActive;
@@ -313,10 +315,19 @@ export function SphereShowcaseRuntime({
       }
       const { scrollTop, scrollHeight, clientHeight } = detailsEl;
       const canScroll = scrollHeight > clientHeight + 1;
-      const movingUp = event.key === "ArrowUp" || event.key === "PageUp" || event.key === "Home";
-      const movingDown = event.key === "ArrowDown" || event.key === "PageDown" || event.key === "End" || event.key === " " || event.key === "Spacebar";
+      const movingUp =
+        event.key === "ArrowUp" ||
+        event.key === "PageUp" ||
+        event.key === "Home";
+      const movingDown =
+        event.key === "ArrowDown" ||
+        event.key === "PageDown" ||
+        event.key === "End" ||
+        event.key === " " ||
+        event.key === "Spacebar";
       const atTop = scrollTop <= 0 && movingUp;
-      const atBottom = scrollTop + clientHeight >= scrollHeight - 1 && movingDown;
+      const atBottom =
+        scrollTop + clientHeight >= scrollHeight - 1 && movingDown;
       if (!canScroll || atTop || atBottom) {
         event.preventDefault();
         event.stopPropagation();
@@ -562,7 +573,9 @@ export function SphereShowcaseRuntime({
             REVEAL_FIELD_FADE_IN_END
           )
         );
-        if (Math.abs(revealFieldAlpha - lastRevealFieldAlphaRef.current) > 1e-4) {
+        if (
+          Math.abs(revealFieldAlpha - lastRevealFieldAlphaRef.current) > 1e-4
+        ) {
           lastRevealFieldAlphaRef.current = revealFieldAlpha;
           revealField.style.opacity = revealFieldAlpha.toFixed(3);
           revealField.style.visibility =
@@ -1113,6 +1126,7 @@ export function SphereShowcaseRuntime({
 
   return (
     <section
+      id="showcase"
       ref={trackRef}
       role="region"
       aria-label="Presentation Sphere Showcase"
@@ -1120,8 +1134,9 @@ export function SphereShowcaseRuntime({
       style={trackStyle}
     >
       <div
-        className={`ss-sticky-viewport ${canvasMode === "fixed" ? "ss-sticky-viewport--fixed" : ""
-          } ${isModalActive ? "pointer-events-none" : ""}`}
+        className={`ss-sticky-viewport ${
+          canvasMode === "fixed" ? "ss-sticky-viewport--fixed" : ""
+        } ${isModalActive ? "pointer-events-none" : ""}`}
       >
         {/* Layer 0: Theme backdrop (with Light-Shade paper texture) fading to black for sphere */}
         <div className="ss-backdrop-light" aria-hidden="true">
@@ -1219,7 +1234,7 @@ export function SphereShowcaseRuntime({
                           {renderRevealToken(word, accentPunctuation)}
                         </span>
                         {wordIdx < lineWords.length - 1 ||
-                          lineIdx < revealLines.length - 1
+                        lineIdx < revealLines.length - 1
                           ? " "
                           : ""}
                       </React.Fragment>

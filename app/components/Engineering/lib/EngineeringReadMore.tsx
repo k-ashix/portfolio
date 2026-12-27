@@ -25,6 +25,7 @@ import {
 import type { StoryClosingFooterProps } from "./stories/StoryLayout";
 import { WORK_LINKS } from "./workLinks";
 import { WorkLinkIconRow } from "./WorkLinkIcons";
+import { OPEN_WORK_SHEET_EVENT, WORK_QUERY_PARAM } from "./workSheetEvent";
 
 const LazyCoverSheet = lazy(() =>
   import("@/app/components/CoverSheet").then((mod) => ({
@@ -108,10 +109,31 @@ export function EngineeringReadMore({
     }
   }, [href, resolvedStoryId, ensureStoryLoaded]);
 
+  const syncWorkQueryParam = useCallback(
+    (active: boolean) => {
+      if (typeof window === "undefined") return;
+      const url = new URL(window.location.href);
+      if (active) {
+        url.searchParams.set(WORK_QUERY_PARAM, workId);
+      } else if (url.searchParams.get(WORK_QUERY_PARAM) === workId) {
+        url.searchParams.delete(WORK_QUERY_PARAM);
+      } else {
+        return;
+      }
+      window.history.replaceState(
+        null,
+        "",
+        `${url.pathname}${url.search}${url.hash}`
+      );
+    },
+    [workId]
+  );
+
   const handleOpen = useCallback(() => {
     if (href) return;
     const requestId = ++openRequestIdRef.current;
     setHasMountedSheet(true);
+    syncWorkQueryParam(true);
     const cached = getCachedStorySections(resolvedStoryId);
     if (cached && ClosingFooter) {
       setSections(cached);
@@ -123,12 +145,46 @@ export function EngineeringReadMore({
         setIsOpen(true);
       }
     });
-  }, [href, resolvedStoryId, ClosingFooter, ensureStoryLoaded]);
+  }, [
+    href,
+    resolvedStoryId,
+    ClosingFooter,
+    ensureStoryLoaded,
+    syncWorkQueryParam,
+  ]);
 
   const handleClose = useCallback(() => {
     openRequestIdRef.current += 1;
+    syncWorkQueryParam(false);
     setIsOpen(false);
-  }, []);
+  }, [syncWorkQueryParam]);
+
+  useEffect(() => {
+    if (href) return;
+
+    const urlWorkId = new URLSearchParams(window.location.search).get(
+      WORK_QUERY_PARAM
+    );
+    if (urlWorkId === workId) {
+      handleOpen();
+    }
+
+    const onOpenRequest = (event: Event) => {
+      const detail = (event as CustomEvent<{ workId?: string }>).detail;
+      if (!detail?.workId) return;
+      if (detail.workId === workId) {
+        handleOpen();
+      } else {
+        openRequestIdRef.current += 1;
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener(OPEN_WORK_SHEET_EVENT, onOpenRequest);
+    return () => {
+      window.removeEventListener(OPEN_WORK_SHEET_EVENT, onOpenRequest);
+    };
+  }, [href, workId, handleOpen]);
 
   const handleOverscrollNext = useCallback(() => {
     const currentSlot =
@@ -171,6 +227,7 @@ export function EngineeringReadMore({
     }
 
     openRequestIdRef.current += 1;
+    syncWorkQueryParam(false);
     setIsOpen(false);
 
     if (nextTarget) {

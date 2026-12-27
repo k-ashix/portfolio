@@ -10,3 +10,8 @@ export type {
   EngineeringProjectMedia,
   EngineeringProjectCta,
 } from "./lib/projects";
+export {
+  WORK_QUERY_PARAM,
+  OPEN_WORK_SHEET_EVENT,
+  dispatchOpenWorkSheet,
+} from "./lib/workSheetEvent";

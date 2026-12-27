@@ -40,7 +40,7 @@ export const FOOTER_EXPLORE_LINKS: ReadonlyArray<FooterNavLink> = [
   {
     id: "showcase",
     label: "Showcase",
-    // TODO: href: "/#showcase" (add id="showcase" to SphereShowcase when ready)
+    href: "/#showcase",
   },
 ];
 

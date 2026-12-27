@@ -1,11 +1,12 @@
 "use client";
 
-import { useId } from "react";
+import { useCallback, useId, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useLoader } from "@/app/components/PageLoader";
 import { CALM_EASE } from "@/app/lib/motion";
 import { PaperTexture } from "@/app/components/ui/PaperTexture";
+import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import { usePixelFill } from "@/app/components/Button";
 import {
   BRAND_NAME,
@@ -65,17 +66,66 @@ export function Navbar() {
   } = useNavbarState();
 
   const { isRevealing } = useLoader();
+  const { scrollTo } = useSmoothScroll();
   const isLoaderDone = isRevealing;
   const shouldReduceMotion = Boolean(useReducedMotion());
   const baseId = useId();
+  // Keep visited WORK item IDs in Navbar state so desktop and MobileNav share
+  // the ticked indicator across the session without persisting past refresh.
+  const [visitedSubIds, setVisitedSubIds] = useState<Set<string>>(
+    () => new Set()
+  );
+
+  const handleBrandClick = useCallback(
+    (event: MouseEvent<HTMLAnchorElement>) => {
+      closeAllMenus();
+      if (typeof window !== "undefined" && window.location.pathname === "/") {
+        event.preventDefault();
+        if (window.location.search || window.location.hash) {
+          window.history.replaceState(null, "", "/");
+        }
+        scrollTo(0);
+      }
+    },
+    [closeAllMenus, scrollTo]
+  );
+
+  const markSubVisited = useCallback((id: string) => {
+    setVisitedSubIds((current) => {
+      if (current.has(id)) return current;
+      const next = new Set(current);
+      next.add(id);
+      return next;
+    });
+  }, []);
 
   const panelMotionProps = shouldReduceMotion
-    ? { initial: { opacity: 1 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
+    ? {
+        initial: { opacity: 0 },
+        animate: { opacity: 1, transition: { duration: 0.12 } },
+        exit: { opacity: 0, transition: { duration: 0.08 } },
+      }
     : {
-        initial: { opacity: 0, y: -4 },
-        animate: { opacity: 1, y: 0 },
-        exit: { opacity: 0, y: -4 },
-        transition: { duration: 0.16, ease: CALM_EASE },
+        initial: {
+          opacity: 0,
+          clipPath: "inset(0% 0% 100% 0%)",
+        },
+        animate: {
+          opacity: 1,
+          clipPath: "inset(0% 0% 0% 0%)",
+          transition: {
+            clipPath: { duration: 0.24, ease: [0.23, 1, 0.32, 1] as const },
+            opacity: { duration: 0.16, ease: "easeOut" as const },
+          },
+        },
+        exit: {
+          opacity: 0,
+          clipPath: "inset(0% 0% 100% 0%)",
+          transition: {
+            clipPath: { duration: 0.16, ease: [0.23, 1, 0.32, 1] as const },
+            opacity: { duration: 0.12, ease: "easeOut" as const },
+          },
+        },
       };
 
   const brandMotionProps = shouldReduceMotion
@@ -121,11 +171,12 @@ export function Navbar() {
 
           <nav
             aria-label="Primary"
-            className="relative z-10 grid grid-cols-2 md:grid-cols-[minmax(14rem,2.4fr)_repeat(5,minmax(6.75rem,1fr))]"
+            className="relative z-10 grid grid-cols-2 md:grid-cols-[minmax(14rem,2.4fr)_repeat(4,minmax(6.75rem,1fr))]"
           >
             {/* Left cell: status micro-label on Hero, settles into ASHISH KUMAR on scroll */}
             <Link
               href="/"
+              onClick={handleBrandClick}
               aria-label={
                 hasScrolledPastHero
                   ? undefined
@@ -177,6 +228,16 @@ export function Navbar() {
                         openDropdownOnHover(item.id);
                       }
                     }}
+                    onPointerMove={(event) => {
+                      if (
+                        item.children?.length &&
+                        !isOpen &&
+                        event.pointerType !== "touch" &&
+                        window.matchMedia("(hover: hover)").matches
+                      ) {
+                        openDropdownOnHover(item.id);
+                      }
+                    }}
                     onPointerLeave={(event) => {
                       if (
                         item.children?.length &&
@@ -200,17 +261,42 @@ export function Navbar() {
                             <m.div
                               id={panelId}
                               {...panelMotionProps}
-                              className="navbar-dropdown-panel absolute top-full left-[-1px] z-30 w-[calc(100%+2px)]"
+                              className="navbar-dropdown-panel absolute top-[calc(100%-1px)] left-[-1px] z-30 w-[calc(100%+2px)]"
                             >
                               <PaperTexture />
                               <ul className="relative z-10 divide-y divide-[var(--navbar-border)]">
-                                {item.children.map((sub) => (
-                                  <li key={sub.id}>
+                                {item.children.map((sub, subIndex) => (
+                                  <m.li
+                                    key={sub.id}
+                                    initial={
+                                      shouldReduceMotion
+                                        ? false
+                                        : { opacity: 0, y: -4 }
+                                    }
+                                    animate={
+                                      shouldReduceMotion
+                                        ? undefined
+                                        : {
+                                            opacity: 1,
+                                            y: 0,
+                                            transition: {
+                                              duration: 0.18,
+                                              delay: 0.03 + subIndex * 0.025,
+                                              ease: [0.23, 1, 0.32, 1] as const,
+                                            },
+                                          }
+                                    }
+                                  >
                                     <NavSubItemRow
                                       sub={sub}
+                                      index={
+                                        sub.href ? subIndex + 1 : undefined
+                                      }
+                                      isVisited={visitedSubIds.has(sub.id)}
+                                      onMarkVisited={markSubVisited}
                                       onNavigate={closeAllMenus}
                                     />
-                                  </li>
+                                  </m.li>
                                 ))}
                               </ul>
                             </m.div>
@@ -236,6 +322,8 @@ export function Navbar() {
         content={MOBILE_NAV_CONTENT}
         hidden={!isLoaderDone || shouldHide}
         onOpenChange={setIsMobileMenuOpen}
+        visitedIds={visitedSubIds}
+        onMarkVisited={markSubVisited}
       />
     </>
   );

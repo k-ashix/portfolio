@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import {
+  WORK_QUERY_PARAM,
+  dispatchOpenWorkSheet,
+} from "@/app/components/Engineering";
+import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import type { MobileNavGroup, MobileNavItem, MobileNavProps } from "./types";
 import "./mobile-nav.css";
 
@@ -17,6 +22,7 @@ function isGroup(item: MobileNavItem): item is MobileNavGroup {
 function ArrowIcon() {
   return (
     <svg
+      className="mn-ar-arrow"
       viewBox="0 0 12 12"
       fill="none"
       stroke="currentColor"
@@ -25,6 +31,24 @@ function ArrowIcon() {
       focusable="false"
     >
       <path d="M1 6h9M6.5 2.5 10 6l-3.5 3.5" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      className="mn-ar-check"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M2.25 6.25 4.9 8.9 9.75 3.25" />
     </svg>
   );
 }
@@ -61,6 +85,8 @@ function NavLink({
   onNavigate,
   children,
 }: NavLinkProps) {
+  const { scrollTo } = useSmoothScroll();
+
   if (!href) {
     return (
       <span className={className} style={style}>
@@ -69,13 +95,52 @@ function NavLink({
     );
   }
 
+  if (href.startsWith("mailto:") || href.startsWith("tel:")) {
+    return (
+      <a
+        href={href}
+        className={className}
+        style={style}
+        aria-label={ariaLabel}
+        onClick={() => onNavigate(href)}
+      >
+        {children}
+      </a>
+    );
+  }
+
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (typeof window !== "undefined" && window.location.pathname === "/") {
+      if (href.startsWith("/?")) {
+        const workId = new URLSearchParams(href.slice(2)).get(WORK_QUERY_PARAM);
+        if (workId) {
+          event.preventDefault();
+          onNavigate(href);
+          dispatchOpenWorkSheet(workId);
+          return;
+        }
+      }
+
+      if (href.startsWith("/#")) {
+        const hash = href.slice(1);
+        event.preventDefault();
+        onNavigate(href);
+        // Wait one frame so scroll-lock cleanup on <html>/<body> completes first.
+        window.requestAnimationFrame(() => scrollTo(hash));
+        return;
+      }
+    }
+
+    onNavigate(href);
+  };
+
   return (
     <Link
       href={href}
       className={className}
       style={style}
       aria-label={ariaLabel}
-      onClick={() => onNavigate(href)}
+      onClick={handleClick}
     >
       {children}
     </Link>
@@ -89,6 +154,8 @@ export function MobileNav({
   closeOnNavigate = true,
   onNavigate,
   onOpenChange,
+  visitedIds,
+  onMarkVisited,
 }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const [prevHidden, setPrevHidden] = useState(hidden);
@@ -286,37 +353,51 @@ export function MobileNav({
 
                   <div className="mn-sub" id={submenuId} inert={!expanded}>
                     <div>
-                      {item.children.map((child, childIndex) => (
-                        <NavLink
-                          key={`${child.label}-${childIndex}`}
-                          className="mn-sub-item"
-                          href={child.href}
-                          onNavigate={handleNavigate}
-                        >
-                          {child.image && imagesReady ? (
-                            // Plain img keeps the exact 44px layout used by the reference.
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={child.image}
-                              alt={child.imageAlt ?? ""}
-                              width={44}
-                              height={44}
-                              loading="lazy"
-                              decoding="async"
-                              draggable={false}
-                            />
-                          ) : (
+                      {item.children.map((child, childIndex) => {
+                        const isVisited = Boolean(
+                          child.id && visitedIds?.has(child.id)
+                        );
+
+                        return (
+                          <NavLink
+                            key={`${child.label}-${childIndex}`}
+                            className="mn-sub-item"
+                            href={child.href}
+                            onNavigate={(href) => {
+                              if (child.id) onMarkVisited?.(child.id);
+                              handleNavigate(href);
+                            }}
+                          >
+                            {child.image && imagesReady ? (
+                              // Plain img keeps the exact 44px layout used by the reference.
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={child.image}
+                                alt={child.imageAlt ?? ""}
+                                width={44}
+                                height={44}
+                                loading="lazy"
+                                decoding="async"
+                                draggable={false}
+                              />
+                            ) : (
+                              <span
+                                className="mn-sub-fallback"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span>{child.label}</span>
                             <span
-                              className="mn-sub-fallback"
+                              className="mn-ar"
+                              data-visited={isVisited ? "true" : "false"}
                               aria-hidden="true"
-                            />
-                          )}
-                          <span>{child.label}</span>
-                          <span className="mn-ar" aria-hidden="true">
-                            <ArrowIcon />
-                          </span>
-                        </NavLink>
-                      ))}
+                            >
+                              <ArrowIcon />
+                              <CheckIcon />
+                            </span>
+                          </NavLink>
+                        );
+                      })}
 
                       {item.footerLink ? (
                         <NavLink

@@ -102,6 +102,7 @@ export function SphereShowcase(props: SphereShowcaseProps) {
 
   return (
     <section
+      id="showcase"
       ref={shellRef}
       role="region"
       aria-label="Presentation Sphere Showcase"
