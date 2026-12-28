@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 import { fontVariables } from "@/app/fonts";
 import { ThemeProvider, ThemeScript } from "@/app/context";
 import { LoaderScript } from "@/app/lib/loader-script";
@@ -79,7 +80,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeProvider defaultTheme="dark">
           <PageLoader>
             <SmoothScroll>
-              <Navbar />
+              <Suspense fallback={null}>
+                <Navbar />
+              </Suspense>
               {children}
             </SmoothScroll>
           </PageLoader>

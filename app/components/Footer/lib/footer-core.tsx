@@ -3,7 +3,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { interceptAboutExitClick } from "@/app/lib/about-route-transition";
 import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import type { FooterProps } from "./types";
 import { DEFAULT_PROJECTS, useSlotsRotation } from "./state";
@@ -27,6 +29,8 @@ function FooterLinkColumn({
   links,
   onHomeClick,
 }: FooterLinkColumnProps) {
+  const router = useRouter();
+
   return (
     <div className="flex flex-col gap-3">
       <h2 className="m-0 text-[0.8125rem] font-normal tracking-normal text-white/50">
@@ -59,6 +63,10 @@ function FooterLinkColumn({
                       ) {
                         e.preventDefault();
                         onHomeClick();
+                        return;
+                      }
+                      if (item.href) {
+                        interceptAboutExitClick(e, item.href, router);
                       }
                     }}
                     className="the-footer__link inline-block text-[0.9375rem] font-medium leading-snug text-white/90"
@@ -89,9 +97,12 @@ export function FooterCore({
   brandLogo,
   enableAudioFeedback = true,
   className = "",
+  showSlots = true,
+  showBackToHome = false,
   onProjectClick,
 }: FooterProps) {
   const reducedMotion = Boolean(useReducedMotion());
+  const router = useRouter();
   const { scrollTo } = useSmoothScroll();
   const {
     slots,
@@ -136,118 +147,120 @@ export function FooterCore({
       className={`the-footer relative flex w-full flex-col justify-end bg-black pt-4 pb-6 text-white md:pt-6 md:pb-8 ${className}`}
     >
       {/* Interactive Slots / Cursor Reveal Section (4-col hover on desktop; 1-slot 2s loop on mobile) */}
-      <div
-        className={`footer-cells the-footer__slots group relative grid h-[16.25rem] w-full grid-cols-4 gap-[0.3125rem] max-[767px]:h-48 max-[767px]:grid-cols-1 ${
-          isPointer ? "is-pointer" : ""
-        }`}
-        onMouseLeave={onSlotsLeave}
-        onBlurCapture={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-            onSlotsLeave();
-          }
-        }}
-      >
-        {slots.map((slotProject, index) => {
-          const isMobileActiveSlot = isMobile && index === 0;
-          const project = isMobileActiveSlot ? mobileProject : slotProject;
-          const isVisible = isMobileActiveSlot
-            ? Boolean(project)
-            : index === visibleIndex;
-          const isHovered = !isMobile && index === hoveredIndex;
-          const cellClassName = `footer-cells__cell relative block h-full select-none outline-none ${
-            index > 0 ? "max-[767px]:hidden" : ""
-          } ${isMobileActiveSlot ? "is-mobile-active" : ""} ${
-            isVisible ? "is-visible" : ""
-          } ${isHovered ? "is-hovered" : ""}`;
+      {showSlots && (
+        <div
+          className={`footer-cells the-footer__slots group relative grid h-[16.25rem] w-full grid-cols-4 gap-[0.3125rem] max-[767px]:h-48 max-[767px]:grid-cols-1 ${
+            isPointer ? "is-pointer" : ""
+          }`}
+          onMouseLeave={onSlotsLeave}
+          onBlurCapture={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              onSlotsLeave();
+            }
+          }}
+        >
+          {slots.map((slotProject, index) => {
+            const isMobileActiveSlot = isMobile && index === 0;
+            const project = isMobileActiveSlot ? mobileProject : slotProject;
+            const isVisible = isMobileActiveSlot
+              ? Boolean(project)
+              : index === visibleIndex;
+            const isHovered = !isMobile && index === hoveredIndex;
+            const cellClassName = `footer-cells__cell relative block h-full select-none outline-none ${
+              index > 0 ? "max-[767px]:hidden" : ""
+            } ${isMobileActiveSlot ? "is-mobile-active" : ""} ${
+              isVisible ? "is-visible" : ""
+            } ${isHovered ? "is-hovered" : ""}`;
 
-          const renderMedia = (targetProject: NonNullable<typeof project>) =>
-            targetProject.video ? (
-              <video
-                src={targetProject.video}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="footer-cells__video absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.45,0,0.55,1)] group-[.is-pointer]:duration-[120ms]"
-              />
-            ) : targetProject.image ? (
-              <img
-                src={targetProject.image}
-                alt={targetProject.name}
-                loading="lazy"
-                className="footer-cells__image absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.45,0,0.55,1)] group-[.is-pointer]:duration-[120ms]"
-              />
-            ) : null;
+            const renderMedia = (targetProject: NonNullable<typeof project>) =>
+              targetProject.video ? (
+                <video
+                  src={targetProject.video}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="footer-cells__video absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.45,0,0.55,1)] group-[.is-pointer]:duration-[120ms]"
+                />
+              ) : targetProject.image ? (
+                <img
+                  src={targetProject.image}
+                  alt={targetProject.name}
+                  loading="lazy"
+                  className="footer-cells__image absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.45,0,0.55,1)] group-[.is-pointer]:duration-[120ms]"
+                />
+              ) : null;
 
-          const cellBody = (
-            <>
-              {showProjectTitles && project?.name && (
-                <span className="footer-cells__title pointer-events-none absolute bottom-[calc(100%+0.625rem)] left-[0.0625rem] whitespace-nowrap text-[0.75rem] font-medium text-white opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.45,0,0.55,1)] group-[.is-pointer]:duration-[120ms]">
-                  {project.name}
+            const cellBody = (
+              <>
+                {showProjectTitles && project?.name && (
+                  <span className="footer-cells__title pointer-events-none absolute bottom-[calc(100%+0.625rem)] left-[0.0625rem] whitespace-nowrap text-[0.75rem] font-medium text-white opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.45,0,0.55,1)] group-[.is-pointer]:duration-[120ms]">
+                    {project.name}
+                  </span>
+                )}
+
+                <span className="footer-cells__frame relative block h-full w-full overflow-hidden bg-black">
+                  {isMobileActiveSlot && project ? (
+                    <AnimatePresence mode="wait" initial={false}>
+                      <m.span
+                        key={project.id}
+                        initial={
+                          reducedMotion ? false : { opacity: 0, scale: 1.015 }
+                        }
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={reducedMotion ? undefined : { opacity: 0 }}
+                        transition={{
+                          duration: reducedMotion ? 0 : 0.65,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="absolute inset-0 block h-full w-full"
+                      >
+                        {renderMedia(project)}
+                      </m.span>
+                    </AnimatePresence>
+                  ) : project ? (
+                    renderMedia(project)
+                  ) : null}
                 </span>
-              )}
+              </>
+            );
 
-              <span className="footer-cells__frame relative block h-full w-full overflow-hidden bg-black">
-                {isMobileActiveSlot && project ? (
-                  <AnimatePresence mode="wait" initial={false}>
-                    <m.span
-                      key={project.id}
-                      initial={
-                        reducedMotion ? false : { opacity: 0, scale: 1.015 }
-                      }
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={reducedMotion ? undefined : { opacity: 0 }}
-                      transition={{
-                        duration: reducedMotion ? 0 : 0.65,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="absolute inset-0 block h-full w-full"
-                    >
-                      {renderMedia(project)}
-                    </m.span>
-                  </AnimatePresence>
-                ) : project ? (
-                  renderMedia(project)
-                ) : null}
-              </span>
-            </>
-          );
+            if (!project) {
+              return (
+                <div
+                  key={`empty-slot-${index}`}
+                  aria-hidden="true"
+                  onMouseEnter={() => onSlotEnter(index)}
+                  className={cellClassName}
+                >
+                  {cellBody}
+                </div>
+              );
+            }
 
-          if (!project) {
             return (
-              <div
-                key={`empty-slot-${index}`}
-                aria-hidden="true"
+              <a
+                key={`${project.id}-${index}`}
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={!showProjectTitles ? project.name : undefined}
+                onClick={(e) => {
+                  if (onProjectClick) {
+                    e.preventDefault();
+                    onProjectClick(project, index);
+                  }
+                }}
                 onMouseEnter={() => onSlotEnter(index)}
+                onFocus={() => onSlotEnter(index)}
                 className={cellClassName}
               >
                 {cellBody}
-              </div>
+              </a>
             );
-          }
-
-          return (
-            <a
-              key={`${project.id}-${index}`}
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={!showProjectTitles ? project.name : undefined}
-              onClick={(e) => {
-                if (onProjectClick) {
-                  e.preventDefault();
-                  onProjectClick(project, index);
-                }
-              }}
-              onMouseEnter={() => onSlotEnter(index)}
-              onFocus={() => onSlotEnter(index)}
-              className={cellClassName}
-            >
-              {cellBody}
-            </a>
-          );
-        })}
-      </div>
+          })}
+        </div>
+      )}
 
       {/* Contact & Navigation Band (aligns with 4-column slot grid on desktop) */}
       <div className="the-footer__content z-10 mt-6 grid grid-cols-1 gap-8 px-[1.625rem] md:grid-cols-4 md:items-start md:gap-[0.3125rem]">
@@ -306,24 +319,39 @@ export function FooterCore({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={scrollToTop}
-          aria-label="Scroll back to top"
-          className="the-footer__top flex h-10 w-10 items-center justify-center max-[767px]:hidden"
-        >
-          <svg
-            viewBox="0 0 12 12"
-            aria-hidden="true"
-            className="the-footer__top-arrow h-3 w-3 fill-none stroke-current stroke-[1.5]"
+        <div className="flex items-center gap-4 max-[767px]:hidden">
+          {showBackToHome && (
+            <Link
+              href="/"
+              onClick={(e) => interceptAboutExitClick(e, "/", router)}
+              className="the-footer__home-btn text-[0.8125rem] font-medium tracking-tight"
+            >
+              <span aria-hidden="true" className="mr-1.5">
+                &larr;
+              </span>
+              Back to home
+            </Link>
+          )}
+
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Scroll back to top"
+            className="the-footer__top flex h-10 w-10 items-center justify-center"
           >
-            <path
-              d="M6 10V2M6 2L2 6M6 2L10 6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+            <svg
+              viewBox="0 0 12 12"
+              aria-hidden="true"
+              className="the-footer__top-arrow h-3 w-3 fill-none stroke-current stroke-[1.5]"
+            >
+              <path
+                d="M6 10V2M6 2L2 6M6 2L10 6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
       </div>
     </footer>
   );

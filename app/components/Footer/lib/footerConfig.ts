@@ -30,7 +30,7 @@ export const FOOTER_EXPLORE_LINKS: ReadonlyArray<FooterNavLink> = [
   {
     id: "about",
     label: "About",
-    href: "/#about",
+    href: "/about",
   },
   {
     id: "engineering",

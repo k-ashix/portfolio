@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { notifyAboutExited } from "@/app/lib/about-route-transition";
 
 const TOP_REVEAL_THRESHOLD = 24;
 const HIDE_SCROLL_THRESHOLD = 64;
@@ -8,7 +15,8 @@ const SCROLL_DELTA_THRESHOLD = 4;
 const HOVER_OPEN_DELAY_MS = 70;
 const HOVER_CLOSE_DELAY_MS = 110;
 
-export function useNavbarState() {
+export function useNavbarState(pathname: string) {
+  const isAboutRoute = pathname === "/about";
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [isHoverPreview, setIsHoverPreview] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -20,6 +28,7 @@ export function useNavbarState() {
 
   const navbarRef = useRef<HTMLElement>(null);
   const lastScrollYRef = useRef(0);
+  const prevPathnameRef = useRef<string | null>(null);
   const openDropdownIdRef = useRef(openDropdownId);
   const isHoverPreviewRef = useRef(isHoverPreview);
   const hoverTimerRef = useRef<number | null>(null);
@@ -49,6 +58,21 @@ export function useNavbarState() {
     setIsMobileMenuOpen(false);
   }, [clearHoverTimer]);
 
+  // Notify any active `/about` exit View Transition right as the next route commits
+  // so its incoming snapshot captures real content underneath the sliding `/about` sheet.
+  useLayoutEffect(() => {
+    closeAllMenus();
+    setIsScrollHidden(false);
+    lastScrollYRef.current = window.scrollY;
+
+    const prev = prevPathnameRef.current;
+    prevPathnameRef.current = pathname;
+
+    if (prev === "/about" && pathname !== "/about") {
+      notifyAboutExited();
+    }
+  }, [pathname, closeAllMenus]);
+
   useEffect(() => {
     const heroNameEl = document.querySelector("h1[data-hero-name]");
     if (!heroNameEl) {
@@ -71,7 +95,7 @@ export function useNavbarState() {
 
     observer.observe(heroNameEl);
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     lastScrollYRef.current = window.scrollY;
@@ -236,7 +260,10 @@ export function useNavbarState() {
 
   return {
     navbarRef,
-    shouldHide: isNavbarSuppressed || (isScrollHidden && !isLockedVisible),
+    shouldHide: isAboutRoute
+      ? false
+      : isNavbarSuppressed || (isScrollHidden && !isLockedVisible),
+    isAboutRoute,
     hasScrolledPastHero,
     openDropdownId,
     isMobileMenuOpen,

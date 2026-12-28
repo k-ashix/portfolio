@@ -51,7 +51,12 @@
 
   /* Shared easing — keep in sync with app/lib/motion.ts */
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-s-curve: cubic-bezier(0.65, 0, 0.35, 1);
   --theme-transition-duration: 0.5s;
+
+  /* Shared /about drafting rail geometry and outer hairline */
+  --about-rail-max: 780px;
+  --about-rail-line: light-dark(rgba(0, 0, 0, 0.11), rgba(245, 245, 240, 0.12));
 }
 
 :root[data-theme="light"] {
@@ -262,5 +267,50 @@ body {
   background-color: var(--theme-selection-bg);
   color: var(--theme-selection-fg);
 }
+
+/* --- /ABOUT EXIT VIEW TRANSITION (UNCOVER) --- */
+
+:root[data-route-transition="exit-about"]::view-transition-group(root) {
+  animation: none;
+}
+
+:root[data-route-transition="exit-about"]::view-transition-old(root) {
+  z-index: 60;
+  animation: about-sheet-exit-right 680ms var(--ease-s-curve) forwards;
+}
+
+:root[data-route-transition="exit-about"]::view-transition-new(root) {
+  z-index: 1;
+  animation: about-backdrop-reveal 680ms var(--ease-calm) forwards;
+}
+
+@keyframes about-sheet-exit-right {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes about-backdrop-reveal {
+  from {
+    opacity: 0.58;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-route-transition="exit-about"]::view-transition-old(root),
+  :root[data-route-transition="exit-about"]::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* --- /ABOUT EXIT VIEW TRANSITION (END) --- */
 
 /* --- BASE LAYOUT (END) --- */

@@ -19,6 +19,10 @@ export interface FooterProps {
   enableAudioFeedback?: boolean;
   /** Custom additional className */
   className?: string;
+  /** Whether to render the interactive project media slots strip (default: true) */
+  showSlots?: boolean;
+  /** Whether to render a "← Back to home" link beside the back-to-top button (default: false) */
+  showBackToHome?: boolean;
   /** Callback when user clicks a project slot */
   onProjectClick?: (project: FooterProject, index: number) => void;
 }

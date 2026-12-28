@@ -29,8 +29,8 @@ export const CONTACT_EMAIL = "officialashish8434@gmail.com";
 
 /**
  * Primary navigation items derived from live sections and `ENGINEERING_PROJECTS`.
- * Unbuilt dedicated routes (`/about`, `/elements`, and full-README
- * `/work/[slug]` pages) are intentionally kept as TODOs rather than stub routes.
+ * Unbuilt dedicated routes (`/elements`, and full-README `/work/[slug]` pages)
+ * are intentionally kept as TODOs rather than stub routes.
  */
 export const NAV_ITEMS: ReadonlyArray<NavItem> = [
   {
@@ -55,8 +55,7 @@ export const NAV_ITEMS: ReadonlyArray<NavItem> = [
   {
     id: "about",
     label: "ABOUT",
-    // TODO: href: "/about" when dedicated background/education page ships.
-    // Intentionally NOT wired to the homepage `#about` intro band.
+    href: "/about",
   },
   {
     id: "showcase",

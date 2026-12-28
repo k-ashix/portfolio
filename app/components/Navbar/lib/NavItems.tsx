@@ -8,11 +8,13 @@
 
 import type { MouseEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { usePixelFill } from "@/app/components/Button";
 import {
   WORK_QUERY_PARAM,
   dispatchOpenWorkSheet,
 } from "@/app/components/Engineering";
+import { interceptAboutExitClick } from "@/app/lib/about-route-transition";
 import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import type { NavItem, NavSubItem } from "./navConfig";
 import { BoxFlipLabel } from "./BoxFlipLabel";
@@ -47,6 +49,7 @@ export function NavDirectAction({
   onNavigate: () => void;
 }) {
   const isAccent = item.variant === "accent";
+  const router = useRouter();
   const { setHostRef, bgRef } = usePixelFill();
   const { scrollTo } = useSmoothScroll();
 
@@ -78,6 +81,12 @@ export function NavDirectAction({
       if (hash) {
         event.preventDefault();
         scrollTo(hash);
+        onNavigate();
+        return;
+      }
+      if (interceptAboutExitClick(event, item.href, router)) {
+        onNavigate();
+        return;
       }
     }
     onNavigate();
@@ -142,6 +151,7 @@ export function NavSubItemRow({
   onMarkVisited?: (id: string) => void;
   onNavigate: () => void;
 }) {
+  const router = useRouter();
   const { scrollTo } = useSmoothScroll();
 
   if (sub.href) {
@@ -163,6 +173,13 @@ export function NavSubItemRow({
       if (hash) {
         event.preventDefault();
         scrollTo(hash);
+        onNavigate();
+        return;
+      }
+
+      if (interceptAboutExitClick(event, sub.href!, router)) {
+        onNavigate();
+        return;
       }
 
       onNavigate();

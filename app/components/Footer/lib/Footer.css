@@ -169,6 +169,41 @@
   letter-spacing: -0.01em;
 }
 
+/* Back to Home Button (explicitly outlined per user request) */
+.the-footer__home-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding-inline: 0.9rem;
+  border: 1px solid rgba(245, 245, 240, 0.22);
+  border-radius: 0;
+  color: rgba(245, 245, 240, 0.85);
+  background-color: transparent;
+  text-decoration: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    color 200ms var(--ease-cinematic),
+    border-color 200ms var(--ease-cinematic),
+    background-color 200ms var(--ease-cinematic);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .the-footer__home-btn:hover {
+    color: var(--color-loader-accent, #fa3600);
+    border-color: var(--color-loader-accent, #fa3600);
+  }
+}
+
+.the-footer__home-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+  color: var(--color-loader-accent, #fa3600);
+  background-color: #161616;
+}
+
 /* Back to Top Arrow */
 .the-footer__top {
   --footer-wipe-pos: 0%;

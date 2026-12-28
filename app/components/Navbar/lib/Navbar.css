@@ -90,7 +90,7 @@
   outline: none;
   box-shadow: none;
   transition:
-    color 320ms var(--ease-calm) 80ms,
+    color 240ms var(--ease-calm) 40ms,
     transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -174,12 +174,12 @@
       color 150ms ease-out;
   }
 
-  .navbar-cell-btn:hover {
+  .navbar-cell-btn:not([aria-disabled="true"]):active {
     background-color: var(--navbar-hover-bg);
     color: var(--navbar-hover-fg);
   }
 
-  .navbar-cell-accent:hover {
+  .navbar-cell-accent:not([aria-disabled="true"]):active {
     background-color: var(--navbar-accent);
     color: var(--navbar-accent-hover-fg);
   }
@@ -218,6 +218,14 @@
     > .navbar-cell-divider:nth-child(4) {
     animation-delay: 160ms;
   }
+
+  /* Move /about nav cells with the unified sheet slide instead of running a separate cell animation */
+  .navbar-shell[data-route="about"][data-entered="true"]
+    nav
+    > ul
+    > .navbar-cell-divider {
+    animation: none;
+  }
 }
 
 @keyframes navbar-cell-enter {
@@ -233,7 +241,7 @@
 }
 
 .navbar-arrow-indicator {
-  transition: transform 320ms var(--ease-calm);
+  transition: transform 220ms var(--ease-calm);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -258,8 +266,7 @@
   display: flex;
   flex-direction: column;
   transform: translateY(0);
-  transition: transform 380ms var(--ease-calm);
-  will-change: transform;
+  transition: transform 260ms var(--ease-calm);
 }
 
 .navbar-box-face {
@@ -447,5 +454,306 @@
     forced-color-adjust: none;
   }
 }
+
+/* --- /ABOUT ROUTE VARIANT (SCOPED BY data-route="about") --- */
+
+.navbar-shell[data-route="about"] {
+  --navbar-surface: var(--theme-bg);
+  --navbar-backdrop: none;
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
+  padding: env(safe-area-inset-top, 0px) 0 0;
+  background-color: var(--theme-bg);
+  border-bottom: 1px solid var(--about-rail-line);
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navbar-shell[data-route="about"] {
+    animation: navbar-enter-about 680ms var(--ease-s-curve) backwards;
+  }
+
+  .navbar-shell[data-route="default"] {
+    animation: navbar-enter-default 280ms var(--ease-calm) backwards;
+  }
+}
+
+@keyframes navbar-enter-about {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes navbar-enter-default {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.navbar-shell[data-route="about"] .navbar-frame {
+  display: block;
+  max-width: var(--about-rail-max);
+  margin-inline: auto;
+  background-color: var(--theme-bg);
+  border-top: 0;
+  border-bottom: 0;
+  border-inline-color: var(--about-rail-line);
+}
+
+.navbar-shell[data-route="about"] .navbar-frame::before {
+  display: none;
+}
+
+.navbar-shell[data-route="about"] .navbar-dropdown-panel {
+  min-width: 11.5rem;
+  background-color: var(--theme-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.navbar-shell[data-route="about"] .navbar-subitem {
+  white-space: nowrap;
+}
+
+.navbar-shell[data-route="about"] .navbar-subitem-marker {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.navbar-shell[data-route="about"] .navbar-about-back-btn,
+.navbar-shell[data-route="about"] .navbar-about-compact-brand,
+.navbar-shell[data-route="about"] .navbar-about-mobile-github {
+  display: none;
+}
+
+.navbar-shell[data-route="about"] .navbar-about-back-btn {
+  color: var(--theme-fg);
+  text-decoration: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+  box-shadow: none;
+  transition:
+    opacity 150ms var(--ease-calm),
+    background-color 150ms var(--ease-calm);
+}
+
+.navbar-shell[data-route="about"] .navbar-about-back-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background-color: var(--theme-btn-focus-bg);
+}
+
+.navbar-shell[data-route="about"] .navbar-about-back-btn:active {
+  opacity: 0.56;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navbar-shell[data-route="about"] .navbar-about-back-btn:hover {
+    opacity: 0.72;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-shell[data-route="about"] .navbar-about-back-btn {
+    transition: none;
+  }
+}
+
+/* Desktop /about: anchor a slightly larger back button in the left gutter next to OPEN TO NEW WORK */
+@media (min-width: 1024px) {
+  .navbar-shell[data-route="about"] .navbar-about-back-btn {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    left: auto;
+    right: calc(50% + var(--about-rail-max) / 2 + 18px);
+    z-index: 50;
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Tablet and mobile /about: replace OPEN TO NEW WORK with static Ashix signature mark + back button */
+@media (max-width: 1023px) {
+  .navbar-shell[data-route="about"] nav {
+    grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  }
+
+  .navbar-shell[data-route="about"] nav > ul {
+    display: contents;
+  }
+
+  /* Wide tablets (868px-1023px): center back button inside the left outer gutter */
+  .navbar-shell[data-route="about"] .navbar-about-back-btn {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    left: calc((100% - var(--about-rail-max)) / 4 - 18px);
+    z-index: 50;
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .navbar-shell[data-route="about"] .navbar-about-mobile-github:active {
+    opacity: 0.56;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .navbar-shell[data-route="about"] .navbar-about-mobile-github:hover {
+      opacity: 0.72;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .navbar-shell[data-route="about"] .navbar-about-mobile-github {
+      transition: none;
+    }
+  }
+
+  .navbar-shell[data-route="about"] .navbar-brand-link {
+    min-height: 3.5rem;
+    padding-inline: 1rem;
+  }
+
+  .navbar-shell[data-route="about"] .navbar-about-desktop-brand {
+    display: none;
+  }
+
+  .navbar-shell[data-route="about"] .navbar-about-compact-brand {
+    display: inline-flex;
+    width: 5rem;
+    align-items: center;
+    color: var(--theme-fg);
+  }
+
+  .navbar-shell[data-route="about"] .navbar-cell-btn {
+    min-height: 3.5rem;
+    padding-inline: 0.5rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+  }
+
+  .navbar-shell[data-route="about"] .navbar-corner-indicator {
+    inset-inline-end: 0.35rem;
+    inset-block-start: 0.45rem;
+  }
+}
+
+/* Narrow tablets (640px-867px): gutters are narrower than 44px, so tuck back + Shade into 44px rail cells */
+@media (min-width: 640px) and (max-width: 867px) {
+  .navbar-shell[data-route="about"] .navbar-frame {
+    padding-right: 2.75rem;
+  }
+
+  .navbar-shell[data-route="about"] nav {
+    grid-template-columns: 2.75rem auto repeat(4, minmax(0, 1fr));
+    border-right: 1px solid var(--about-rail-line);
+  }
+
+  .navbar-shell[data-route="about"] .navbar-about-back-btn {
+    position: static;
+    width: 2.75rem;
+    height: 100%;
+    min-height: 3.5rem;
+    border-right: 1px solid var(--about-rail-line);
+  }
+}
+
+/* Minimal mobile /about bar: back button + Ashix signature left, GitHub link + short divider + Shade toggle right */
+@media (max-width: 639px) {
+  .navbar-shell[data-route="about"] .navbar-frame {
+    width: calc(100% - 1rem);
+    margin-inline: auto;
+    padding-right: 2.75rem;
+    border-inline: 1px solid var(--about-rail-line);
+  }
+
+  .navbar-shell[data-route="about"] nav {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    border-right: 0;
+  }
+
+  .navbar-shell[data-route="about"] nav::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 1px;
+    height: 1rem;
+    transform: translateY(-50%);
+    background-color: light-dark(
+      rgba(0, 0, 0, 0.16),
+      rgba(245, 245, 240, 0.18)
+    );
+  }
+
+  .navbar-shell[data-route="about"] nav > ul {
+    display: none;
+  }
+
+  .navbar-shell[data-route="about"] .navbar-about-back-btn {
+    position: static;
+    width: 2.5rem;
+    height: auto;
+    min-height: 3.5rem;
+    flex-shrink: 0;
+    padding-left: 0.25rem;
+  }
+
+  .navbar-shell[data-route="about"] .navbar-brand-link {
+    padding-inline: 0.25rem 0.5rem;
+  }
+
+  .navbar-shell[data-route="about"] .navbar-about-compact-brand {
+    width: 4.5rem;
+  }
+
+  .navbar-shell[data-route="about"] .navbar-about-mobile-github {
+    margin-left: auto;
+    display: inline-flex;
+    width: 2.75rem;
+    min-height: 3.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    color: var(--theme-fg);
+    text-decoration: none;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    outline: none;
+    box-shadow: none;
+    transition:
+      opacity 150ms var(--ease-calm),
+      background-color 150ms var(--ease-calm);
+  }
+
+  .navbar-shell[data-route="about"] .navbar-about-mobile-github:focus-visible {
+    outline: none;
+    box-shadow: none;
+    background-color: var(--theme-btn-focus-bg);
+  }
+}
+
+/* --- /ABOUT ROUTE VARIANT (END) --- */
 
 /* --- NAVBAR CUSTOM LAYER STYLES (END) --- */
