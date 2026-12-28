@@ -109,6 +109,41 @@
   letter-spacing: 0.005em;
 }
 
+.about-more-link {
+  font-family: var(--font-tech);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--theme-fg);
+  padding: 0.35rem 0.25rem;
+  margin-inline: -0.25rem;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  outline: none;
+  box-shadow: none;
+  transition:
+    color 180ms var(--ease-calm),
+    background-color 180ms var(--ease-calm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about-more-link:hover {
+    color: var(--theme-reveal-heat);
+  }
+}
+
+.about-more-link:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.about-more-link:focus-visible {
+  outline: none;
+  box-shadow: none;
+  color: var(--theme-fg);
+  background-color: var(--theme-btn-focus-bg);
+}
+
 .about-since {
   font-family: var(--font-jost), sans-serif;
   color: var(--theme-muted);

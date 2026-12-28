@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PaperTexture } from "@/app/components/ui/PaperTexture";
 import { TitleBand } from "@/app/components/TitleBand";
 import {
@@ -112,6 +113,13 @@ export function About({
                     mergedCopy.subtext
                   )}
                 </p>
+
+                <Link
+                  href="/about"
+                  className="about-more-link self-start no-underline"
+                >
+                  More about me <span aria-hidden="true">&rarr;</span>
+                </Link>
               </div>
 
               <div
