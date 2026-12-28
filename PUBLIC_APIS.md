@@ -15,8 +15,19 @@
 
 ## `@/app/components/About` (`app/components/About/index.ts`)
 
-- `About`: Section below `Hero` presenting Ashish Kumar's `MeshSimulation` stage, scroll-revealed headline, and `ContributionsStrip` (`Edu Babu` → `#edu-babu`, `Blend X` → `#blend-x`, `Be Note` → `#be-note`, `Open-Source` → `#windhawk`, three blank upcoming slots revealing `"Soon"` while hovered/focused, and `Portfolio` cross-fading to `"Already here"` on click only, resetting on leave/blur).
+- `About`: Section below `Hero` presenting Ashish Kumar's `MeshSimulation` stage, scroll-revealed headline, subtle `"More about me →"` link to `/about`, and `ContributionsStrip` (`Edu Babu` → `#edu-babu`, `Blend X` → `#blend-x`, `Be Note` → `#be-note`, `Open-Source` → `#windhawk`, three blank upcoming slots revealing `"Soon"` while hovered/focused, and `Portfolio` cross-fading to `"Already here"` on click only, resetting on leave/blur).
 - Public types: `AboutProps`, `AboutCopy`, `AboutMedia`, `ContributionItem` (`behavior?: "upcoming" | "self"`, `revealLabel?: string`, `feedbackLabel?: string`).
+
+## `@/app/components/AboutPage` (`app/components/AboutPage/index.ts`)
+
+- `AboutPage`: Server-rendered dedicated `/about` page built around a centered `780px` drafting rail inside `PaperTexture`, mounting internal sections (`ProfileHeaderSection` with live IST clock, rotating tagline, circular portrait, social strip, and live GitHub contributions; `TimeGreeting` intro bullets; numbered `CapabilitiesGrid` with monochrome icons and dashed divider; `How I Work` principles; collapsible `EducationRow`; `Experience`; collapsible `ProjectRow` with full-width expanded body, highlights, inline mod links, and chip links; and `ColophonSection`), paired with `<Footer showSlots={false} showBackToHome />` and a route-scoped flat solid `Navbar` with reused `ShadeToggleButton`.
+- `ABOUT_PAGE_DATA`: Default typed content data derived from `SITE_SEO` and `SITE_PROJECTS` (with optional `highlights` and `inlineLinks` on `AboutProjectEntry`; placeholder `principles` and greeting intro marked with `TODO`).
+- Public types: `AboutPageProps`, `AboutPageData`, `AboutInlineLink`, `AboutPrinciple`, `AboutEducationDetail`, `AboutEducationEntry`, `AboutExperienceEntry`, `AboutProjectEntry` (optional `highlights`, `inlineLinks`).
+
+## `@/app/components/BrandMark` (`app/components/BrandMark/index.ts`)
+
+- `AshixSignature`: Interactive hand-drawn cursive `"Ashix"` signature button (replays ink animation on click).
+- `AshixSignatureMark`: Static, non-interactive `"Ashix"` signature SVG mark for safe use inside links (e.g. compact `/about` `Navbar`).
 
 ## `@/app/components/Button` (`app/components/Button/index.ts`)
 
@@ -39,7 +50,7 @@
 
 ## `@/app/components/Footer` (`app/components/Footer/index.ts`)
 
-- `Footer`: Main closing footer band (`FooterCore`) with interactive project slots, CTA, `Explore` and `Connect` columns, monogram, copyright, and back-to-top control.
+- `Footer`: Main closing footer band (`FooterCore`) with optional interactive project slots (`showSlots?: boolean`, default `true`), CTA, `Explore` and `Connect` columns, monogram, copyright, optional `showBackToHome?: boolean` (`"← Back to home"` beside `↑`), and back-to-top control.
 - Public types: `FooterProject`, `FooterProps`.
 
 ## `@/app/components/Hero` (`app/components/Hero/index.ts`)
@@ -120,3 +131,7 @@
 - `createSphereEngine`: Imperative Three.js sphere engine handle (`setProgress`, `setReducedMotion`, `setPaused`, `updateSlides`, `updateConfig`, `resize`, `destroy`).
 - `SPHERE_DEFAULT_CONFIG`, `SSOT_SLIDES`: Default configuration and future-ready slide + story skeleton manifest.
 - Public types: `CanvasMode`, `SphereEngineHandle`, `SphereFonts`, `SpherePalette`, `SpherePanelClickPayload`, `SphereShowcaseConfig`, `SphereShowcaseCopy`, `SphereShowcaseProps`, `SphereSlideItem`, `SphereStoryImage`, `DomRectLike`, `SphareRibbonConfig`, `SphareScrollSource`, `SphareLenisLike`, `SphareCustomScrollSource`, `SphareShowcaseCardProps`, `SphareShowcaseStageProps`.
+
+## `@/app/components/BrandMark` (`app/components/BrandMark/index.ts`)
+
+- `AshixSignature`: Scroll-drawn cursive `Ashix` SVG signature with a two-beat ink reveal (letterform body followed by sweeping crossbar flourish), click-to-replay, fill-only `:focus-visible`, and reduced-motion fade fallback. (`TechnicalPen` and `AshixLogotype` removed — `PostFooter` owns the full `ASHIX` wordmark.)

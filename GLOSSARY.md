@@ -24,6 +24,10 @@ _Avoid_: Header, topbar, navigation bar
 The section immediately below the Hero ("The Person Behind The Work") presenting Ashish Kumar's media frame, core philosophy statement, and Contributions strip.
 _Avoid_: Bio, story, intro section
 
+**AboutPage**:
+The dedicated `/about` route framed in a centered drafting rail presenting Ashish Kumar's profile header, live activity, capabilities, working principles, education, experience, selected projects, and colophon.
+_Avoid_: Bio page, profile page, CV route
+
 **ContributionsStrip**:
 The 8-slot hairline grid inside `About` displaying active projects (`Edu Babu`, `Blend X`, `Be Note`, `Open-Source`), three intentionally blank upcoming slots that briefly reveal `"Soon"` on interaction, and the self-referencing `Portfolio` slot.
 _Avoid_: Project bar, logo wall, tech strip
