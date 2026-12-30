@@ -64,7 +64,9 @@ export function createSphereEngine(
 ): SphereEngineHandle {
   let config = initialConfig;
   let disposed = false;
+  let booting = false;
   let booted = false;
+  let bootTimerId: number | null = null;
   let webglFailed = false;
   let reducedMotion = false;
   let slidesRequested = false;
@@ -504,7 +506,7 @@ export function createSphereEngine(
   }
 
   function ensureBooted() {
-    if (booted || disposed || webglFailed) return;
+    if (booted || booting || disposed || webglFailed) return;
 
     let glRenderer: THREE.WebGLRenderer;
     try {
@@ -522,7 +524,7 @@ export function createSphereEngine(
       return;
     }
 
-    booted = true;
+    booting = true;
     renderer = glRenderer;
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.localClippingEnabled = true;
@@ -553,198 +555,226 @@ export function createSphereEngine(
     scene.add(camera);
 
     renderer.setSize(initialSize.width, initialSize.height, false);
-    if (config.rgbShiftSphereAmount > 0) {
-      ensureComposer();
-    }
 
-    // Fibonacci Slide Sphere geometry + pooled placeholder material
-    sphereGroup = new THREE.Group();
-    sphereGroup.visible = false;
-    scene.add(sphereGroup);
+    // Macrotask-chunked WebGL boot: split stage geometry and network loaders
+    // across separate ticks so initial 3D setup does not create one Long Task.
+    const startNetworkLoaders = () => {
+      bootTimerId = null;
+      if (disposed || !scene || !renderer || !camera) return;
 
-    panelGeometry = new THREE.PlaneGeometry(
-      DATA_SPHERE_3D.panelWidth,
-      DATA_SPHERE_3D.panelHeight,
-      5,
-      3
-    );
-    const posAttr = panelGeometry.attributes.position;
-    for (let i = 0; i < posAttr.count; i++) {
-      const vx = posAttr.getX(i);
-      const vy = posAttr.getY(i);
-      posAttr.setZ(
-        i,
-        computePanelVertexZ(vx, vy, DATA_SPHERE_3D.curvatureFactor)
+      // HDR Environment Map
+      const hdrLoader = new HDRLoader();
+      hdrLoader.load(
+        config.hdrUrl,
+        (envTex) => {
+          if (disposed || !scene) {
+            envTex.dispose();
+            return;
+          }
+          envTex.mapping = THREE.EquirectangularReflectionMapping;
+          hdrTexture = envTex;
+          scene.environment = envTex;
+          if (visorMaterial) {
+            visorMaterial.envMap = envTex;
+            visorMaterial.envMapIntensity = 1.2;
+            visorMaterial.needsUpdate = true;
+          }
+          needsRender = true;
+          renderFrame();
+          syncLoopState();
+        },
+        undefined,
+        () => {
+          if (disposed || !scene) return;
+          const ambient = new THREE.AmbientLight(0xffffff, 1.5);
+          scene.add(ambient);
+          needsRender = true;
+          renderFrame();
+        }
       );
-    }
-    panelGeometry.computeVertexNormals();
 
-    lattice = computeFibonacciLattice(config.panelCount, config.sphereRadius);
-    placeholderPanelMaterial = new THREE.MeshStandardMaterial({
-      side: THREE.DoubleSide,
-      transparent: false,
-      opacity: 1,
-      depthWrite: true,
-      roughness: 0.42,
-      metalness: 0.05,
-    });
-    activePanelMaterials = [placeholderPanelMaterial];
+      // Lightweight Draco GLB Headset
+      dracoLoader = new DRACOLoader();
+      dracoLoader.setDecoderPath(config.dracoDecoderPath);
 
-    const lookMat = new THREE.Matrix4();
-    const upVec = new THREE.Vector3(0, 1, 0);
-    const posVec = new THREE.Vector3();
-    const targetVec = new THREE.Vector3();
-    const normVec = new THREE.Vector3();
-    const eulerScratch = new THREE.Euler();
+      const gltfLoader = new GLTFLoader();
+      gltfLoader.setDRACOLoader(dracoLoader);
 
-    for (let i = 0; i < config.panelCount; i++) {
-      const mesh = new THREE.Mesh(panelGeometry, placeholderPanelMaterial);
-      mesh.name = `IMAGE_3D[${i}]`;
-      mesh.userData.slotIndex = i;
-
-      const lx = lattice[i * 3];
-      const ly = lattice[i * 3 + 1];
-      const lz = lattice[i * 3 + 2];
-      posVec.set(lx, ly, lz);
-      normVec.copy(posVec).normalize();
-      targetVec.copy(posVec).add(normVec);
-      lookMat.lookAt(posVec, targetVec, upVec);
-      eulerScratch.setFromRotationMatrix(lookMat);
-
-      mesh.position.copy(posVec);
-      mesh.rotation.copy(eulerScratch);
-      sphereGroup.add(mesh);
-      panelMeshes.push(mesh);
-    }
-
-    // HDR Environment Map
-    const hdrLoader = new HDRLoader();
-    hdrLoader.load(
-      config.hdrUrl,
-      (envTex) => {
-        if (disposed || !scene) {
-          envTex.dispose();
-          return;
-        }
-        envTex.mapping = THREE.EquirectangularReflectionMapping;
-        hdrTexture = envTex;
-        scene.environment = envTex;
-        if (visorMaterial) {
-          visorMaterial.envMap = envTex;
-          visorMaterial.envMapIntensity = 1.2;
-          visorMaterial.needsUpdate = true;
-        }
-        needsRender = true;
-        renderFrame();
-        syncLoopState();
-      },
-      undefined,
-      () => {
-        if (disposed || !scene) return;
-        const ambient = new THREE.AmbientLight(0xffffff, 1.5);
-        scene.add(ambient);
-        needsRender = true;
-        renderFrame();
-      }
-    );
-
-    // Lightweight Draco GLB Headset
-    dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath(config.dracoDecoderPath);
-
-    const gltfLoader = new GLTFLoader();
-    gltfLoader.setDRACOLoader(dracoLoader);
-
-    gltfLoader.load(
-      config.headsetModelUrl,
-      (gltf) => {
-        if (disposed || !scene || !renderer || !camera) {
-          gltf.scene.traverse((child) => {
+      gltfLoader.load(
+        config.headsetModelUrl,
+        (gltf) => {
+          if (disposed || !scene || !renderer || !camera) {
+            gltf.scene.traverse((child) => {
+              if (!(child instanceof THREE.Mesh)) return;
+              child.geometry?.dispose();
+              const mats = Array.isArray(child.material)
+                ? child.material
+                : [child.material];
+              for (const mat of mats) {
+                if (!mat) continue;
+                const record = mat as unknown as Record<string, unknown>;
+                for (const slot of TEXTURE_SLOTS) {
+                  const tex = record[slot];
+                  if (tex instanceof THREE.Texture) {
+                    tex.dispose();
+                  }
+                }
+                mat.dispose();
+              }
+            });
+            return;
+          }
+          const root = gltf.scene;
+          root.scale.set(
+            DATA_VR_MASK_3D.s0[0],
+            DATA_VR_MASK_3D.s0[1],
+            DATA_VR_MASK_3D.s0[2]
+          );
+          root.traverse((child) => {
             if (!(child instanceof THREE.Mesh)) return;
-            child.geometry?.dispose();
+
+            if (child.name === HEADSET_VISOR_MESH_NAME) {
+              if (Array.isArray(child.material)) {
+                child.material.forEach((m) => m.dispose());
+              } else {
+                child.material?.dispose();
+              }
+              const physical = new THREE.MeshPhysicalMaterial({
+                color: 0x0d0b1a,
+                metalness: 0.15,
+                roughness: 0.08,
+                transparent: true,
+                opacity: 0.36,
+                envMap: hdrTexture,
+                envMapIntensity: hdrTexture ? 1.2 : 0.4,
+                clearcoat: 1,
+                clearcoatRoughness: 0.06,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+              });
+              child.material = physical;
+              visorMaterial = physical;
+              return;
+            }
+
             const mats = Array.isArray(child.material)
               ? child.material
               : [child.material];
-            for (const mat of mats) {
-              if (!mat) continue;
-              const record = mat as unknown as Record<string, unknown>;
-              for (const slot of TEXTURE_SLOTS) {
-                const tex = record[slot];
-                if (tex instanceof THREE.Texture) {
-                  tex.dispose();
-                }
-              }
-              mat.dispose();
+            for (const m of mats) {
+              if (!m) continue;
+              m.transparent = false;
+              m.depthWrite = true;
+              headsetBodyMaterials.push(m);
             }
           });
-          return;
+
+          headsetRoot = root;
+          scene.add(root);
+          applyProgress(currentProgress);
+          renderer.compile(scene, camera);
+          needsRender = true;
+          renderFrame();
+          syncLoopState();
+          callbacks.onReady?.();
+        },
+        undefined,
+        () => {
+          if (disposed) return;
+          callbacks.onReady?.();
         }
-        const root = gltf.scene;
-        root.scale.set(
-          DATA_VR_MASK_3D.s0[0],
-          DATA_VR_MASK_3D.s0[1],
-          DATA_VR_MASK_3D.s0[2]
-        );
-        root.traverse((child) => {
-          if (!(child instanceof THREE.Mesh)) return;
+      );
 
-          if (child.name === HEADSET_VISOR_MESH_NAME) {
-            if (Array.isArray(child.material)) {
-              child.material.forEach((m) => m.dispose());
-            } else {
-              child.material?.dispose();
-            }
-            const physical = new THREE.MeshPhysicalMaterial({
-              color: 0x0d0b1a,
-              metalness: 0.15,
-              roughness: 0.08,
-              transparent: true,
-              opacity: 0.36,
-              envMap: hdrTexture,
-              envMapIntensity: hdrTexture ? 1.2 : 0.4,
-              clearcoat: 1,
-              clearcoatRoughness: 0.06,
-              depthWrite: false,
-              side: THREE.DoubleSide,
-            });
-            child.material = physical;
-            visorMaterial = physical;
-            return;
-          }
+      // Pre-warm slide textures & shader compilation during +400px prewarm so scrolling never stalls mid-headset
+      ensureSlidesLoaded();
 
-          const mats = Array.isArray(child.material)
-            ? child.material
-            : [child.material];
-          for (const m of mats) {
-            if (!m) continue;
-            m.transparent = false;
-            m.depthWrite = true;
-            headsetBodyMaterials.push(m);
-          }
-        });
+      applyProgress(currentProgress);
+      renderFrame();
+      syncLoopState();
+    };
 
-        headsetRoot = root;
-        scene.add(root);
-        applyProgress(currentProgress);
-        renderer.compile(scene, camera);
-        needsRender = true;
-        renderFrame();
-        syncLoopState();
-        callbacks.onReady?.();
-      },
-      undefined,
-      () => {
-        if (disposed) return;
-        callbacks.onReady?.();
+    const buildSphereStage = () => {
+      bootTimerId = null;
+      if (disposed || !scene || !renderer || !camera) return;
+
+      if (config.rgbShiftSphereAmount > 0) {
+        ensureComposer();
       }
-    );
 
-    // Pre-warm slide textures & shader compilation during +400px prewarm so scrolling never stalls mid-headset
-    ensureSlidesLoaded();
+      // Fibonacci Slide Sphere geometry + pooled placeholder material
+      sphereGroup = new THREE.Group();
+      sphereGroup.visible = false;
+      scene.add(sphereGroup);
 
-    applyProgress(currentProgress);
-    renderFrame();
-    syncLoopState();
+      panelGeometry = new THREE.PlaneGeometry(
+        DATA_SPHERE_3D.panelWidth,
+        DATA_SPHERE_3D.panelHeight,
+        5,
+        3
+      );
+      const posAttr = panelGeometry.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vy = posAttr.getY(i);
+        posAttr.setZ(
+          i,
+          computePanelVertexZ(vx, vy, DATA_SPHERE_3D.curvatureFactor)
+        );
+      }
+      panelGeometry.computeVertexNormals();
+
+      lattice = computeFibonacciLattice(config.panelCount, config.sphereRadius);
+      placeholderPanelMaterial = new THREE.MeshStandardMaterial({
+        side: THREE.DoubleSide,
+        transparent: false,
+        opacity: 1,
+        depthWrite: true,
+        roughness: 0.42,
+        metalness: 0.05,
+      });
+      activePanelMaterials = [placeholderPanelMaterial];
+
+      const lookMat = new THREE.Matrix4();
+      const upVec = new THREE.Vector3(0, 1, 0);
+      const posVec = new THREE.Vector3();
+      const targetVec = new THREE.Vector3();
+      const normVec = new THREE.Vector3();
+      const eulerScratch = new THREE.Euler();
+
+      for (let i = 0; i < config.panelCount; i++) {
+        const mesh = new THREE.Mesh(panelGeometry, placeholderPanelMaterial);
+        mesh.name = `IMAGE_3D[${i}]`;
+        mesh.userData.slotIndex = i;
+
+        const lx = lattice[i * 3];
+        const ly = lattice[i * 3 + 1];
+        const lz = lattice[i * 3 + 2];
+        posVec.set(lx, ly, lz);
+        normVec.copy(posVec).normalize();
+        targetVec.copy(posVec).add(normVec);
+        lookMat.lookAt(posVec, targetVec, upVec);
+        eulerScratch.setFromRotationMatrix(lookMat);
+
+        mesh.position.copy(posVec);
+        mesh.rotation.copy(eulerScratch);
+        sphereGroup.add(mesh);
+        panelMeshes.push(mesh);
+      }
+
+      booting = false;
+      booted = true;
+
+      if (typeof window !== "undefined") {
+        bootTimerId = window.setTimeout(startNetworkLoaders, 0);
+      } else {
+        startNetworkLoaders();
+      }
+    };
+
+    if (typeof window !== "undefined") {
+      bootTimerId = window.setTimeout(buildSphereStage, 0);
+    } else {
+      buildSphereStage();
+    }
   }
 
   function setPanelHover(next: boolean) {
@@ -753,10 +783,7 @@ export function createSphereEngine(
     callbacks.onPanelHoverChange?.(next);
   }
 
-  function raycastPanelAt(
-    clientX: number,
-    clientY: number
-  ): THREE.Mesh | null {
+  function raycastPanelAt(clientX: number, clientY: number): THREE.Mesh | null {
     const now = typeof performance !== "undefined" ? performance.now() : 0;
     const isSettled =
       Math.abs(targetProgress - currentProgress) <= 0.002 &&
@@ -1194,6 +1221,11 @@ export function createSphereEngine(
     destroy() {
       if (disposed) return;
       disposed = true;
+      booting = false;
+      if (bootTimerId !== null && typeof window !== "undefined") {
+        window.clearTimeout(bootTimerId);
+        bootTimerId = null;
+      }
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = 0;
