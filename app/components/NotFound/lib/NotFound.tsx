@@ -251,6 +251,10 @@ export function NotFound({
       onDoubleClick={handleDoubleClick}
     >
       <h1 className="sr-only">404, nothing here</h1>
+      <div
+        className="paper-texture pointer-events-none absolute inset-0 z-50"
+        aria-hidden="true"
+      />
       <p className="sr-only">
         This address does not resolve to a page. Double-click on desktop or
         double-tap on touch devices to return home. Scroll on desktop or swipe

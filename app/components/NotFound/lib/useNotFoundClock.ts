@@ -49,14 +49,19 @@ export function useNotFoundClock({
     if (typeof window === "undefined") return;
 
     const motion = window.matchMedia(REDUCE_MOTION_QUERY);
-    const sync = () => setRunning(!motion.matches && !document.hidden);
+    const sync = () =>
+      setRunning(!motion.matches && !document.hidden && document.hasFocus());
     sync();
 
     motion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
+    window.addEventListener("blur", sync);
+    window.addEventListener("focus", sync);
     return () => {
       motion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("blur", sync);
+      window.removeEventListener("focus", sync);
     };
   }, []);
 
