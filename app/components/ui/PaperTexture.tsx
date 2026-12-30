@@ -2,7 +2,7 @@
  * Full-bleed paper-grain overlay.
  *
  * The `.paper-texture` class is defined in globals.css and applies
- * a repeating SVG noise pattern at the current `--theme-texture-opacity`.
+ * a repeating bitmap grain tile in Light Shade at `--theme-texture-opacity`.
  */
 export function PaperTexture() {
   return (

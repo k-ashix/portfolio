@@ -77,8 +77,9 @@ function ApertureSeam({ lip }: { lip: "top" | "bottom" }) {
   return (
     <m.div
       data-loader-hairline
-      className={`pointer-events-none absolute inset-x-0 z-20 h-[1px] ${isBottomLip ? "bottom-0" : "top-0"
-        }`}
+      className={`pointer-events-none absolute inset-x-0 z-20 h-[1px] ${
+        isBottomLip ? "bottom-0" : "top-0"
+      }`}
       initial={{ backgroundColor: "var(--color-loader-accent)" }}
       animate={{ backgroundColor: SEAM_BORDER_TONE }}
       transition={{ duration: 0.8, ease: CURTAIN_EASE }}
@@ -119,7 +120,10 @@ function waitForHeroPortrait(signal: AbortSignal): Promise<void> {
       return new Promise<void>((resolve) => {
         const done = () => {
           if (typeof img.decode === "function") {
-            img.decode().catch(() => {}).finally(resolve);
+            img
+              .decode()
+              .catch(() => {})
+              .finally(resolve);
           } else {
             resolve();
           }
@@ -154,33 +158,29 @@ export function PageLoader({ children }: PageLoaderProps) {
     phase === "splitting" && Boolean(reducedMotionPreference);
 
   useEffect(() => {
+    if (phase !== "done") {
+      document.documentElement.dataset.loaderMounted = "true";
+    }
+  }, [phase]);
+
+  useEffect(() => {
     let rafId = 0;
     let cancelled = false;
+    completedHalvesRef.current = 0;
     const previewMode = shouldPaceForPreview();
-    if (!previewMode) {
-      assetsLoadedRef.current = true;
-      rafId = window.requestAnimationFrame(() => {
-        if (!cancelled) {
-          setPhase("done");
-        }
-      });
-      return () => {
-        cancelled = true;
-        window.cancelAnimationFrame(rafId);
-      };
-    }
     const startTime = performance.now();
+    // Preview mode (`dev` or `?loader`) uses a paced duration; production shows
+    // the curtain only while real resources (load, fonts, hero portrait) load.
     const minDurationMs = previewMode ? DEV_PREVIEW_DURATION_MS : 0;
+    const holdDurationMs = previewMode ? IGNITION_HOLD_MS : 0;
 
     const controller = new AbortController();
 
-    const readinessPromise = previewMode
-      ? Promise.all([
-          waitForWindowLoad(controller.signal),
-          document.fonts?.ready ?? Promise.resolve(),
-          waitForHeroPortrait(controller.signal),
-        ])
-      : waitForHeroPortrait(controller.signal);
+    const readinessPromise = Promise.all([
+      waitForWindowLoad(controller.signal),
+      document.fonts?.ready ?? Promise.resolve(),
+      waitForHeroPortrait(controller.signal),
+    ]);
 
     const safetyTimer = window.setTimeout(() => {
       assetsLoadedRef.current = true;
@@ -196,11 +196,6 @@ export function PageLoader({ children }: PageLoaderProps) {
       if (!cancelled) {
         assetsLoadedRef.current = true;
         window.clearTimeout(safetyTimer);
-        if (!previewMode && !hasTriggeredSplit) {
-          hasTriggeredSplit = true;
-          window.cancelAnimationFrame(rafId);
-          setPhase("splitting");
-        }
       }
     });
 
@@ -211,14 +206,14 @@ export function PageLoader({ children }: PageLoaderProps) {
       const canFinish = assetsLoadedRef.current && elapsed >= minDurationMs;
 
       if (!canFinish) {
-        const paceDenominator = minDurationMs > 0 ? minDurationMs * 0.72 : 650;
+        const paceDenominator = (minDurationMs || 600) * 0.72;
         const target = Math.min(
           85,
           (1 - Math.exp(-elapsed / paceDenominator)) * 88
         );
         current += (target - current) * 0.12;
       } else {
-        const step = Math.max(2.5, (100 - current) * 0.28);
+        const step = Math.max(previewMode ? 2.5 : 8, (100 - current) * 0.35);
         current = Math.min(100, current + step);
       }
 
@@ -241,12 +236,11 @@ export function PageLoader({ children }: PageLoaderProps) {
         setPhase((prev) => (prev === "loading" ? "ready" : prev));
       }
 
-      const holdMs = previewMode ? IGNITION_HOLD_MS : 0;
       if (!hasTriggeredSplit && canFinish && current >= 100) {
         if (fullReachedAt === null) {
           fullReachedAt = now;
         }
-        if (now - fullReachedAt >= holdMs) {
+        if (now - fullReachedAt >= holdDurationMs) {
           hasTriggeredSplit = true;
           setPhase("splitting");
         }
@@ -281,16 +275,13 @@ export function PageLoader({ children }: PageLoaderProps) {
 
   const contextValue = useMemo<LoaderContextValue>(
     () => ({ phase, isContentReady, isRevealing }),
-    [phase, isContentReady, isRevealing],
+    [phase, isContentReady, isRevealing]
   );
 
   return (
     <LazyMotion features={domAnimation} strict>
       <LoaderContext.Provider value={contextValue}>
-        <div
-          data-loader-content
-          className="flex min-h-full flex-1 flex-col"
-        >
+        <div data-loader-content className="flex min-h-full flex-1 flex-col">
           {children}
         </div>
 
@@ -298,7 +289,9 @@ export function PageLoader({ children }: PageLoaderProps) {
           <div
             ref={progressBarRef}
             className={`page-loader-curtain fixed inset-0 z-[2147483647] overflow-hidden select-none ${
-              isSplitting ? "pointer-events-none" : "touch-none overscroll-contain"
+              isSplitting
+                ? "pointer-events-none"
+                : "touch-none overscroll-contain"
             }`}
             role="progressbar"
             aria-label="Loading page"
@@ -336,7 +329,9 @@ export function PageLoader({ children }: PageLoaderProps) {
                 className="paper-texture pointer-events-none absolute inset-0 z-0"
                 aria-hidden="true"
               />
-              {isSplitting && !shouldReduceMotion && <ApertureSeam lip="bottom" />}
+              {isSplitting && !shouldReduceMotion && (
+                <ApertureSeam lip="bottom" />
+              )}
             </m.div>
 
             {/* Bottom 50% curtain half */}

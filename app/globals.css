@@ -70,8 +70,19 @@
   display: none;
 }
 
-:root[data-loader="preview"] .page-loader-curtain {
+:root[data-loader="preview"] .page-loader-curtain,
+:root[data-loader="loading"] .page-loader-curtain {
   display: block;
+}
+
+/* Pre-paint curtain cover before PageLoader mounts to prevent content flash. */
+:root[data-loader="preview"]:not([data-loader-mounted="true"])::before,
+:root[data-loader="loading"]:not([data-loader-mounted="true"])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  background-color: var(--theme-bg);
 }
 
 /* --- PAGE LOADER VISIBILITY (END) --- */
@@ -83,13 +94,16 @@
 .paper-texture {
   opacity: var(--theme-texture-opacity);
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: none;
   background-repeat: repeat;
-  background-size: 220px 220px;
+  background-size: 192px 192px;
   contain: strict;
-  backface-visibility: hidden;
-  will-change: opacity, transform;
-  transform: translate3d(0, 0, 0);
+}
+
+/* Load the pre-baked bitmap grain tile only in light mode so dark mode avoids
+   layer promotion and SVG feTurbulence synthesis on invisible overlays. */
+:root[data-theme="light"] .paper-texture {
+  background-image: url("/paper-grain.png");
 }
 
 /* --- SHARED SURFACE TEXTURE (END) --- */
@@ -252,6 +266,25 @@ body {
   background-color: var(--theme-bg);
   color: var(--theme-fg);
   font-family: var(--font-jost), sans-serif;
+}
+
+/* Light-Shade-only paper grain backdrop visible behind route sheet slide-ins
+   (e.g., /about reload) without altering any animation or costing Dark Shade anything. */
+:root[data-theme="light"] body {
+  isolation: isolate;
+}
+
+:root[data-theme="light"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--theme-texture-opacity);
+  background-image: url("/paper-grain.png");
+  background-repeat: repeat;
+  background-size: 192px 192px;
+  contain: strict;
 }
 
 ::-webkit-scrollbar {

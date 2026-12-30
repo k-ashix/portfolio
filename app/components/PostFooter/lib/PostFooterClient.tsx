@@ -1,6 +1,7 @@
 "use client";
 
 import { m, useReducedMotion } from "motion/react";
+import { PaperTexture } from "@/app/components/ui/PaperTexture";
 import { usePostFooterReveal } from "./usePostFooterReveal";
 import { PostFooterWordmark } from "./PostFooterWordmark";
 import "./PostFooter.css";
@@ -42,6 +43,7 @@ export function PostFooterClient({ label, className }: PostFooterClientProps) {
         ref={stageRef}
         className="footer-blueprint-shell relative isolate w-full overflow-hidden"
       >
+        <PaperTexture />
         <m.div style={{ opacity: contentOpacity }} className="w-full">
           {/* Outer Edge Decorator: Corner Crosshairs */}
           <div className="footer-blueprint-border" aria-hidden="true">

@@ -13,10 +13,7 @@ import {
   POST_FOOTER_STAGE_WIDTH,
   type FrameMetrics,
 } from "./ashixWordmark";
-import {
-  INK_DISPLACEMENT_SCALE,
-  PointerInkController,
-} from "./pointerInk";
+import { INK_DISPLACEMENT_SCALE, PointerInkController } from "./pointerInk";
 
 interface PostFooterWordmarkProps {
   label?: string;
@@ -29,7 +26,8 @@ export function PostFooterWordmark({
 }: PostFooterWordmarkProps) {
   const uid = useId().replace(/:/g, "");
   const dotsPatternId = `post-footer-dots-${uid}`;
-  const gridPatternId = `post-footer-grid-${uid}`;
+  // Re-enable if parametric grid lines are restored in the future:
+  // const gridPatternId = `post-footer-grid-${uid}`;
   const filterId = `post-footer-ink-filter-${uid}`;
   const clipId = `post-footer-ink-clip-${uid}`;
 
@@ -190,6 +188,7 @@ export function PostFooterWordmark({
               />
             </pattern>
 
+            {/* Re-enable if parametric grid lines are restored in the future:
             <pattern
               id={gridPatternId}
               width={POST_FOOTER_GRID_CELL}
@@ -201,6 +200,7 @@ export function PostFooterWordmark({
                 className="footer-blueprint-grid-line"
               />
             </pattern>
+            */}
           </defs>
 
           {/* 1. Dots strictly centered inside each grid square */}
@@ -212,7 +212,7 @@ export function PostFooterWordmark({
             fill={`url(#${dotsPatternId})`}
           />
 
-          {/* 2. Quiet parametric grid lines */}
+          {/* 2. Quiet parametric grid lines (disabled — keep dots only; may be re-enabled later)
           <rect
             x="0"
             y="0"
@@ -234,6 +234,7 @@ export function PostFooterWordmark({
             y2={POST_FOOTER_STAGE_HEIGHT}
             className="footer-blueprint-grid-line"
           />
+          */}
 
           {/* 3. Two orange edge crosshairs flanking ASHIX */}
           <g className="footer-blueprint-crosshairs">

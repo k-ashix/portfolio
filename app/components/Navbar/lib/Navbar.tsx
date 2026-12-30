@@ -185,6 +185,7 @@ export function Navbar() {
             : "opacity-0 pointer-events-none"
         }`}
       >
+        {isAboutRoute && <PaperTexture />}
         <div className="navbar-frame relative hidden w-full lg:block">
           <PaperTexture />
 

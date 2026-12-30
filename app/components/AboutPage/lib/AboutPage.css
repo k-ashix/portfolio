@@ -60,10 +60,12 @@
    backwards-only fill keeps transform cleared after settle so fixed children work normally. */
 @media (prefers-reduced-motion: no-preference) {
   .about-page {
+    will-change: transform;
     animation: about-sheet-enter 680ms var(--ease-s-curve) backwards;
   }
 
   .about-shade-toggle {
+    will-change: transform;
     animation: about-shade-enter 680ms var(--ease-s-curve) backwards;
   }
 }
