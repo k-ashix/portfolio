@@ -2,15 +2,6 @@
 
 import type { ComponentProps } from "react";
 import { useCallback, useEffect, useRef } from "react";
-import type { AnimationPlaybackControls } from "motion/react";
-import {
-  animate,
-  m,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-} from "motion/react";
-import { CALM_EASE } from "@/app/lib/motion";
 
 // --- SIGNATURE STROKES ---
 
@@ -44,10 +35,11 @@ const BODY_WEIGHT =
 const FLOURISH_STROKE =
   "M 8 39 C 56 34, 116 28, 172 24 C 186 23, 197 22, 208 22";
 
-const BODY_DRAW_DURATION = 0.8;
-const FLOURISH_DELAY = 0.06;
-const FLOURISH_DRAW_DURATION = 0.24;
-const INK_FADE_DURATION = 0.22;
+const BODY_DRAW_DURATION_MS = 800;
+const FLOURISH_DELAY_MS = 60;
+const FLOURISH_DRAW_DURATION_MS = 240;
+const INK_FADE_DURATION_MS = 220;
+const CALM_EASE_CSS = "cubic-bezier(0.22, 1, 0.36, 1)";
 const IN_VIEW_MARGIN = "0px 0px -64px 0px";
 
 // --- SIGNATURE STROKES (END) ---
@@ -86,59 +78,96 @@ export function AshixSignature({
   ...props
 }: Omit<ComponentProps<"button">, "children">) {
   const ref = useRef<HTMLButtonElement>(null);
-  const controlsRef = useRef<AnimationPlaybackControls | null>(null);
+  const bodyWeightRef = useRef<SVGPathElement>(null);
+  const bodyHairlineRef = useRef<SVGPathElement>(null);
+  const flourishRef = useRef<SVGPathElement>(null);
+  const animationsRef = useRef<Animation[]>([]);
   const hasSignedRef = useRef(false);
-  const isInView = useInView(ref, {
-    once: true,
-    amount: 0.4,
-    margin: IN_VIEW_MARGIN,
-  });
-  const shouldReduceMotion = useReducedMotion();
 
-  const bodyProgress = useMotionValue(0);
-  const flourishProgress = useMotionValue(0);
-  const inkOpacity = useMotionValue(0);
+  const cancelAnimations = useCallback(() => {
+    for (const anim of animationsRef.current) {
+      anim.cancel();
+    }
+    animationsRef.current = [];
+  }, []);
 
   const sign = useCallback(() => {
-    controlsRef.current?.stop();
+    const bodyWeight = bodyWeightRef.current;
+    const bodyHairline = bodyHairlineRef.current;
+    const flourish = flourishRef.current;
+    if (!bodyWeight || !bodyHairline || !flourish) return;
 
-    if (shouldReduceMotion) {
-      bodyProgress.set(1);
-      flourishProgress.set(1);
-      controlsRef.current = animate(inkOpacity, [0, 1], {
-        duration: INK_FADE_DURATION,
-      });
+    hasSignedRef.current = true;
+    cancelAnimations();
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const paths = [bodyWeight, bodyHairline, flourish];
+
+    if (reducedMotion) {
+      for (const path of paths) {
+        path.style.strokeDashoffset = "0";
+        path.style.opacity = "1";
+        animationsRef.current.push(
+          path.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: INK_FADE_DURATION_MS,
+            easing: "ease-out",
+            fill: "backwards",
+          })
+        );
+      }
       return;
     }
 
-    bodyProgress.set(0);
-    flourishProgress.set(0);
-    inkOpacity.set(1);
-
-    controlsRef.current = animate([
-      [bodyProgress, [0, 1], { duration: BODY_DRAW_DURATION, ease: CALM_EASE }],
-      [
-        flourishProgress,
-        [0, 1],
-        {
-          duration: FLOURISH_DRAW_DURATION,
-          ease: [0.22, 1, 0.36, 1],
-          at: `+${FLOURISH_DELAY}`,
-        },
-      ],
-    ]);
-  }, [bodyProgress, flourishProgress, inkOpacity, shouldReduceMotion]);
-
-  useEffect(() => {
-    if (isInView && !hasSignedRef.current) {
-      hasSignedRef.current = true;
-      sign();
+    for (const path of paths) {
+      path.style.strokeDashoffset = "0";
+      path.style.opacity = "1";
     }
-  }, [isInView, sign]);
+
+    animationsRef.current.push(
+      bodyWeight.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+        duration: BODY_DRAW_DURATION_MS,
+        easing: CALM_EASE_CSS,
+        fill: "backwards",
+      }),
+      bodyHairline.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+        duration: BODY_DRAW_DURATION_MS,
+        easing: CALM_EASE_CSS,
+        fill: "backwards",
+      }),
+      flourish.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+        duration: FLOURISH_DRAW_DURATION_MS,
+        delay: BODY_DRAW_DURATION_MS + FLOURISH_DELAY_MS,
+        easing: CALM_EASE_CSS,
+        fill: "backwards",
+      })
+    );
+  }, [cancelAnimations]);
 
   useEffect(() => {
-    return () => controlsRef.current?.stop();
-  }, []);
+    const el = ref.current;
+    if (!el || hasSignedRef.current) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          if (!hasSignedRef.current) {
+            sign();
+          }
+        }
+      },
+      { threshold: 0.4, rootMargin: IN_VIEW_MARGIN }
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      cancelAnimations();
+    };
+  }, [sign, cancelAnimations]);
 
   return (
     <button
@@ -160,20 +189,29 @@ export function AshixSignature({
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        <m.path
+        <path
+          ref={bodyWeightRef}
           d={BODY_WEIGHT}
           strokeWidth="2.9"
-          style={{ pathLength: bodyProgress, opacity: inkOpacity }}
+          pathLength={1}
+          strokeDasharray="1"
+          style={{ strokeDashoffset: 1, opacity: 0 }}
         />
-        <m.path
+        <path
+          ref={bodyHairlineRef}
           d={BODY_HAIRLINE}
           strokeWidth="1.55"
-          style={{ pathLength: bodyProgress, opacity: inkOpacity }}
+          pathLength={1}
+          strokeDasharray="1"
+          style={{ strokeDashoffset: 1, opacity: 0 }}
         />
-        <m.path
+        <path
+          ref={flourishRef}
           d={FLOURISH_STROKE}
           strokeWidth="1.45"
-          style={{ pathLength: flourishProgress, opacity: inkOpacity }}
+          pathLength={1}
+          strokeDasharray="1"
+          style={{ strokeDashoffset: 1, opacity: 0 }}
         />
       </svg>
 

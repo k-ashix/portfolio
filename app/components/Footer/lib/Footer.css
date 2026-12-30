@@ -323,4 +323,24 @@
     transition-property: color, background-color;
     transform: none !important;
   }
+
+  .footer-mobile-fade {
+    animation: none;
+  }
+}
+
+.footer-mobile-fade {
+  animation: footer-mobile-fade 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes footer-mobile-fade {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }

@@ -4,7 +4,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { interceptAboutExitClick } from "@/app/lib/about-route-transition";
 import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import type { FooterProps } from "./types";
@@ -101,7 +100,6 @@ export function FooterCore({
   showBackToHome = false,
   onProjectClick,
 }: FooterProps) {
-  const reducedMotion = Boolean(useReducedMotion());
   const router = useRouter();
   const { scrollTo } = useSmoothScroll();
   const {
@@ -201,23 +199,12 @@ export function FooterCore({
 
                 <span className="footer-cells__frame relative block h-full w-full overflow-hidden bg-black">
                   {isMobileActiveSlot && project ? (
-                    <AnimatePresence mode="wait" initial={false}>
-                      <m.span
-                        key={project.id}
-                        initial={
-                          reducedMotion ? false : { opacity: 0, scale: 1.015 }
-                        }
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={reducedMotion ? undefined : { opacity: 0 }}
-                        transition={{
-                          duration: reducedMotion ? 0 : 0.65,
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                        className="absolute inset-0 block h-full w-full"
-                      >
-                        {renderMedia(project)}
-                      </m.span>
-                    </AnimatePresence>
+                    <span
+                      key={project.id}
+                      className="footer-mobile-fade absolute inset-0 block h-full w-full"
+                    >
+                      {renderMedia(project)}
+                    </span>
                   ) : project ? (
                     renderMedia(project)
                   ) : null}

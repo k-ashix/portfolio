@@ -210,6 +210,42 @@
   contain: layout;
 }
 
+.about-tagline-enter {
+  animation: about-tagline-enter 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes about-tagline-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (max-width: 639px) {
+  @keyframes about-tagline-enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 3px, 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-tagline-enter {
+    animation: none;
+  }
+}
+
 @media (max-width: 639px) {
   .about-heatmap-track {
     width: max-content;

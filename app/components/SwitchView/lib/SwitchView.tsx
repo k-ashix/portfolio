@@ -1,10 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import { GalleryVerticalEnd, LayoutGridCircles } from "lucide-react";
 import { Tooltip } from "@/app/components/Tooltip";
-import { CALM_EASE } from "@/app/lib/motion";
 import "./SwitchView.css";
 
 // --- PUBLIC TYPES ---
@@ -33,12 +31,10 @@ const VIEW_OPTIONS: ReadonlyArray<{
   { id: "sheet", label: "sheet", tooltip: "Sheet", Icon: GalleryVerticalEnd },
 ];
 
-// Matches button width (2.75rem = 44px) + group gap (0.75rem = 12px).
-const STEP_PX = 56;
-
 /**
- * Two-option view mode switcher (`grid` and `sheet`) with a liquid metaball
- * gliding pill indicator, `Tooltip` labels, and fill-only `:focus-visible`.
+ * Two-option view mode switcher (`grid` and `sheet`) keeping the SVG liquid
+ * metaball goo filter while running both droplets purely on CSS compositor
+ * transforms (zero `motion/react`).
  */
 export function SwitchView({
   value,
@@ -48,117 +44,86 @@ export function SwitchView({
 }: SwitchViewProps) {
   const [internalMode, setInternalMode] =
     useState<SwitchViewMode>(defaultValue);
+  const [hasSwitched, setHasSwitched] = useState(false);
   const activeMode = value ?? internalMode;
-  const prefersReducedMotion = useReducedMotion();
   const gooFilterId = `switch-view-goo-${useId().replace(/:/g, "")}`;
-  const targetX = activeMode === "sheet" ? STEP_PX : 0;
 
   const handleSelect = (mode: SwitchViewMode) => {
     if (value === undefined) {
       setInternalMode(mode);
     }
     if (mode !== activeMode) {
+      setHasSwitched(true);
       onChange?.(mode);
     }
   };
 
   return (
-    <LazyMotion features={domAnimation} strict>
-      <div
-        role="group"
-        aria-label="View mode"
-        className={`switch-view-group ${className ?? ""}`}
+    <div
+      role="group"
+      aria-label="View mode"
+      className={`switch-view-group ${className ?? ""}`}
+    >
+      <svg
+        width="0"
+        height="0"
+        aria-hidden="true"
+        className="pointer-events-none absolute"
       >
-        <svg
-          width="0"
-          height="0"
-          aria-hidden="true"
-          className="pointer-events-none absolute"
-        >
-          <defs>
-            <filter id={gooFilterId}>
-              <feGaussianBlur
-                in="SourceGraphic"
-                stdDeviation="5.5"
-                result="blur"
-              />
-              <feColorMatrix
-                in="blur"
-                mode="matrix"
-                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"
-                result="goo"
-              />
-              <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-            </filter>
-          </defs>
-        </svg>
+        <defs>
+          <filter id={gooFilterId}>
+            <feGaussianBlur
+              in="SourceGraphic"
+              stdDeviation="5.5"
+              result="blur"
+            />
+            <feColorMatrix
+              in="blur"
+              mode="matrix"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"
+              result="goo"
+            />
+            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+          </filter>
+        </defs>
+      </svg>
 
-        <div
-          aria-hidden="true"
-          className="switch-view-liquid-layer"
-          style={
-            prefersReducedMotion
-              ? undefined
-              : { filter: `url(#${gooFilterId})` }
-          }
-        >
-          {/* Leading droplet arrives first; trailing droplet stretches the neck. */}
-          <m.span
-            className="switch-view-blob"
-            initial={false}
-            animate={{
-              x: targetX,
-              scaleY: 1,
-            }}
-            transition={
-              prefersReducedMotion
-                ? { duration: 0 }
-                : { duration: 0.34, ease: CALM_EASE }
-            }
-          />
-          <m.span
-            className="switch-view-blob"
-            initial={false}
-            animate={{
-              x: targetX,
-              scaleX: [1, 1.18, 1],
-              scaleY: [1, 0.72, 1],
-            }}
-            transition={
-              prefersReducedMotion
-                ? { duration: 0 }
-                : {
-                    x: { duration: 0.44, delay: 0.045, ease: CALM_EASE },
-                    scaleX: { duration: 0.44, ease: CALM_EASE },
-                    scaleY: { duration: 0.44, ease: CALM_EASE },
-                  }
-            }
-          />
-        </div>
-
-        {VIEW_OPTIONS.map(({ id, label, tooltip, Icon }) => {
-          const isActive = activeMode === id;
-          return (
-            <Tooltip key={id} label={tooltip} placement="bottom" touchToggle>
-              <button
-                type="button"
-                aria-label={label}
-                aria-pressed={isActive}
-                data-active={isActive ? "true" : "false"}
-                onClick={() => handleSelect(id)}
-                className="switch-view-btn"
-              >
-                <Icon
-                  size={20}
-                  fill="currentColor"
-                  strokeWidth={id === "grid" ? 0 : 1.75}
-                  aria-hidden="true"
-                />
-              </button>
-            </Tooltip>
-          );
-        })}
+      <div
+        aria-hidden="true"
+        data-mode={activeMode}
+        data-switched={hasSwitched ? "true" : "false"}
+        className="switch-view-liquid-layer"
+        style={{ filter: `url(#${gooFilterId})` }}
+      >
+        {/* Leading droplet arrives first; trailing droplet stretches the neck. */}
+        <span className="switch-view-blob switch-view-blob--lead" />
+        <span className="switch-view-blob switch-view-blob--trail">
+          <span className="switch-view-blob-shape" />
+        </span>
       </div>
-    </LazyMotion>
+
+      {VIEW_OPTIONS.map(({ id, label, tooltip, Icon }) => {
+        const isActive = activeMode === id;
+        return (
+          <Tooltip key={id} label={tooltip} placement="bottom" touchToggle>
+            <button
+              type="button"
+              aria-label={label}
+              aria-pressed={isActive}
+              data-active={isActive ? "true" : "false"}
+              onClick={() => handleSelect(id)}
+              className="switch-view-btn"
+            >
+              <Icon
+                size={20}
+                fill="currentColor"
+                strokeWidth={id === "grid" ? 0 : 1.75}
+                aria-hidden="true"
+              />
+            </button>
+          </Tooltip>
+        );
+      })}
+    </div>
   );
 }

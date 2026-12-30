@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
+import { LazyMotion, m, type FeatureBundle } from "motion/react";
 
 // --- PUBLIC TYPES ---
 
@@ -145,17 +145,24 @@ function shouldPaceForPreview(): boolean {
   }
 }
 
+let cachedDomAnimation: Promise<FeatureBundle> | null = null;
+
+function loadDomAnimation(): Promise<FeatureBundle> {
+  if (cachedDomAnimation) return cachedDomAnimation;
+  cachedDomAnimation = import("motion/react").then((mod) => mod.domAnimation);
+  return cachedDomAnimation;
+}
+
 export function PageLoader({ children }: PageLoaderProps) {
-  const reducedMotionPreference = useReducedMotion();
   const [phase, setPhase] = useState<LoaderPhase>("loading");
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const hairlineRef = useRef<HTMLDivElement | null>(null);
   const percentTextRef = useRef<HTMLSpanElement | null>(null);
   const assetsLoadedRef = useRef(false);
   const completedHalvesRef = useRef(0);
 
-  const shouldReduceMotion =
-    phase === "splitting" && Boolean(reducedMotionPreference);
+  const shouldReduceMotion = phase === "splitting" && prefersReducedMotion;
 
   useEffect(() => {
     if (phase !== "done") {
@@ -167,6 +174,11 @@ export function PageLoader({ children }: PageLoaderProps) {
     let rafId = 0;
     let cancelled = false;
     completedHalvesRef.current = 0;
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onMotionChange = (event: MediaQueryListEvent) => {
+      setPrefersReducedMotion(event.matches);
+    };
+    motionQuery.addEventListener("change", onMotionChange);
     const previewMode = shouldPaceForPreview();
     const startTime = performance.now();
     // Preview mode (`dev` or `?loader`) uses a paced duration; production shows
@@ -242,6 +254,7 @@ export function PageLoader({ children }: PageLoaderProps) {
         }
         if (now - fullReachedAt >= holdDurationMs) {
           hasTriggeredSplit = true;
+          setPrefersReducedMotion(motionQuery.matches);
           setPhase("splitting");
         }
       }
@@ -255,6 +268,7 @@ export function PageLoader({ children }: PageLoaderProps) {
 
     return () => {
       cancelled = true;
+      motionQuery.removeEventListener("change", onMotionChange);
       controller.abort();
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(safetyTimer);
@@ -279,7 +293,7 @@ export function PageLoader({ children }: PageLoaderProps) {
   );
 
   return (
-    <LazyMotion features={domAnimation} strict>
+    <LazyMotion features={loadDomAnimation} strict>
       <LoaderContext.Provider value={contextValue}>
         <div data-loader-content className="flex min-h-full flex-1 flex-col">
           {children}

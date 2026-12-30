@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { animate, useReducedMotion } from "motion/react";
 import { useLoader } from "@/app/components/PageLoader";
 import { S_CURVE_EASE } from "@/app/lib/motion";
 
@@ -11,10 +10,10 @@ interface HeroEntranceProps {
   className?: string;
 }
 
+const S_CURVE_CSS = `cubic-bezier(${S_CURVE_EASE.join(", ")})`;
+
 export function HeroEntrance({ children, className }: HeroEntranceProps) {
   const { isRevealing } = useLoader();
-  const reducedMotionPreference = useReducedMotion();
-  const shouldReduceMotion = isRevealing && Boolean(reducedMotionPreference);
   const scopeRef = useRef<HTMLElement | null>(null);
   const hasPlayedRef = useRef(false);
 
@@ -23,58 +22,57 @@ export function HeroEntrance({ children, className }: HeroEntranceProps) {
     if (!scope || !isRevealing || hasPlayedRef.current) return;
     hasPlayedRef.current = true;
 
-    if (shouldReduceMotion) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const isPreview = document.documentElement.dataset.loader === "preview";
-    const animations: Array<{ cancel: () => void }> = [];
+    const animations: Animation[] = [];
+
+    const runWaapi = (
+      el: HTMLElement | null,
+      keyframes: Keyframe[],
+      options: KeyframeAnimationOptions
+    ) => {
+      if (!el || typeof el.animate !== "function") return;
+      animations.push(el.animate(keyframes, options));
+    };
 
     if (isPreview) {
-      const portrait = scope.querySelector<HTMLElement>("[data-hero-portrait]");
-      if (portrait) {
-        animations.push(
-          animate(
-            portrait,
-            { transform: ["scale(1.022)", "scale(1)"] },
-            { duration: 1.15, ease: S_CURVE_EASE }
-          )
-        );
-      }
+      runWaapi(
+        scope.querySelector<HTMLElement>("[data-hero-portrait]"),
+        [{ transform: "scale(1.022)" }, { transform: "scale(1)" }],
+        { duration: 1150, easing: S_CURVE_CSS, fill: "backwards" }
+      );
     }
 
     // Move both the solid (z-10) and stroke (z-30) display layers in unison
     // so the foreground text outline never shears away from its solid fill.
     const nameLayers = scope.querySelectorAll<HTMLElement>("[data-hero-name]");
     nameLayers.forEach((layer) => {
-      animations.push(
-        animate(
-          layer,
-          {
-            transform: ["translate3d(0, 6px, 0)", "translate3d(0, 0, 0)"],
-          },
-          { duration: 0.9, delay: 0.06, ease: S_CURVE_EASE }
-        )
+      runWaapi(
+        layer,
+        [
+          { transform: "translate3d(0, 6px, 0)" },
+          { transform: "translate3d(0, 0, 0)" },
+        ],
+        { duration: 900, delay: 60, easing: S_CURVE_CSS, fill: "backwards" }
       );
     });
 
-    const controlsEl = scope.querySelector<HTMLElement>("[data-hero-controls]");
-    if (controlsEl) {
-      animations.push(
-        animate(
-          controlsEl,
-          {
-            transform: ["translate3d(0, 5px, 0)", "translate3d(0, 0, 0)"],
-          },
-          { duration: 0.8, delay: 0.16, ease: S_CURVE_EASE }
-        )
-      );
-    }
+    runWaapi(
+      scope.querySelector<HTMLElement>("[data-hero-controls]"),
+      [
+        { transform: "translate3d(0, 5px, 0)" },
+        { transform: "translate3d(0, 0, 0)" },
+      ],
+      { duration: 800, delay: 160, easing: S_CURVE_CSS, fill: "backwards" }
+    );
 
     return () => {
       for (const anim of animations) {
         anim.cancel();
       }
     };
-  }, [isRevealing, shouldReduceMotion]);
+  }, [isRevealing]);
 
   return (
     <section ref={scopeRef} aria-label="Introduction" className={className}>

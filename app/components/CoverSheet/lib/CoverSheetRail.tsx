@@ -2,9 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
-import { m, useReducedMotion } from "motion/react";
 import { revealTheme, useTheme } from "@/app/context";
-import { CALM_EASE } from "@/app/lib/motion";
 import type { CoverSheetSection } from "./types";
 import "./CoverSheetRail.css";
 
@@ -32,7 +30,6 @@ export function ShadeToggleButton({
   className?: string;
 }) {
   const { theme, setTheme } = useTheme();
-  const prefersReducedMotion = useReducedMotion();
   const isDark = theme === "dark";
   const nextShade = isDark ? "light" : "dark";
 
@@ -45,7 +42,7 @@ export function ShadeToggleButton({
       className={`relative ${className}`.trim()}
     >
       <span aria-hidden="true" className="relative block h-4 w-4 shrink-0">
-        <m.svg
+        <svg
           width="16"
           height="16"
           viewBox="0 0 24 24"
@@ -54,21 +51,11 @@ export function ShadeToggleButton({
           strokeWidth="1.9"
           strokeLinecap="round"
           strokeLinejoin="round"
-          initial={false}
-          animate={
-            prefersReducedMotion
-              ? { opacity: isDark ? 1 : 0 }
-              : {
-                  opacity: isDark ? 1 : 0,
-                  rotate: isDark ? 0 : 65,
-                  scale: isDark ? 1 : 0.65,
-                }
-          }
-          transition={{
-            duration: prefersReducedMotion ? 0 : 0.28,
-            ease: CALM_EASE,
-          }}
-          className="absolute inset-0 h-4 w-4"
+          className={`absolute inset-0 h-4 w-4 transition-[opacity,transform] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            isDark
+              ? "opacity-100 rotate-0 scale-100"
+              : "opacity-0 rotate-[65deg] scale-[0.65] motion-reduce:rotate-0 motion-reduce:scale-100"
+          }`}
         >
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2v2" />
@@ -79,8 +66,8 @@ export function ShadeToggleButton({
           <path d="M20 12h2" />
           <path d="m6.34 17.66-1.41 1.41" />
           <path d="m19.07 4.93-1.41 1.41" />
-        </m.svg>
-        <m.svg
+        </svg>
+        <svg
           width="16"
           height="16"
           viewBox="0 0 24 24"
@@ -89,24 +76,14 @@ export function ShadeToggleButton({
           strokeWidth="1.9"
           strokeLinecap="round"
           strokeLinejoin="round"
-          initial={false}
-          animate={
-            prefersReducedMotion
-              ? { opacity: isDark ? 0 : 1 }
-              : {
-                  opacity: isDark ? 0 : 1,
-                  rotate: isDark ? -65 : 0,
-                  scale: isDark ? 0.65 : 1,
-                }
-          }
-          transition={{
-            duration: prefersReducedMotion ? 0 : 0.28,
-            ease: CALM_EASE,
-          }}
-          className="absolute inset-0 h-4 w-4"
+          className={`absolute inset-0 h-4 w-4 transition-[opacity,transform] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            isDark
+              ? "opacity-0 -rotate-[65deg] scale-[0.65] motion-reduce:rotate-0 motion-reduce:scale-100"
+              : "opacity-100 rotate-0 scale-100"
+          }`}
         >
           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-        </m.svg>
+        </svg>
       </span>
     </button>
   );
