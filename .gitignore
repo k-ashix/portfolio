@@ -19,6 +19,7 @@
 /out/
 
 # lighthouse
+/.lighthouse/
 /.lighthouseci/
 
 # production
