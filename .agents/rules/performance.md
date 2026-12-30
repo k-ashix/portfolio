@@ -1,0 +1,35 @@
+# Performance & Lighthouse Rules
+
+Consult **before** optimizing load speed, fonts, WebGL, textures, CLS, TBT, or running Lighthouse.
+
+## Visual Preservation & Ask-First Contract
+
+- **Zero unauthorized cuts**: Preserve all animations, scroll choreography, fonts, weights, story sections, textures, and design tokens. Performance gains come from delivery ordering, scheduling, chunking, and layout stability—not cutting features.
+- **Ask first with a 2–3 line impact summary**: Before modifying anything that affects visuals, animations, layout, fonts, textures, or interactive behavior, name _where_ it appears, _what_ changes visually/functionally, and _why_ it matters, then wait for explicit confirmation.
+- **Paper grain (`public/paper-grain.png`)**: Keep the `128×128` seamless PNG (`6,201 B`, `background-size: 192px 192px`, `contain: strict`) scoped to `:root[data-theme="light"]` with `background-image: none` in Dark Shade. Avoid runtime SVG `<feTurbulence>` filters.
+
+## Critical Path, Fonts & Routing
+
+- **Single font preload**: Keep `preload: true` exclusively on `jostHero` (`Jost-900-Black.woff2`). Scope deferred Google/local font tokens via `DeferredFonts.tsx` and synchronous `<head>` `DEFERRED_FONT_HEAD_SCRIPT` (`app/layout.tsx`) so `#hash` and `?work=` arrivals avoid swap CLS. Keep `adjustFontFallback` enabled.
+- **Inlined CSS & isolated 404**: Keep `experimental.inlineCss: true` in `next.config.ts` (verify `0` blocking CSS chunks after Next.js upgrades). Keep `app/not-found.tsx` behind client boundary `app/_not-found-client.tsx` (`dynamic(..., { ssr: false })`) so `NotFound.css` never leaks onto `/`.
+- **Single LCP priority**: Apply `preload` + `fetchPriority="high"` solely to each route's single above-the-fold LCP `<Image>`, and `loading="lazy"` on below-fold images and stack icons. Use `≤ 5 KiB` lossless `.webp` for monochrome luminance-mask icons.
+
+## Scheduling, Proximity & Layout Stability
+
+- **Strict proximity**: Gate heavy below-fold initializers behind `onElementProximityOrIntent(el, rootMargin, init, { mode: "proximity" })` (`app/lib/idle-preload.ts`). Bind scroll intent to `touchmove` rather than `touchstart`.
+- **No `content-visibility: auto` on multi-viewport sections**: Never apply `content-visibility: auto` to sticky, `ScrollTrigger`, WebGL, or multi-viewport sections.
+- **Stable SSR shells & reservations**: Keep outer section landmarks/headlines mounted in SSR across lazy runtime hydration (`createPortal` overlays). Reserve explicit `min-h` / `height` on async copy and mobile font-swap lines (`Footer`, `LocalTimeStatus`, `GitHubContributions`).
+- **Single responsive DOM tree**: Render one SSR tree across breakpoints (`EngineeringStage` defaults to `"grid"`, styled responsively via CSS on `< 768px`) to avoid hydration remounts.
+- **Read-before-write & cold-start observers**: Defer initial `scrollY` / `getBoundingClientRect` checks to `requestAnimationFrame` or `IntersectionObserver`; batch DOM reads before style writes; initialize `IntersectionObserver`-backed scroll tasks as `visible: false`.
+
+## Motion, Overlays & WebGL
+
+- **Right runtime per trigger**: Use CSS transitions/`@keyframes` for UI micro-states, WAAPI for one-shot entrances/SVG strokes, lazy `GSAP` + `Lenis` for scroll-scrubbed timelines (skip GSAP on routes without `ScrollTrigger`), and deferred `motion/react` (`LazyMotion strict` via `PageLoader`'s async `loadDomAnimation()`) strictly for overlays.
+- **No permanent full-viewport `will-change`**: Promote animated layers sparingly (`backface-visibility: hidden` on `SheetStack` content) and merge slot content + scrim into one `gsap.timeline` per slot. Gate `ScrollTrigger.refresh()` to `rAF` on actual `viewMode` toggles.
+- **Macrotask-chunked WebGL & queued scroll lock**: Split Three.js stage creation and GLB/HDR loaders across `setTimeout(..., 0)` macrotasks, chunk multi-texture prewarms in `scheduleBackgroundTask`, pause `rAF` loops offscreen/hidden, and queue `SmoothScroll.stop()` state before lazy `Lenis` creation.
+
+## Lighthouse Verification Gate
+
+- Run `node scripts/lighthouse-baseline.mjs --runs 3` against a **clean production build** on port `3001` (per [build-and-servers.md](./build-and-servers.md)) across `/`, `/about`, `/work`, `/showcase`, `/contact`, and `/work/<slug>` on Desktop and Mobile.
+- Target **100/100/100/100** and Good Core Web Vitals (`LCP ≤ 2.5s`, `INP ≤ 200ms`, `CLS ≤ 0.1`). Record `environment.benchmarkIndex` alongside every run so host CPU dips are never mistaken for code regressions.
+- Keep `scripts/lighthouse-baseline.mjs` tracked in git and `/.lighthouse/` ignored in `.gitignore`. Re-verify in live Dark/Light Shades and `prefers-reduced-motion: reduce`.

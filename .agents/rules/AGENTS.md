@@ -19,6 +19,7 @@ Always-loaded entry point for `Portfolio`. Load **only** the sibling rule file m
 | Editing CSS, design tokens, layout, typography, focus states, textures, a11y, or scrollbars | [ui-design.md](./ui-design.md)                 |
 | Adding or tuning animations, `GSAP`, `Lenis`, `motion/react`, or WebGL render loops         | [motion.md](./motion.md)                       |
 | Starting, stopping, restarting dev/prod servers, ports, or production builds                | [build-and-servers.md](./build-and-servers.md) |
+| Optimizing load speed, fonts, WebGL, textures, CLS, TBT, or running Lighthouse              | [performance.md](./performance.md)             |
 | Formatting comments or verifying before completion (`check`, `build`, docs sync)            | [verification.md](./verification.md)           |
 
 ## Communication & Decision Gate
