@@ -9,6 +9,7 @@ import {
   useRef,
 } from "react";
 import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import type Lenis from "lenis";
 
 export interface SmoothScrollController {
@@ -44,9 +45,74 @@ interface SmoothScrollProps {
   children: ReactNode;
 }
 
+const SCROLL_KEYS = new Set([
+  "ArrowDown",
+  "ArrowUp",
+  "PageDown",
+  "PageUp",
+  "Home",
+  "End",
+  " ",
+  "Spacebar",
+]);
+
 export function SmoothScroll({ children }: SmoothScrollProps) {
+  const pathname = usePathname() ?? "/";
+  const isAboutRoute = pathname === "/about";
+
   const lenisRef = useRef<Lenis | null>(null);
   const ensureInitRef = useRef<(() => Promise<Lenis | null>) | null>(null);
+  const isStoppedRef = useRef(false);
+  const preInitUnlockRef = useRef<(() => void) | null>(null);
+
+  const clearPreInitLock = useCallback(() => {
+    preInitUnlockRef.current?.();
+    preInitUnlockRef.current = null;
+  }, []);
+
+  const attachPreInitLock = useCallback(() => {
+    if (typeof window === "undefined" || preInitUnlockRef.current) return;
+
+    const isInsideNestedScroll = (target: EventTarget | null) =>
+      target instanceof Element &&
+      Boolean(target.closest("[data-lenis-prevent]"));
+
+    const blockScroll = (event: WheelEvent | TouchEvent) => {
+      if (!isStoppedRef.current) return;
+      if (isInsideNestedScroll(event.target)) return;
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+    };
+
+    const blockKeyScroll = (event: KeyboardEvent) => {
+      if (!isStoppedRef.current || !SCROLL_KEYS.has(event.key)) return;
+      if (isInsideNestedScroll(document.activeElement)) return;
+      event.preventDefault();
+    };
+
+    window.addEventListener("wheel", blockScroll, {
+      passive: false,
+      capture: true,
+    });
+    window.addEventListener("touchmove", blockScroll, {
+      passive: false,
+      capture: true,
+    });
+    window.addEventListener("keydown", blockKeyScroll, { capture: true });
+
+    preInitUnlockRef.current = () => {
+      window.removeEventListener("wheel", blockScroll, { capture: true });
+      window.removeEventListener("touchmove", blockScroll, { capture: true });
+      window.removeEventListener("keydown", blockKeyScroll, { capture: true });
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearPreInitLock();
+    };
+  }, [clearPreInitLock]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -56,19 +122,96 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     let disposed = false;
     let initPromise: Promise<Lenis | null> | null = null;
     let teardownLenis: (() => void) | null = null;
+    let rafId: number | null = null;
+    let settleTimerId: number | null = null;
+    let lastNativeScrollAt = 0;
+
+    const recordNativeScroll = () => {
+      lastNativeScrollAt = performance.now();
+    };
+
+    window.addEventListener("scroll", recordNativeScroll, { passive: true });
+
+    const waitForScrollSettle = (): Promise<void> =>
+      new Promise((resolve) => {
+        if (disposed || lastNativeScrollAt === 0) {
+          resolve();
+          return;
+        }
+        const check = () => {
+          if (disposed) {
+            resolve();
+            return;
+          }
+          const elapsed = performance.now() - lastNativeScrollAt;
+          if (elapsed >= 140) {
+            resolve();
+            return;
+          }
+          settleTimerId = window.setTimeout(check, 140 - elapsed);
+        };
+        check();
+      });
+
+    const stopTrackingNativeScroll = () => {
+      window.removeEventListener("scroll", recordNativeScroll);
+      if (settleTimerId !== null) {
+        window.clearTimeout(settleTimerId);
+        settleTimerId = null;
+      }
+    };
 
     const initLenis = (): Promise<Lenis | null> => {
       if (lenisRef.current) return Promise.resolve(lenisRef.current);
       if (initPromise) return initPromise;
 
       removeTriggers();
+
+      if (isAboutRoute) {
+        initPromise = import("lenis").then(async ({ default: LenisCtor }) => {
+          await waitForScrollSettle();
+          if (disposed) return null;
+          stopTrackingNativeScroll();
+
+          const lenis = new LenisCtor({
+            autoRaf: true,
+            duration: 0.85,
+            easing: (t) => 1 - Math.pow(1 - t, 4),
+            wheelMultiplier: 0.9,
+            smoothWheel: true,
+          });
+
+          lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+          lenisRef.current = lenis;
+          if (isStoppedRef.current) {
+            lenis.stop();
+          }
+          clearPreInitLock();
+
+          teardownLenis = () => {
+            lenis.destroy();
+            lenisRef.current = null;
+          };
+
+          return lenis;
+        });
+
+        return initPromise;
+      }
+
       initPromise = Promise.all([
         import("lenis"),
         import("gsap"),
         import("gsap/ScrollTrigger"),
       ]).then(
-        ([{ default: LenisCtor }, { default: gsap }, { ScrollTrigger }]) => {
+        async ([
+          { default: LenisCtor },
+          { default: gsap },
+          { ScrollTrigger },
+        ]) => {
+          await waitForScrollSettle();
           if (disposed) return null;
+          stopTrackingNativeScroll();
 
           gsap.registerPlugin(ScrollTrigger);
           ScrollTrigger.config({ ignoreMobileResize: true });
@@ -81,7 +224,12 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
             smoothWheel: true,
           });
 
+          lenis.scrollTo(window.scrollY, { immediate: true, force: true });
           lenisRef.current = lenis;
+          if (isStoppedRef.current) {
+            lenis.stop();
+          }
+          clearPreInitLock();
           lenis.on("scroll", ScrollTrigger.update);
 
           const tick = (time: number) => {
@@ -109,21 +257,41 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       void initLenis();
     };
 
-    const timerId = window.setTimeout(onIntent, 1800);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (SCROLL_KEYS.has(event.key)) {
+        onIntent();
+      }
+    };
+
     window.addEventListener("wheel", onIntent, { once: true, passive: true });
     window.addEventListener("touchmove", onIntent, {
       once: true,
       passive: true,
     });
-    window.addEventListener("scroll", onIntent, { once: true, passive: true });
-    window.addEventListener("keydown", onIntent, { once: true, passive: true });
+    window.addEventListener("scroll", onIntent, {
+      once: true,
+      passive: true,
+    });
+    window.addEventListener("keydown", onKeyDown, { passive: true });
+
+    // Defer initial scrollY check to the next animation frame so mounting does
+    // not force synchronous layout before first paint.
+    rafId = window.requestAnimationFrame(() => {
+      rafId = null;
+      if (!disposed && window.scrollY > 0) {
+        onIntent();
+      }
+    });
 
     function removeTriggers() {
-      window.clearTimeout(timerId);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       window.removeEventListener("wheel", onIntent);
       window.removeEventListener("touchmove", onIntent);
       window.removeEventListener("scroll", onIntent);
-      window.removeEventListener("keydown", onIntent);
+      window.removeEventListener("keydown", onKeyDown);
     }
 
     ensureInitRef.current = initLenis;
@@ -131,18 +299,26 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     return () => {
       disposed = true;
       ensureInitRef.current = null;
+      stopTrackingNativeScroll();
       removeTriggers();
       teardownLenis?.();
     };
-  }, []);
+  }, [isAboutRoute, clearPreInitLock]);
 
   const stop = useCallback(() => {
-    lenisRef.current?.stop();
-  }, []);
+    isStoppedRef.current = true;
+    if (lenisRef.current) {
+      lenisRef.current.stop();
+    } else {
+      attachPreInitLock();
+    }
+  }, [attachPreInitLock]);
 
   const start = useCallback(() => {
+    isStoppedRef.current = false;
+    clearPreInitLock();
     lenisRef.current?.start();
-  }, []);
+  }, [clearPreInitLock]);
 
   const scrollTo = useCallback<SmoothScrollController["scrollTo"]>(
     (target, options) => {

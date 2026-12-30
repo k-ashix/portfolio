@@ -37,13 +37,12 @@ const NAVIGATION_KEYS = new Set([
   "End",
   " ",
   "Spacebar",
-  "Tab",
 ]);
 
 /**
  * Invokes `callback` once on the first user scroll/navigation intent (or
- * immediately if the page is already scrolled below `y = 0`), keeping idle
- * initial page loads free of deferred chunks while warming on real input.
+ * on the next frame if the page loaded scrolled below `y = 0`), keeping idle
+ * initial page loads free of deferred chunks and synchronous `scrollY` reflows.
  */
 export function onFirstScrollOrIntent(callback: () => void): () => void {
   if (typeof window === "undefined") {
@@ -51,6 +50,8 @@ export function onFirstScrollOrIntent(callback: () => void): () => void {
   }
 
   let fired = false;
+  let rafId: number | null = null;
+
   const trigger = () => {
     if (fired) return;
     fired = true;
@@ -65,38 +66,53 @@ export function onFirstScrollOrIntent(callback: () => void): () => void {
   };
 
   const cleanup = () => {
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     window.removeEventListener("scroll", trigger);
     window.removeEventListener("wheel", trigger);
-    window.removeEventListener("touchstart", trigger);
+    window.removeEventListener("touchmove", trigger);
     window.removeEventListener("keydown", onKeyDown);
   };
 
-  if (window.scrollY > 0) {
-    trigger();
-    return cleanup;
-  }
-
   window.addEventListener("scroll", trigger, { once: true, passive: true });
   window.addEventListener("wheel", trigger, { once: true, passive: true });
-  window.addEventListener("touchstart", trigger, { once: true, passive: true });
+  window.addEventListener("touchmove", trigger, { once: true, passive: true });
   window.addEventListener("keydown", onKeyDown, { passive: true });
+
+  // Defer the initial scrollY read to the next animation frame so multiple
+  // sections mounting together do not force synchronous layout after styles write.
+  rafId = window.requestAnimationFrame(() => {
+    rafId = null;
+    if (window.scrollY > 0) {
+      trigger();
+    }
+  });
 
   return cleanup;
 }
 
+export interface ElementProximityOptions {
+  mode?: "proximity" | "proximity-or-intent";
+}
+
 /**
- * Invokes `callback` once when `element` enters `rootMargin` proximity OR on
- * the first user scroll/navigation intent — whichever occurs first.
+ * Invokes `callback` once when `element` enters `rootMargin` proximity (and,
+ * when `mode` is `"proximity-or-intent"` [default], also on the first user
+ * scroll/navigation intent — whichever occurs first).
  */
 export function onElementProximityOrIntent(
   element: Element | null,
   rootMargin: string,
-  callback: () => void
+  callback: () => void,
+  options?: ElementProximityOptions
 ): () => void {
   if (typeof window === "undefined") {
     return () => {};
   }
 
+  const mode = options?.mode ?? "proximity-or-intent";
   let fired = false;
   let cancelIntent: (() => void) | null = null;
   let observer: IntersectionObserver | null = null;
@@ -121,9 +137,16 @@ export function onElementProximityOrIntent(
       { rootMargin }
     );
     observer.observe(element);
+  } else if (
+    mode === "proximity" &&
+    typeof IntersectionObserver === "undefined"
+  ) {
+    trigger();
   }
 
-  cancelIntent = onFirstScrollOrIntent(trigger);
+  if (mode !== "proximity") {
+    cancelIntent = onFirstScrollOrIntent(trigger);
+  }
 
   return () => {
     cancelIntent?.();
