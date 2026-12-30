@@ -52,6 +52,7 @@ export function Tooltip({
   const tooltipId = useId();
   const wrapperRef = useRef<HTMLSpanElement>(null);
   const bubbleRef = useRef<HTMLSpanElement>(null);
+  const hasPositionedRef = useRef(false);
   const lastPointerTypeRef = useRef<string>("mouse");
 
   const [hovered, setHovered] = useState(false);
@@ -75,13 +76,14 @@ export function Tooltip({
   useLayoutEffect(() => {
     const wrap = wrapperRef.current;
     const bubble = bubbleRef.current;
-    if (!wrap || !bubble) return;
-
-    const restingY = placement === "top" ? -2 : 2;
     if (!isVisible) {
-      bubble.style.transform = `translate3d(0px, ${restingY}px, 0)`;
+      if (hasPositionedRef.current && bubble) {
+        bubble.style.transform = "";
+        hasPositionedRef.current = false;
+      }
       return;
     }
+    if (!wrap || !bubble) return;
 
     const wrapRect = wrap.getBoundingClientRect();
     const bubbleWidth = bubble.offsetWidth;
@@ -106,6 +108,7 @@ export function Tooltip({
     }
 
     bubble.style.transform = `translate3d(${nextShift}px, 0px, 0)`;
+    hasPositionedRef.current = true;
   }, [isVisible, align, placement, label]);
 
   useEffect(() => {

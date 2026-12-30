@@ -7,6 +7,7 @@ import {
   PIXEL_DURATION_S,
   PIXEL_MAX_FRAME,
   PIXEL_ROWS,
+  isPixelMaskDecoded,
   pixelSCurve,
   preloadPixelMask,
 } from "@/app/lib/pixel-mask";
@@ -67,14 +68,23 @@ export function usePixelFill(lockedActive = false) {
     const bg = bgRef.current;
     if (!host || !bg) return;
 
+    let observer: ResizeObserver | null = null;
     const syncGrid = () => sizePixelGrid(host, bg);
-    syncGrid();
+    // Defer layout reads/writes and ResizeObserver until first desktop hover/focus
+    // (or initial lockedActive) so mount avoids forced reflows while the fill is hidden.
+    const ensureGridReady = () => {
+      if (!canUsePixelMask()) return;
+      syncGrid();
+      if (!observer && typeof ResizeObserver !== "undefined") {
+        observer = new ResizeObserver(syncGrid);
+        observer.observe(host);
+      }
+    };
 
-    const observer =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(syncGrid)
-        : null;
-    observer?.observe(host);
+    if (lockedRef.current) {
+      ensureGridReady();
+      void preloadPixelMask();
+    }
 
     const state = { frame: 0 };
     let activeTween: gsap.core.Tween | null = null;
@@ -143,18 +153,12 @@ export function usePixelFill(lockedActive = false) {
 
     exitTriggerRef.current = playExit;
 
-    const handlePointerEnter = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      isHoveredRef.current = true;
-
-      if (!canUsePixelMask()) {
-        activeTween?.kill();
-        state.frame = PIXEL_MAX_FRAME;
-        setMaskFrame(bg, PIXEL_MAX_FRAME);
-        host.classList.add("is-fill-active", "is-fill-entered");
+    const applyActiveAndTween = () => {
+      if (disposed || (!isHoveredRef.current && !lockedRef.current)) {
         return;
       }
 
+      setMaskFrame(bg, state.frame);
       host.classList.remove("is-fill-exiting", "is-fill-entered");
       host.classList.add("is-fill-active");
 
@@ -168,6 +172,42 @@ export function usePixelFill(lockedActive = false) {
       });
     };
 
+    const handlePointerEnter = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      isHoveredRef.current = true;
+
+      if (!canUsePixelMask()) {
+        activeTween?.kill();
+        state.frame = PIXEL_MAX_FRAME;
+        setMaskFrame(bg, PIXEL_MAX_FRAME);
+        host.classList.add("is-fill-active", "is-fill-entered");
+        return;
+      }
+
+      ensureGridReady();
+
+      if (isPixelMaskDecoded()) {
+        applyActiveAndTween();
+        return;
+      }
+
+      // Wait for mask SVG decode before revealing `.is-fill-active` so the first
+      // hover never flashes an unmasked solid fill.
+      tweenGeneration += 1;
+      const runId = tweenGeneration;
+      activeTween?.kill();
+      activeTween = null;
+
+      void Promise.all([import("gsap"), preloadPixelMask()]).then(() => {
+        if (disposed || runId !== tweenGeneration) return;
+        if (!isHoveredRef.current && !lockedRef.current) {
+          resetClasses();
+          return;
+        }
+        applyActiveAndTween();
+      });
+    };
+
     const handlePointerLeave = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
       isHoveredRef.current = false;
@@ -178,6 +218,7 @@ export function usePixelFill(lockedActive = false) {
 
     const handleFocus = () => {
       if (canUsePixelMask()) {
+        ensureGridReady();
         void preloadPixelMask();
       }
     };

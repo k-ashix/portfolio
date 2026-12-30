@@ -96,6 +96,7 @@ export function mountHoverField(
   let height = 0;
   let painter: DotPainter | null = null;
   let frameId = 0;
+  let initialRebuildRafId = 0;
   let pendingPointer: { x: number; y: number } | null = null;
   let visible = true;
   let themeDirty = false;
@@ -176,7 +177,10 @@ export function mountHoverField(
   function onPointerMove(event: PointerEvent) {
     if (destroyed || !visible || !isInteractive()) return;
     const parentStyle = layer.parentElement?.style;
-    if (parentStyle && (parentStyle.visibility === "hidden" || parentStyle.opacity === "0")) {
+    if (
+      parentStyle &&
+      (parentStyle.visibility === "hidden" || parentStyle.opacity === "0")
+    ) {
       return;
     }
     // The field is a mouse-hover effect: touch, pen, and held mouse buttons do nothing.
@@ -321,22 +325,20 @@ export function mountHoverField(
       return;
     }
     themeDirty = false;
+
+    let restColor: Rgba | null = null;
+    let activeColor: Rgba | null = null;
+    if (painter !== null) {
+      const dots = resolved.dots;
+      restColor = resolveColor(probe, dots.restColor, "rgba(250, 54, 0, 0.32)");
+      activeColor = resolveColor(probe, dots.activeColor, "#fa3600");
+    }
+
     layer.style.background = resolved.background;
     linePath.style.stroke = resolved.lineColor;
     markPath.style.stroke = resolved.markColor;
 
-    if (painter !== null) {
-      const dots = resolved.dots;
-      const restColor: Rgba = resolveColor(
-        probe,
-        dots.restColor,
-        "rgba(250, 54, 0, 0.32)"
-      );
-      const activeColor: Rgba = resolveColor(
-        probe,
-        dots.activeColor,
-        "#fa3600"
-      );
+    if (painter !== null && restColor !== null && activeColor !== null) {
       painter.updateColors(restColor, activeColor);
     }
   }
@@ -353,12 +355,18 @@ export function mountHoverField(
   reducedMotion.addEventListener("change", onReducedMotionChange);
   fineHover.addEventListener("change", onReducedMotionChange);
 
-  rebuild();
+  // Defer initial layout read & canvas build into rAF so mount never forces a
+  // synchronous reflow during React's commit phase.
+  initialRebuildRafId = requestAnimationFrame(() => {
+    initialRebuildRafId = 0;
+    rebuild();
+  });
 
   return {
     update(nextOptions) {
       if (destroyed) return;
       rawOptions = nextOptions;
+      if (initialRebuildRafId !== 0) return;
       const next = resolveHoverFieldOptions(
         rawOptions,
         responsiveDefaultsForWidth(layer.clientWidth)
@@ -371,6 +379,10 @@ export function mountHoverField(
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      if (initialRebuildRafId !== 0) {
+        cancelAnimationFrame(initialRebuildRafId);
+        initialRebuildRafId = 0;
+      }
       cancelFrame();
       previousDprQueryCleanup();
       resizeObserver.disconnect();
