@@ -12,6 +12,9 @@ import { notifyAboutExited } from "@/app/lib/about-route-transition";
 const TOP_REVEAL_THRESHOLD = 24;
 const HIDE_SCROLL_THRESHOLD = 64;
 const SCROLL_DELTA_THRESHOLD = 4;
+const DESKTOP_HIDE_SCROLL_THRESHOLD = 96;
+const DESKTOP_HIDE_DISTANCE = 36;
+const DESKTOP_REVEAL_DISTANCE = 24;
 const HOVER_OPEN_DELAY_MS = 70;
 const HOVER_CLOSE_DELAY_MS = 110;
 
@@ -21,6 +24,7 @@ export function useNavbarState(pathname: string) {
   const [isHoverPreview, setIsHoverPreview] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrollHidden, setIsScrollHidden] = useState(false);
+  const [isDesktopScrollHidden, setIsDesktopScrollHidden] = useState(false);
   const [isFocusWithin, setIsFocusWithin] = useState(false);
   const [isHoverWithin, setIsHoverWithin] = useState(false);
   const [hasScrolledPastHero, setHasScrolledPastHero] = useState(false);
@@ -28,6 +32,8 @@ export function useNavbarState(pathname: string) {
 
   const navbarRef = useRef<HTMLElement>(null);
   const lastScrollYRef = useRef(0);
+  const desktopDirectionRef = useRef<1 | -1 | 0>(0);
+  const desktopAccumulatedRef = useRef(0);
   const prevPathnameRef = useRef<string | null>(null);
   const openDropdownIdRef = useRef(openDropdownId);
   const isHoverPreviewRef = useRef(isHoverPreview);
@@ -63,6 +69,9 @@ export function useNavbarState(pathname: string) {
   useLayoutEffect(() => {
     closeAllMenus();
     setIsScrollHidden(false);
+    setIsDesktopScrollHidden(false);
+    desktopDirectionRef.current = 0;
+    desktopAccumulatedRef.current = 0;
     lastScrollYRef.current = window.scrollY;
 
     const prev = prevPathnameRef.current;
@@ -108,6 +117,9 @@ export function useNavbarState(pathname: string) {
 
       if (currentY <= TOP_REVEAL_THRESHOLD) {
         setIsScrollHidden(false);
+        setIsDesktopScrollHidden(false);
+        desktopDirectionRef.current = 0;
+        desktopAccumulatedRef.current = 0;
         lastScrollYRef.current = currentY;
         return;
       }
@@ -117,13 +129,37 @@ export function useNavbarState(pathname: string) {
         return;
       }
 
-      if (
-        currentY > HIDE_SCROLL_THRESHOLD &&
-        currentY - lastY > SCROLL_DELTA_THRESHOLD
-      ) {
+      const delta = currentY - lastY;
+
+      if (currentY > HIDE_SCROLL_THRESHOLD && delta > SCROLL_DELTA_THRESHOLD) {
         setIsScrollHidden(true);
-      } else if (lastY - currentY > SCROLL_DELTA_THRESHOLD) {
+      } else if (-delta > SCROLL_DELTA_THRESHOLD) {
         setIsScrollHidden(false);
+      }
+
+      // Accumulate directional distance on desktop so tiny wheel/Lenis bounce
+      // cannot ping-pong the header hide/reveal state.
+      if (delta !== 0) {
+        const direction: 1 | -1 = delta > 0 ? 1 : -1;
+        if (direction !== desktopDirectionRef.current) {
+          desktopDirectionRef.current = direction;
+          desktopAccumulatedRef.current = Math.abs(delta);
+        } else {
+          desktopAccumulatedRef.current += Math.abs(delta);
+        }
+
+        if (
+          direction === 1 &&
+          currentY > DESKTOP_HIDE_SCROLL_THRESHOLD &&
+          desktopAccumulatedRef.current >= DESKTOP_HIDE_DISTANCE
+        ) {
+          setIsDesktopScrollHidden(true);
+        } else if (
+          direction === -1 &&
+          desktopAccumulatedRef.current >= DESKTOP_REVEAL_DISTANCE
+        ) {
+          setIsDesktopScrollHidden(false);
+        }
       }
 
       lastScrollYRef.current = currentY;
@@ -261,6 +297,9 @@ export function useNavbarState(pathname: string) {
   return {
     navbarRef,
     shouldHide: isAboutRoute
+      ? false
+      : isNavbarSuppressed || (isDesktopScrollHidden && !isLockedVisible),
+    mobileShouldHide: isAboutRoute
       ? false
       : isNavbarSuppressed || (isScrollHidden && !isLockedVisible),
     isAboutRoute,

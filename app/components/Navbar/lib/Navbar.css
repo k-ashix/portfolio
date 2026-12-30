@@ -30,6 +30,23 @@
   transform: translateY(-105%);
 }
 
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .navbar-shell[data-route="default"] {
+    will-change: transform;
+    transition:
+      transform 300ms var(--ease-calm),
+      opacity 260ms var(--ease-calm);
+  }
+
+  .navbar-shell[data-route="default"][data-hidden="true"] {
+    transform: translateY(-110%);
+    pointer-events: none;
+    transition:
+      transform 360ms var(--ease-calm),
+      opacity 240ms var(--ease-calm);
+  }
+}
+
 .navbar-frame {
   background-color: var(--navbar-surface);
   border: 1px solid var(--navbar-border);

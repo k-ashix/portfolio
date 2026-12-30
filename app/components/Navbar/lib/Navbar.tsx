@@ -60,6 +60,7 @@ export function Navbar() {
   const {
     navbarRef,
     shouldHide,
+    mobileShouldHide,
     isAboutRoute,
     hasScrolledPastHero,
     openDropdownId,
@@ -393,7 +394,7 @@ export function Navbar() {
       {!isAboutRoute && (
         <MobileNav
           content={MOBILE_NAV_CONTENT}
-          hidden={!isLoaderDone || shouldHide}
+          hidden={!isLoaderDone || mobileShouldHide}
           onOpenChange={setIsMobileMenuOpen}
           visitedIds={visitedSubIds}
           onMarkVisited={markSubVisited}
