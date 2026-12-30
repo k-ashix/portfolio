@@ -130,6 +130,11 @@ export const aboutImmediateFontVariables = [
   jetbrainsMono.variable,
 ].join(" ");
 
+export const mobileNavFontVariables = [
+  inter.variable,
+  jetbrainsMono.variable,
+].join(" ");
+
 export const fontVariables = [
   criticalHomeFontVariables,
   deferredHomeFontVariables,

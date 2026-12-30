@@ -251,6 +251,7 @@ export function MobileNav({
   // mirrors the reference's data-src swap and keeps the closed page light.
   const primeMenu = () => {
     if (!imagesReady) setImagesReady(true);
+    window.dispatchEvent(new Event("fonts:activate-mobilenav"));
   };
 
   const handleNavigate = (href: string) => {
@@ -284,6 +285,7 @@ export function MobileNav({
             aria-expanded={open}
             aria-controls={panelId}
             onPointerEnter={primeMenu}
+            onPointerDown={primeMenu}
             onTouchStart={primeMenu}
             onFocus={primeMenu}
             onClick={() => {

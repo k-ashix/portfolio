@@ -1,4 +1,4 @@
-import { deferredHomeFontVariables } from "@/app/fonts";
+import { deferredHomeFontVariables, mobileNavFontVariables } from "@/app/fonts";
 import { DeferredFonts } from "@/app/lib/DeferredFonts";
 import { Hero } from "@/app/components/Hero";
 import { About } from "@/app/components/About";
@@ -13,7 +13,10 @@ export default function Home() {
 
   return (
     <>
-      <DeferredFonts classNames={deferredHomeFontVariables} />
+      <DeferredFonts
+        classNames={deferredHomeFontVariables}
+        mobileNavClassNames={mobileNavFontVariables}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

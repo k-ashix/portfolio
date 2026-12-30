@@ -5,6 +5,7 @@ import { onFirstScrollOrIntent } from "@/app/lib/idle-preload";
 
 interface DeferredFontsProps {
   classNames: string;
+  mobileNavClassNames?: string;
 }
 
 const NAVIGATION_KEYS = new Set([
@@ -26,10 +27,16 @@ const NAVIGATION_KEYS = new Set([
  * sections (`#engineering`) never swap or shift during idle inspection. Clean
  * `/` (`y = 0`) and `/about` footer serif use scroll/intent or 2.2s post-load.
  */
-export function DeferredFonts({ classNames }: DeferredFontsProps) {
+export function DeferredFonts({
+  classNames,
+  mobileNavClassNames,
+}: DeferredFontsProps) {
   useLayoutEffect(() => {
     const tokens = classNames.split(/\s+/).filter(Boolean);
-    if (tokens.length === 0) return;
+    const mobileNavTokens = mobileNavClassNames
+      ? mobileNavClassNames.split(/\s+/).filter(Boolean)
+      : [];
+    if (tokens.length === 0 && mobileNavTokens.length === 0) return;
 
     const root = document.documentElement;
     const activate = () => {
@@ -37,6 +44,18 @@ export function DeferredFonts({ classNames }: DeferredFontsProps) {
         root.classList.add(token);
       }
     };
+
+    const activateMobileNav = () => {
+      for (const token of mobileNavTokens) {
+        root.classList.add(token);
+      }
+    };
+
+    if (mobileNavTokens.length > 0) {
+      window.addEventListener("fonts:activate-mobilenav", activateMobileNav, {
+        once: true,
+      });
+    }
 
     const hash = window.location.hash;
     const isScopedFragment = hash === "#contact" || hash === "#showcase";
@@ -125,6 +144,7 @@ export function DeferredFonts({ classNames }: DeferredFontsProps) {
 
     return () => {
       active = false;
+      window.removeEventListener("fonts:activate-mobilenav", activateMobileNav);
       cancelIntent();
       window.removeEventListener("load", scheduleFallback);
       if (timerId !== null) {
@@ -134,7 +154,7 @@ export function DeferredFonts({ classNames }: DeferredFontsProps) {
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, [classNames]);
+  }, [classNames, mobileNavClassNames]);
 
   return null;
 }
