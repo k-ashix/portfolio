@@ -276,7 +276,7 @@ export function FooterCore({
             </span>
           </a>
 
-          <p className="m-0 max-w-md text-[0.875rem] font-normal leading-relaxed text-white/60">
+          <p className="the-footer__availability m-0 max-w-md min-h-[3.1rem] text-[0.875rem] font-normal leading-relaxed text-white/60 md:min-h-0">
             {FOOTER_CONTACT.availabilityPrefix}
             <em className="the-footer__availability-italic">
               {FOOTER_CONTACT.availabilityEmphasis}

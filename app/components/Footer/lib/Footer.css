@@ -150,6 +150,7 @@
 }
 
 .the-footer__link {
+  line-height: 1.375;
   touch-action: manipulation;
   -webkit-touch-callout: none;
   transition: color 200ms var(--ease-cinematic);
@@ -161,12 +162,27 @@
   }
 }
 
+.the-footer__availability {
+  line-height: 1.625;
+}
+
+@media (max-width: 767px) {
+  .the-footer__availability {
+    min-height: 3.1rem;
+  }
+}
+
 .the-footer__availability-italic {
   font-family: var(--font-editorial, Georgia, serif);
   font-style: italic;
   font-weight: 400;
   font-size: 1.06em;
+  line-height: 1;
   letter-spacing: -0.01em;
+}
+
+.the-footer__copyright {
+  line-height: 1rem;
 }
 
 /* Back to Home Button (explicitly outlined per user request) */
