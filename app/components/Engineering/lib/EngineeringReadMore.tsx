@@ -3,6 +3,7 @@
 import {
   Suspense,
   lazy,
+  startTransition,
   useCallback,
   useEffect,
   useMemo,
@@ -162,11 +163,27 @@ export function EngineeringReadMore({
   useEffect(() => {
     if (href) return;
 
+    let cancelled = false;
+    let openRafId: number | null = null;
+    let openTimerId: number | null = null;
+
     const urlWorkId = new URLSearchParams(window.location.search).get(
       WORK_QUERY_PARAM
     );
     if (urlWorkId === workId) {
-      handleOpen();
+      // Yield past initial root hydration & first paint so /?work=<slug> does
+      // not merge CoverSheet + story hydration into a single Long Task.
+      openRafId = window.requestAnimationFrame(() => {
+        openRafId = null;
+        if (cancelled) return;
+        openTimerId = window.setTimeout(() => {
+          openTimerId = null;
+          if (cancelled) return;
+          startTransition(() => {
+            handleOpen();
+          });
+        }, 0);
+      });
     }
 
     const onOpenRequest = (event: Event) => {
@@ -182,6 +199,13 @@ export function EngineeringReadMore({
 
     window.addEventListener(OPEN_WORK_SHEET_EVENT, onOpenRequest);
     return () => {
+      cancelled = true;
+      if (openRafId !== null) {
+        window.cancelAnimationFrame(openRafId);
+      }
+      if (openTimerId !== null) {
+        window.clearTimeout(openTimerId);
+      }
       window.removeEventListener(OPEN_WORK_SHEET_EVENT, onOpenRequest);
     };
   }, [href, workId, handleOpen]);
