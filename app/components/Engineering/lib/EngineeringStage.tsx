@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { MediaFrame } from "@/app/components/MediaFrame";
 import { SheetStack, type SheetItem } from "@/app/components/SheetStack";
 import { SwitchView, type SwitchViewMode } from "@/app/components/SwitchView";
@@ -25,9 +25,10 @@ export interface EngineeringStageProps {
 }
 
 /**
- * Client view-mode coordinator for Engineering: defaults to `"grid"` on tablet
- * and desktop (`>=768px`) and locks mobile (`<768px`) to `"sheet"`, while
- * letting users switch freely between `grid` and `sheet` modes.
+ * Client view-mode coordinator for Engineering: defaults to `"grid"` on SSR
+ * and initial hydration across all viewports (with `<768px` styled responsively
+ * as stacked sheets via CSS to avoid hydration-time DOM replacement), while
+ * letting `>=768px` users switch freely between `grid` and `sheet` modes.
  */
 export function EngineeringStage({
   title,
@@ -38,61 +39,24 @@ export function EngineeringStage({
   className,
 }: EngineeringStageProps) {
   const [viewMode, setViewMode] = useState<SwitchViewMode>("grid");
-  const hasUserToggledRef = useRef(false);
 
-  // Keep mobile (<768px) locked to "sheet" even across resizes, and sync
-  // tablet/desktop (>=768px -> "grid") defaults on mount and breakpoint
-  // crossings unless the user manually toggled.
+  // Only reset `"sheet"` back to `"grid"` if a `>=768px` user resizes below
+  // 768px where `SwitchView` is hidden; never mutate on initial mount.
   useEffect(() => {
     const mobileQuery = window.matchMedia("(max-width: 767px)");
-    const tabletQuery = window.matchMedia(
-      "(min-width: 768px) and (max-width: 1023px)"
-    );
-    const desktopQuery = window.matchMedia("(min-width: 1024px)");
-
-    if (mobileQuery.matches) {
-      setViewMode((current) => (current === "sheet" ? current : "sheet"));
-    } else if (
-      !hasUserToggledRef.current &&
-      (tabletQuery.matches || desktopQuery.matches)
-    ) {
-      setViewMode("grid");
-    }
-
     const handleMobileChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
-        hasUserToggledRef.current = false;
-        setViewMode("sheet");
-      }
-    };
-
-    const handleTabletChange = (event: MediaQueryListEvent) => {
-      if (event.matches) {
-        hasUserToggledRef.current = false;
-        setViewMode("grid");
-      }
-    };
-
-    const handleDesktopChange = (event: MediaQueryListEvent) => {
-      if (event.matches) {
-        hasUserToggledRef.current = false;
-        setViewMode("grid");
+        setViewMode((current) => (current === "grid" ? current : "grid"));
       }
     };
 
     mobileQuery.addEventListener("change", handleMobileChange);
-    tabletQuery.addEventListener("change", handleTabletChange);
-    desktopQuery.addEventListener("change", handleDesktopChange);
-
     return () => {
       mobileQuery.removeEventListener("change", handleMobileChange);
-      tabletQuery.removeEventListener("change", handleTabletChange);
-      desktopQuery.removeEventListener("change", handleDesktopChange);
     };
   }, []);
 
   const handleViewModeChange = (mode: SwitchViewMode) => {
-    hasUserToggledRef.current = true;
     setViewMode(mode);
   };
 

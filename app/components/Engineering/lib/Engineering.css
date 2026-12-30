@@ -165,6 +165,31 @@
   text-wrap: balance;
 }
 
+/* Mobile (<768px) presents the single SSR grid tree as full-bleed sheets
+   matching EngineeringProjectSheet without mounting SheetStack. */
+@media (max-width: 767px) {
+  .engineering-grid-card {
+    border-width: 0;
+    border-top: 1px solid
+      light-dark(rgba(0, 0, 0, 0.14), rgba(246, 245, 240, 0.14));
+  }
+
+  .engineering-grid-title {
+    font-size: clamp(2.55rem, 1.65rem + 3.2vw, 4.85rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  .engineering-grid-subtitle {
+    font-size: clamp(1.15rem, 1rem + 0.55vw, 1.45rem);
+  }
+
+  .engineering-grid-tagline {
+    font-size: clamp(1.22rem, 0.82rem + 1.54vw, 2.24rem);
+    line-height: 1.08;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .engineering-grid-card {
     transition: none;
