@@ -72,7 +72,7 @@ export function ProjectPrimaryLink({
             alt=""
             width={14}
             height={14}
-            loading="eager"
+            loading="lazy"
             unoptimized
             draggable={false}
             className="about-cap-mono-invert block h-3.5 w-3.5 shrink-0 select-none"
@@ -172,7 +172,7 @@ export function ProjectLinks({ project }: { project: AboutProjectEntry }) {
               alt=""
               width={12}
               height={12}
-              loading="eager"
+              loading="lazy"
               unoptimized
               draggable={false}
               className="about-cap-mono-invert block h-3 w-3 shrink-0 select-none"

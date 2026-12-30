@@ -72,7 +72,9 @@ export function useNavbarState(pathname: string) {
     setIsDesktopScrollHidden(false);
     desktopDirectionRef.current = 0;
     desktopAccumulatedRef.current = 0;
-    lastScrollYRef.current = window.scrollY;
+    const syncScrollRaf = window.requestAnimationFrame(() => {
+      lastScrollYRef.current = window.scrollY;
+    });
 
     const prev = prevPathnameRef.current;
     prevPathnameRef.current = pathname;
@@ -80,17 +82,23 @@ export function useNavbarState(pathname: string) {
     if (prev === "/about" && pathname !== "/about") {
       notifyAboutExited();
     }
+
+    return () => window.cancelAnimationFrame(syncScrollRaf);
   }, [pathname, closeAllMenus]);
 
   useEffect(() => {
     const heroNameEl = document.querySelector("h1[data-hero-name]");
     if (!heroNameEl) {
+      let initRaf: number | null = null;
       const updateFromScroll = () => {
         setHasScrolledPastHero(window.scrollY > HIDE_SCROLL_THRESHOLD);
       };
-      updateFromScroll();
+      initRaf = window.requestAnimationFrame(updateFromScroll);
       window.addEventListener("scroll", updateFromScroll, { passive: true });
-      return () => window.removeEventListener("scroll", updateFromScroll);
+      return () => {
+        if (initRaf !== null) window.cancelAnimationFrame(initRaf);
+        window.removeEventListener("scroll", updateFromScroll);
+      };
     }
 
     const observer = new IntersectionObserver(
@@ -107,8 +115,10 @@ export function useNavbarState(pathname: string) {
   }, [pathname]);
 
   useEffect(() => {
-    lastScrollYRef.current = window.scrollY;
-    let rafId: number | null = null;
+    let rafId: number | null = window.requestAnimationFrame(() => {
+      rafId = null;
+      lastScrollYRef.current = window.scrollY;
+    });
 
     const updateVisibility = () => {
       rafId = null;

@@ -719,7 +719,7 @@ export function SphareShowcaseCard({
                   alt={alt}
                   fill
                   sizes={sizes}
-                  priority={priority}
+                  preload={priority}
                   draggable={false}
                   referrerPolicy="no-referrer"
                   className={cn(
@@ -759,7 +759,7 @@ export function SphareShowcaseCard({
           alt={alt}
           fill
           sizes={sizes}
-          priority={priority}
+          preload={priority}
           draggable={false}
           referrerPolicy="no-referrer"
           className={cn(

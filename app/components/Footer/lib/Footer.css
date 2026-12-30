@@ -77,8 +77,8 @@
 }
 
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .footer-cells__image,
-  .footer-cells__video {
+  .footer-cells.is-pointer .footer-cells__image,
+  .footer-cells.is-pointer .footer-cells__video {
     will-change: opacity, transform;
   }
 }

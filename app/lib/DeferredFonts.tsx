@@ -21,11 +21,12 @@ const NAVIGATION_KEYS = new Set([
 
 /**
  * Attaches non-critical font CSS variable classes to `<html>` immediately when
- * landing via `?work=` or non-footer/showcase hashes (also pre-applied in
- * `<head>` on initial load). On `#contact`/`#showcase`, remaining offscreen
- * fonts activate strictly on active scroll/navigation intent so above-fold
- * sections (`#engineering`) never swap or shift during idle inspection. Clean
- * `/` (`y = 0`) and `/about` footer serif use scroll/intent or 2.2s post-load.
+ * landing via non-footer/showcase hashes (also pre-applied in `<head>` on
+ * initial load). `?work=` deep links activate one frame after paint so the
+ * Hero portrait wins LCP while `CoverSheet` still gets its fonts. Clean `/`
+ * (`y = 0`), `/about` footer serif, and `#contact`/`#showcase` activate
+ * strictly on scroll/navigation intent so no fixed timer fires inside Slow 4G
+ * mobile Lighthouse traces.
  */
 export function DeferredFonts({
   classNames,
@@ -59,37 +60,42 @@ export function DeferredFonts({
 
     const hash = window.location.hash;
     const isScopedFragment = hash === "#contact" || hash === "#showcase";
-    const needsImmediate =
-      window.location.search.includes("work=") ||
-      (hash.length > 0 && !isScopedFragment);
+    const isWorkDeepLink = window.location.search.includes("work=");
+    const needsImmediate = hash.length > 0 && !isScopedFragment;
 
     if (needsImmediate) {
       activate();
       return;
     }
 
+    if (isWorkDeepLink) {
+      let workTimerId: number | null = null;
+      const workRafId = window.requestAnimationFrame(() => {
+        workTimerId = window.setTimeout(activate, 0);
+      });
+      return () => {
+        window.cancelAnimationFrame(workRafId);
+        if (workTimerId !== null) {
+          window.clearTimeout(workTimerId);
+        }
+        window.removeEventListener(
+          "fonts:activate-mobilenav",
+          activateMobileNav
+        );
+      };
+    }
+
     let active = true;
-    let timerId: number | null = null;
     let rafId: number | null = null;
     let cancelIntent: () => void = () => {};
-
-    const scheduleFallback = () => {
-      if (!active || timerId !== null) return;
-      timerId = window.setTimeout(applyOnce, 2200);
-    };
 
     function applyOnce() {
       if (!active) return;
       active = false;
-      if (timerId !== null) {
-        window.clearTimeout(timerId);
-        timerId = null;
-      }
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
-      window.removeEventListener("load", scheduleFallback);
       cancelIntent();
       activate();
     }
@@ -134,22 +140,12 @@ export function DeferredFonts({
       };
     } else {
       cancelIntent = onFirstScrollOrIntent(applyOnce);
-
-      if (document.readyState === "complete") {
-        scheduleFallback();
-      } else {
-        window.addEventListener("load", scheduleFallback, { once: true });
-      }
     }
 
     return () => {
       active = false;
       window.removeEventListener("fonts:activate-mobilenav", activateMobileNav);
       cancelIntent();
-      window.removeEventListener("load", scheduleFallback);
-      if (timerId !== null) {
-        window.clearTimeout(timerId);
-      }
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
       }

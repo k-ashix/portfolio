@@ -23,7 +23,7 @@ const DEFERRED_SHOWCASE_TOKENS = JSON.stringify([
   instrumentSerif.variable,
   inter.variable,
 ]);
-const DEFERRED_FONT_HEAD_SCRIPT = `try{var h=location.hash,s=location.search,c=document.documentElement.classList;if(s.indexOf("work=")!==-1||(h.length>0&&h!=="#contact"&&h!=="#showcase")){${DEFERRED_ALL_TOKENS}.forEach(function(t){c.add(t);});}else if(h==="#contact"){${DEFERRED_CONTACT_TOKENS}.forEach(function(t){c.add(t);});}else if(h==="#showcase"){${DEFERRED_SHOWCASE_TOKENS}.forEach(function(t){c.add(t);});}}catch(e){}`;
+const DEFERRED_FONT_HEAD_SCRIPT = `try{var h=location.hash,c=document.documentElement.classList;if(h.length>0&&h!=="#contact"&&h!=="#showcase"){${DEFERRED_ALL_TOKENS}.forEach(function(t){c.add(t);});}else if(h==="#contact"){${DEFERRED_CONTACT_TOKENS}.forEach(function(t){c.add(t);});}else if(h==="#showcase"){${DEFERRED_SHOWCASE_TOKENS}.forEach(function(t){c.add(t);});}}catch(e){}`;
 
 const siteUrl = getSiteUrl();
 

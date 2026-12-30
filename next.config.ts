@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentFeedback: true,
-    inlineCss: true,
+    inlineCss: false,
     optimizePackageImports: ["lucide-react"],
     globalNotFound: true,
   },
