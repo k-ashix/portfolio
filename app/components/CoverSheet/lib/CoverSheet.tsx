@@ -11,14 +11,8 @@ import {
 } from "react";
 import type { ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
-import Lenis from "lenis";
-import gsap from "gsap";
-import {
-  AnimatePresence,
-  animate,
-  m,
-  useReducedMotion,
-} from "motion/react";
+import type Lenis from "lenis";
+import { AnimatePresence, animate, m, useReducedMotion } from "motion/react";
 import { PixelButton } from "@/app/components/Button";
 import { MediaFrame } from "@/app/components/MediaFrame";
 import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
@@ -206,13 +200,12 @@ export function CoverSheet({
     stop();
     setNavbarSuppressToken("cover-sheet", true);
 
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = 0;
-    }
     const rafId = window.requestAnimationFrame(() => {
       const scroller = scrollRef.current;
       if (scroller) {
-        scroller.scrollTop = 0;
+        if (scroller.scrollTop !== 0) {
+          scroller.scrollTop = 0;
+        }
         scroller.focus({ preventScroll: true });
       }
     });
@@ -230,33 +223,53 @@ export function CoverSheet({
     };
   }, [isOpen, stop, start]);
 
-  // Scoped Lenis smooth scrolling inside `.cover-sheet-scroll`.
+  // Scoped Lenis smooth scrolling inside `.cover-sheet-scroll`, loaded
+  // asynchronously after the initial open paint to avoid synchronous TBT.
   useEffect(() => {
     if (!isOpen || prefersReducedMotion) return;
     const wrapper = scrollRef.current;
     const content = contentRef.current;
     if (!wrapper || !content) return;
 
-    const lenis = new Lenis({
-      wrapper,
-      content,
-      autoRaf: false,
-      duration: 0.85,
-      easing: (t) => 1 - Math.pow(1 - t, 4),
-      wheelMultiplier: 0.9,
-      smoothWheel: true,
+    let disposed = false;
+    let gsapTick: ((time: number) => void) | null = null;
+    let gsapLib: typeof import("gsap").default | null = null;
+    let lenis: Lenis | null = null;
+
+    const rafId = window.requestAnimationFrame(() => {
+      if (disposed) return;
+
+      void Promise.all([import("lenis"), import("gsap")]).then(
+        ([{ default: LenisCtor }, { default: gsapModule }]) => {
+          if (disposed) return;
+
+          lenis = new LenisCtor({
+            wrapper,
+            content,
+            autoRaf: false,
+            duration: 0.85,
+            easing: (t) => 1 - Math.pow(1 - t, 4),
+            wheelMultiplier: 0.9,
+            smoothWheel: true,
+          });
+          lenisRef.current = lenis;
+
+          gsapLib = gsapModule;
+          gsapTick = (time: number) => {
+            lenis?.raf(time * 1000);
+          };
+          gsapLib.ticker.add(gsapTick, false, true);
+        }
+      );
     });
-    lenisRef.current = lenis;
-
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-
-    gsap.ticker.add(tick, false, true);
 
     return () => {
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      disposed = true;
+      window.cancelAnimationFrame(rafId);
+      if (gsapLib && gsapTick) {
+        gsapLib.ticker.remove(gsapTick);
+      }
+      lenis?.destroy();
       lenisRef.current = null;
     };
   }, [isOpen, prefersReducedMotion]);

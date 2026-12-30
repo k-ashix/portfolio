@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { onElementProximityOrIntent } from "@/app/lib/idle-preload";
 import {
   DEFAULT_DECODE_CONCURRENCY,
   DEFAULT_LOOKAHEAD_COUNT,
@@ -226,66 +227,119 @@ export function MediaSeam({
     let disposed = false;
     let ctx: gsap.Context | null = null;
     let refreshHandler: (() => void) | null = null;
+    let rafId: number | null = null;
+    let portalObserver: IntersectionObserver | null = null;
     const nestedImg = slot.querySelector("img");
 
-    Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
-      ([gsapModule, scrollTriggerModule]) => {
-        if (disposed) {
+    const attachSeam = (knownScroller?: HTMLElement | null) => {
+      Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
+        ([gsapModule, scrollTriggerModule]) => {
+          if (disposed) {
+            return;
+          }
+
+          const gsapLib = gsapModule.default;
+          const { ScrollTrigger } = scrollTriggerModule;
+          gsapLib.registerPlugin(ScrollTrigger);
+
+          const scroller =
+            knownScroller !== undefined
+              ? knownScroller
+              : findNearestScrollRoot(frame);
+
+          ctx = gsapLib.context(() => {
+            gsapLib.fromTo(
+              slot,
+              {
+                clipPath: REVEAL_FROM_CLIP,
+                opacity: REVEAL_FROM_OPACITY,
+                scale: REVEAL_FROM_SCALE,
+                y: REVEAL_FROM_Y,
+                force3D: true,
+              },
+              {
+                clipPath: REVEAL_TO_CLIP,
+                opacity: 1,
+                scale: 1,
+                y: 0,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: frame,
+                  scroller: scroller ?? undefined,
+                  start: REVEAL_START,
+                  end: REVEAL_END,
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                  onEnter: () => {
+                    scheduleLookaheadWarm(frame, DEFAULT_LOOKAHEAD_COUNT);
+                  },
+                },
+              }
+            );
+          }, frame);
+
+          // Natural-aspect images change height once loaded; refresh trigger geometry.
+          if (nestedImg && !nestedImg.complete) {
+            refreshHandler = () => {
+              if (!disposed) {
+                ScrollTrigger.refresh();
+              }
+            };
+            nestedImg.addEventListener("load", refreshHandler, { once: true });
+          }
+        }
+      );
+    };
+
+    const isInsideCoverSheet = Boolean(
+      frame.closest("[data-cover-sheet-portal]")
+    );
+    let cancelProximity: (() => void) | null = null;
+    if (isInsideCoverSheet) {
+      // Yield past CoverSheet's opening paint and only bind ScrollTrigger for
+      // story media visible/near `.cover-sheet-scroll`'s viewport.
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        if (disposed) return;
+
+        const portalScroller =
+          frame.closest<HTMLElement>(".cover-sheet-scroll") ??
+          findNearestScrollRoot(frame);
+
+        if (typeof IntersectionObserver === "undefined") {
+          attachSeam(portalScroller);
           return;
         }
 
-        const gsapLib = gsapModule.default;
-        const { ScrollTrigger } = scrollTriggerModule;
-        gsapLib.registerPlugin(ScrollTrigger);
-
-        const scroller = findNearestScrollRoot(frame);
-
-        ctx = gsapLib.context(() => {
-          gsapLib.fromTo(
-            slot,
-            {
-              clipPath: REVEAL_FROM_CLIP,
-              opacity: REVEAL_FROM_OPACITY,
-              scale: REVEAL_FROM_SCALE,
-              y: REVEAL_FROM_Y,
-              force3D: true,
-            },
-            {
-              clipPath: REVEAL_TO_CLIP,
-              opacity: 1,
-              scale: 1,
-              y: 0,
-              ease: "none",
-              force3D: true,
-              scrollTrigger: {
-                trigger: frame,
-                scroller: scroller ?? undefined,
-                start: REVEAL_START,
-                end: REVEAL_END,
-                scrub: true,
-                invalidateOnRefresh: true,
-                onEnter: () => {
-                  scheduleLookaheadWarm(frame, DEFAULT_LOOKAHEAD_COUNT);
-                },
-              },
+        portalObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries[0]?.isIntersecting) {
+              portalObserver?.disconnect();
+              portalObserver = null;
+              attachSeam(portalScroller);
             }
-          );
-        }, frame);
-
-        // Natural-aspect images change height once loaded; refresh trigger geometry.
-        if (nestedImg && !nestedImg.complete) {
-          refreshHandler = () => {
-            if (!disposed) {
-              ScrollTrigger.refresh();
-            }
-          };
-          nestedImg.addEventListener("load", refreshHandler, { once: true });
-        }
-      }
-    );
+          },
+          { root: portalScroller, rootMargin: "350px 0px" }
+        );
+        portalObserver.observe(frame);
+      });
+    } else {
+      cancelProximity = onElementProximityOrIntent(
+        frame,
+        "200px 0px",
+        () => attachSeam(),
+        { mode: "proximity" }
+      );
+    }
 
     return () => {
       disposed = true;
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      portalObserver?.disconnect();
+      cancelProximity?.();
       if (nestedImg && refreshHandler) {
         nestedImg.removeEventListener("load", refreshHandler);
       }
