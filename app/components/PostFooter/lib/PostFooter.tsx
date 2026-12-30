@@ -25,9 +25,14 @@ export function PostFooter({ label = "ASHIX", className }: PostFooterProps) {
   useEffect(() => {
     const anchor = anchorRef.current;
     if (!anchor || shouldMount) return;
-    return onElementProximityOrIntent(anchor, "600px 0px", () => {
-      setShouldMount(true);
-    });
+    return onElementProximityOrIntent(
+      anchor,
+      "800px 0px",
+      () => {
+        setShouldMount(true);
+      },
+      { mode: "proximity" }
+    );
   }, [shouldMount]);
 
   if (!shouldMount) {

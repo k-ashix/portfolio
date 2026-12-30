@@ -42,8 +42,9 @@ export function MeshSimulation({
     if (shouldLoadEngine) return;
     return onElementProximityOrIntent(
       canvasRef.current,
-      "50px 0px",
-      () => setShouldLoadEngine(true)
+      "250px 0px 40px 0px",
+      () => setShouldLoadEngine(true),
+      { mode: "proximity" }
     );
   }, [shouldLoadEngine]);
 

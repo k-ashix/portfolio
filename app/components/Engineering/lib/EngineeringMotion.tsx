@@ -182,7 +182,7 @@ export function EngineeringMotion({
 
     const cancelProximity = onElementProximityOrIntent(
       root,
-      "120px 0px",
+      "200px 0px",
       async () => {
         const [
           { default: gsapLib },
@@ -209,7 +209,8 @@ export function EngineeringMotion({
         };
         modulesRef.current = mods;
         mountReveals(mods);
-      }
+      },
+      { mode: "proximity" }
     );
 
     return () => {

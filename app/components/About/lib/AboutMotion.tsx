@@ -40,7 +40,7 @@ export function AboutMotion({
 
     const cancelProximity = onElementProximityOrIntent(
       root,
-      "120px 0px",
+      "350px 0px -8px 0px",
       async () => {
         const [
           { default: gsapLib },
@@ -162,7 +162,8 @@ export function AboutMotion({
             settleDuration: 0.48,
           });
         }, copyBlock);
-      }
+      },
+      { mode: "proximity" }
     );
 
     return () => {

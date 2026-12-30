@@ -83,8 +83,9 @@ export function SphereShowcase(props: SphereShowcaseProps) {
 
     const cancelProximity = onElementProximityOrIntent(
       shellRef.current,
-      "1500px 0px",
-      triggerLoad
+      "-16px 0px 250px 0px",
+      triggerLoad,
+      { mode: "proximity" }
     );
 
     return () => {

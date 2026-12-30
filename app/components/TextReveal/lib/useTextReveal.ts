@@ -79,7 +79,8 @@ function buildTimeline(
         "--r-h": "100%",
         scale: REVEAL_HEAT.scale,
         // Function-based: GSAP evaluates this once per unit.
-        rotation: () => gsapLib.utils.random(-REVEAL_HEAT.tilt, REVEAL_HEAT.tilt),
+        rotation: () =>
+          gsapLib.utils.random(-REVEAL_HEAT.tilt, REVEAL_HEAT.tilt),
         duration: REVEAL_HEAT.duration,
         ease: REVEAL_HEAT.ease,
         stagger,
@@ -300,9 +301,14 @@ export function useTextReveal({
     if (trigger === "on-mount") {
       void build();
     } else {
-      cancelProximity = onElementProximityOrIntent(root, "120px 0px", () => {
-        void build();
-      });
+      cancelProximity = onElementProximityOrIntent(
+        root,
+        "120px 0px -8px 0px",
+        () => {
+          void build();
+        },
+        { mode: "proximity" }
+      );
     }
 
     // Width changes invalidate the split (line breaks, char positions). Height
