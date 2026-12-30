@@ -12,15 +12,15 @@ Always-loaded entry point for `Portfolio`. Load **only** the sibling rule file m
 
 ## Context Router
 
-| Trigger                                                                                     | Read                                           |
-| :------------------------------------------------------------------------------------------ | :--------------------------------------------- |
-| Before any git / GitHub action (`add`, `stage`, `commit`, `branch`, `merge`, `PR`, `push`)  | [git.md](./git.md)                             |
-| Adding, editing, or importing `app/components/*`, RSC boundaries, hooks, or public APIs     | [architecture.md](./architecture.md)           |
-| Editing CSS, design tokens, layout, typography, focus states, textures, a11y, or scrollbars | [ui-design.md](./ui-design.md)                 |
-| Adding or tuning animations, `GSAP`, `Lenis`, `motion/react`, or WebGL render loops         | [motion.md](./motion.md)                       |
-| Starting, stopping, restarting dev/prod servers, ports, or production builds                | [build-and-servers.md](./build-and-servers.md) |
-| **Must read** before optimizing load speed, fonts, WebGL, textures, CLS, TBT, or Lighthouse | [performance.md](./performance.md)             |
-| Formatting comments or verifying before completion (`check`, `build`, docs sync)            | [verification.md](./verification.md)           |
+| Trigger                                                                                                        | Must Read                                      |
+| :------------------------------------------------------------------------------------------------------------- | :--------------------------------------------- |
+| **Must read** before any git / GitHub action (`add`, `stage`, `commit`, `branch`, `merge`, `PR`, `push`)       | [git.md](./git.md)                             |
+| **Must read** when adding, editing, or importing `app/components/*`, RSC boundaries, hooks, or public APIs     | [architecture.md](./architecture.md)           |
+| **Must read** when editing CSS, design tokens, layout, typography, focus states, textures, a11y, or scrollbars | [ui-design.md](./ui-design.md)                 |
+| **Must read** when adding or tuning animations, `GSAP`, `Lenis`, `motion/react`, or WebGL render loops         | [motion.md](./motion.md)                       |
+| **Must read** before starting, stopping, restarting dev/prod servers, ports, or production builds              | [build-and-servers.md](./build-and-servers.md) |
+| **Must read** before optimizing load speed, fonts, WebGL, textures, CLS, TBT, or Lighthouse                    | [performance.md](./performance.md)             |
+| **Must read** when formatting comments or verifying before completion (`check`, `build`, docs sync)            | [verification.md](./verification.md)           |
 
 ## Communication & Decision Gate
 
