@@ -1,6 +1,21 @@
 import localFont from "next/font/local";
 import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 
+// Preload only the Hero display face so initial HTML avoids preloading all weights.
+export const jostHero = localFont({
+  src: [
+    {
+      path: "../public/assets/fonts/jost/Jost-900-Black.woff2",
+      weight: "900",
+      style: "normal",
+    },
+  ],
+  variable: "--font-jost-hero",
+  display: "swap",
+  preload: true,
+  adjustFontFallback: "Arial",
+});
+
 export const jost = localFont({
   src: [
     {
@@ -18,25 +33,39 @@ export const jost = localFont({
       weight: "600",
       style: "normal",
     },
+  ],
+  variable: "--font-jost",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: "Arial",
+});
+
+export const jostBold = localFont({
+  src: [
     {
       path: "../public/assets/fonts/jost/Jost-700-Bold.woff2",
       weight: "700",
       style: "normal",
     },
+  ],
+  variable: "--font-jost-bold",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: "Arial",
+});
+
+export const jostHeavy = localFont({
+  src: [
     {
       path: "../public/assets/fonts/jost/Jost-800-Heavy.woff2",
       weight: "800",
       style: "normal",
     },
-    {
-      path: "../public/assets/fonts/jost/Jost-900-Black.woff2",
-      weight: "900",
-      style: "normal",
-    },
   ],
-  variable: "--font-jost",
+  variable: "--font-jost-heavy",
   display: "swap",
   preload: false,
+  adjustFontFallback: "Arial",
 });
 
 export const mdNichrome = localFont({
@@ -50,6 +79,7 @@ export const mdNichrome = localFont({
   variable: "--font-title-reveal",
   display: "swap",
   preload: false,
+  adjustFontFallback: "Arial",
 });
 
 export const inter = Inter({
@@ -57,6 +87,7 @@ export const inter = Inter({
   variable: "--font-inter",
   display: "swap",
   preload: false,
+  adjustFontFallback: true,
 });
 
 export const instrumentSerif = Instrument_Serif({
@@ -66,6 +97,7 @@ export const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
   display: "swap",
   preload: false,
+  adjustFontFallback: true,
 });
 
 export const jetbrainsMono = JetBrains_Mono({
@@ -74,12 +106,31 @@ export const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   display: "swap",
   preload: false,
+  adjustFontFallback: true,
 });
 
-export const fontVariables = [
+export const criticalHomeFontVariables = [
+  jostHero.variable,
   jost.variable,
+].join(" ");
+
+export const deferredHomeFontVariables = [
+  jostBold.variable,
+  jostHeavy.variable,
   mdNichrome.variable,
   inter.variable,
   instrumentSerif.variable,
   jetbrainsMono.variable,
+].join(" ");
+
+export const aboutImmediateFontVariables = [
+  jostBold.variable,
+  jostHeavy.variable,
+  inter.variable,
+  jetbrainsMono.variable,
+].join(" ");
+
+export const fontVariables = [
+  criticalHomeFontVariables,
+  deferredHomeFontVariables,
 ].join(" ");

@@ -1,7 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
-import { fontVariables } from "@/app/fonts";
+import {
+  criticalHomeFontVariables,
+  deferredHomeFontVariables,
+  instrumentSerif,
+  inter,
+} from "@/app/fonts";
 import { ThemeProvider, ThemeScript } from "@/app/context";
 import { LoaderScript } from "@/app/lib/loader-script";
 import { PageLoader } from "@/app/components/PageLoader";
@@ -9,6 +14,16 @@ import { Navbar } from "@/app/components/Navbar";
 import { SmoothScroll } from "@/app/components/ui/SmoothScroll";
 import { SITE_SEO, getSiteUrl } from "@/app/lib/site-seo";
 import "@/app/globals.css";
+
+const DEFERRED_ALL_TOKENS = JSON.stringify(
+  deferredHomeFontVariables.split(/\s+/).filter(Boolean)
+);
+const DEFERRED_CONTACT_TOKENS = JSON.stringify([instrumentSerif.variable]);
+const DEFERRED_SHOWCASE_TOKENS = JSON.stringify([
+  instrumentSerif.variable,
+  inter.variable,
+]);
+const DEFERRED_FONT_HEAD_SCRIPT = `try{var h=location.hash,s=location.search,c=document.documentElement.classList;if(s.indexOf("work=")!==-1||(h.length>0&&h!=="#contact"&&h!=="#showcase")){${DEFERRED_ALL_TOKENS}.forEach(function(t){c.add(t);});}else if(h==="#contact"){${DEFERRED_CONTACT_TOKENS}.forEach(function(t){c.add(t);});}else if(h==="#showcase"){${DEFERRED_SHOWCASE_TOKENS}.forEach(function(t){c.add(t);});}}catch(e){}`;
 
 const siteUrl = getSiteUrl();
 
@@ -68,13 +83,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-theme="dark"
-      className={`${fontVariables} h-full antialiased`}
+      className={`${criticalHomeFontVariables} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
         <meta name="color-scheme" content="dark light" />
         <ThemeScript defaultTheme="dark" />
         <LoaderScript />
+        <script
+          dangerouslySetInnerHTML={{ __html: DEFERRED_FONT_HEAD_SCRIPT }}
+        />
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider defaultTheme="dark">

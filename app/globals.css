@@ -268,6 +268,29 @@ body {
   font-family: var(--font-jost), sans-serif;
 }
 
+/* Route 900/700/800-weight headings to their split Jost faces while preserving exact appearance. */
+html .hero-name {
+  font-family: var(--font-jost-hero), var(--font-jost), sans-serif;
+}
+
+html .navbar-brand,
+html .about-headline-primary,
+html .about-since-year,
+html .engineering-project-tagline,
+html .engineering-grid-tagline {
+  font-family: var(--font-jost-bold, var(--font-jost)), sans-serif;
+}
+
+html .engineering-headline,
+html .engineering-project-title,
+html .engineering-grid-title {
+  font-family: var(--font-jost-heavy, var(--font-jost)), sans-serif;
+}
+
+.about-page .font-extrabold {
+  font-family: var(--font-jost-heavy, var(--font-jost)), sans-serif !important;
+}
+
 /* Light-Shade-only paper grain backdrop visible behind route sheet slide-ins
    (e.g., /about reload) without altering any animation or costing Dark Shade anything. */
 :root[data-theme="light"] body {
