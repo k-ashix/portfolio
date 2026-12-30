@@ -228,6 +228,7 @@ export function CapabilitiesGrid() {
                     alt=""
                     width={14}
                     height={14}
+                    loading="lazy"
                     draggable={false}
                     className={`about-stack-icon block h-3.5 w-3.5 shrink-0 select-none ${
                       item.invertOnDark ? "about-cap-mono-invert" : ""

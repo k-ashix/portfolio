@@ -6,7 +6,7 @@ import {
   ChevronsUpDownIcon,
   FolderGit2Icon,
 } from "lucide-react";
-import eduBabuIcon from "@/public/assets/projects/edu-babu.png";
+import eduBabuIcon from "@/assets/images/projects/edu-babu.webp";
 import windhawkIcon from "@/public/assets/projects/windhawk.png";
 import type { AboutInlineLink, AboutProjectEntry } from "./aboutPageData";
 import { ProjectLinks, ProjectPrimaryLink } from "./ProjectLinks";

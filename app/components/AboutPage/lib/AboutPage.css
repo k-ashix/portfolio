@@ -535,7 +535,6 @@
 
 .about-chip-dim {
   color: var(--theme-muted);
-  opacity: 0.48;
 }
 
 @media (hover: hover) and (pointer: fine) {
