@@ -55,14 +55,14 @@ export function LocalTimeStatus() {
 
   if (!snapshot) {
     return (
-      <span className="about-colophon-value tabular-nums">
+      <span className="about-colophon-value inline-block min-h-[1.35rem] whitespace-nowrap tabular-nums">
         &mdash; <span className="text-[var(--theme-muted)]">// IST</span>
       </span>
     );
   }
 
   return (
-    <span className="about-colophon-value tabular-nums">
+    <span className="about-colophon-value inline-block min-h-[1.35rem] whitespace-nowrap tabular-nums">
       {snapshot.time}{" "}
       <span className="text-[var(--theme-muted)]">// {snapshot.offset}</span>
     </span>
