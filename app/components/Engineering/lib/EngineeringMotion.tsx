@@ -33,6 +33,7 @@ export function EngineeringMotion({
 }: EngineeringMotionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const modulesRef = useRef<LoadedGsapModules | null>(null);
+  const prevViewModeRef = useRef<SwitchViewMode>(viewMode);
 
   // Re-binds both intro and project reveals whenever viewMode swaps between
   // SheetStack and EngineeringLayoutGrid, since introContent moves in/out of
@@ -44,12 +45,36 @@ export function EngineeringMotion({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let disposed = false;
-    let revealCtx: gsap.Context | null = null;
+    let revealContexts: gsap.Context[] = [];
     let splits: SplitTextType[] = [];
+    let projectObserver: IntersectionObserver | null = null;
+    const pendingTimers = new Set<number>();
+    let refreshRafId: number | null = null;
+
+    const yieldMacrotask = () =>
+      new Promise<void>((resolve) => {
+        const timerId = window.setTimeout(() => {
+          pendingTimers.delete(timerId);
+          resolve();
+        }, 0);
+        pendingTimers.add(timerId);
+      });
 
     const teardownReveals = () => {
-      revealCtx?.revert();
-      revealCtx = null;
+      projectObserver?.disconnect();
+      projectObserver = null;
+      if (refreshRafId !== null) {
+        window.cancelAnimationFrame(refreshRafId);
+        refreshRafId = null;
+      }
+      for (const timerId of pendingTimers) {
+        window.clearTimeout(timerId);
+      }
+      pendingTimers.clear();
+      for (const ctx of revealContexts) {
+        ctx.revert();
+      }
+      revealContexts = [];
       for (const s of splits) s.revert();
       splits = [];
     };
@@ -60,6 +85,7 @@ export function EngineeringMotion({
 
       teardownReveals();
 
+      const isGrid = viewMode === "grid";
       const copyBlock = root.querySelector<HTMLElement>(
         "[data-engineering-copy]"
       );
@@ -83,12 +109,51 @@ export function EngineeringMotion({
         }
       }
 
-      const projectGroups: { trigger: HTMLElement; targets: HTMLElement[] }[] =
-        [];
+      // Refresh ScrollTrigger only when toggling between grid and sheet (never
+      // synchronously during initial scroll-proximity mount, which jitters scrolling).
+      const didToggleMode = prevViewModeRef.current !== viewMode;
+      prevViewModeRef.current = viewMode;
+      if (didToggleMode) {
+        refreshRafId = window.requestAnimationFrame(() => {
+          refreshRafId = null;
+          if (!disposed) {
+            ScrollTrigger.refresh();
+          }
+        });
+      }
+
+      if (copyBlock && introTargets.length > 0) {
+        const introCtx = gsapLib.context(() => {
+          const introTrigger =
+            copyBlock.closest<HTMLElement>("[data-sheet-slot]") ?? copyBlock;
+          buildSplitColorWave({
+            trigger: introTrigger,
+            targets: introTargets,
+            start: "top 65%",
+            end: "top 10%",
+            scrub: true,
+            stagger: 0.08,
+            heatDuration: 0.28,
+            settleDuration: 0.34,
+            invalidateOnRefresh: true,
+          });
+        }, copyBlock);
+        revealContexts.push(introCtx);
+      }
+
       const projectCopies = Array.from(
         root.querySelectorAll<HTMLElement>("[data-engineering-project-copy]")
       );
-      for (const projectCopy of projectCopies) {
+      if (projectCopies.length === 0) return;
+
+      const mountedProjects = new Set<HTMLElement>();
+      const queue: HTMLElement[] = [];
+      let draining = false;
+
+      const bindProjectCopy = (projectCopy: HTMLElement) => {
+        if (disposed || mountedProjects.has(projectCopy)) return;
+        mountedProjects.add(projectCopy);
+
         const revealEls = Array.from(
           projectCopy.querySelectorAll<HTMLElement>(
             "[data-engineering-project-reveal]"
@@ -122,44 +187,15 @@ export function EngineeringMotion({
             }
           }
         }
-        if (targets.length > 0) {
-          projectGroups.push({ trigger: projectCopy, targets });
-        }
-      }
 
-      if (introTargets.length === 0 && projectGroups.length === 0) {
-        teardownReveals();
-        return;
-      }
+        if (targets.length === 0) return;
 
-      // Refresh layout measurements before creating triggers so switching
-      // heights never snaps the first grid card or downstream SphereShowcase.
-      ScrollTrigger.refresh();
-
-      const isGrid = viewMode === "grid";
-      revealCtx = gsapLib.context(() => {
-        if (copyBlock && introTargets.length > 0) {
-          const introTrigger =
-            copyBlock.closest<HTMLElement>("[data-sheet-slot]") ?? copyBlock;
-          buildSplitColorWave({
-            trigger: introTrigger,
-            targets: introTargets,
-            start: "top 65%",
-            end: "top 10%",
-            scrub: true,
-            stagger: 0.08,
-            heatDuration: 0.28,
-            settleDuration: 0.34,
-            invalidateOnRefresh: true,
-          });
-        }
-        for (const group of projectGroups) {
-          const projectTrigger =
-            group.trigger.closest<HTMLElement>("[data-sheet-slot]") ??
-            group.trigger;
+        const projectTrigger =
+          projectCopy.closest<HTMLElement>("[data-sheet-slot]") ?? projectCopy;
+        const projectCtx = gsapLib.context(() => {
           buildSplitColorWave({
             trigger: projectTrigger,
-            targets: group.targets,
+            targets,
             start: isGrid ? "top 82%" : "top 65%",
             end: isGrid ? "top 28%" : "top 10%",
             scrub: true,
@@ -168,8 +204,51 @@ export function EngineeringMotion({
             settleDuration: 0.34,
             invalidateOnRefresh: true,
           });
+        }, projectCopy);
+        revealContexts.push(projectCtx);
+      };
+
+      const drainQueue = async () => {
+        if (draining) return;
+        draining = true;
+        while (queue.length > 0 && !disposed) {
+          const next = queue.shift()!;
+          bindProjectCopy(next);
+          if (queue.length > 0 && !disposed) {
+            await yieldMacrotask();
+          }
         }
-      }, root);
+        draining = false;
+      };
+
+      if (typeof IntersectionObserver === "undefined") {
+        queue.push(...projectCopies);
+        void drainQueue();
+        return;
+      }
+
+      projectObserver = new IntersectionObserver(
+        (entries) => {
+          let enqueued = false;
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const target = entry.target as HTMLElement;
+            projectObserver?.unobserve(target);
+            if (!mountedProjects.has(target)) {
+              queue.push(target);
+              enqueued = true;
+            }
+          }
+          if (enqueued) {
+            void drainQueue();
+          }
+        },
+        { rootMargin: "350px 0px" }
+      );
+
+      for (const projectCopy of projectCopies) {
+        projectObserver.observe(projectCopy);
+      }
     };
 
     if (modulesRef.current) {

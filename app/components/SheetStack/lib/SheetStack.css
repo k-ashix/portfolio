@@ -65,11 +65,7 @@
 
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .sheet-stack-content {
-    will-change: transform, opacity;
-  }
-
-  .sheet-stack-scrim {
-    will-change: opacity;
+    backface-visibility: hidden;
   }
 }
 

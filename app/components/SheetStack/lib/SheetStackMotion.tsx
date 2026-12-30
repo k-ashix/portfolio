@@ -92,42 +92,35 @@ export function SheetStackMotion({
                 const nextSlot = slots[i + 1];
                 if (!currentContent || !nextSlot) continue;
 
-                gsapLib.fromTo(
-                  currentContent,
-                  {
-                    y: 0,
-                    opacity: 1,
+                // Single timeline per slot cuts ScrollTrigger instances in half.
+                const tl = gsapLib.timeline({
+                  scrollTrigger: {
+                    trigger: nextSlot,
+                    start: "top bottom",
+                    end: "top top",
+                    scrub,
+                    invalidateOnRefresh: true,
                   },
+                });
+
+                tl.fromTo(
+                  currentContent,
+                  { y: 0, opacity: 1 },
                   {
                     y: -driftPx,
                     opacity: dimOpacity,
                     ease: "none",
                     force3D: true,
-                    scrollTrigger: {
-                      trigger: nextSlot,
-                      start: "top bottom",
-                      end: "top top",
-                      scrub,
-                      invalidateOnRefresh: true,
-                    },
-                  }
+                  },
+                  0
                 );
 
                 if (currentScrim) {
-                  gsapLib.fromTo(
+                  tl.fromTo(
                     currentScrim,
                     { opacity: 0 },
-                    {
-                      opacity: 1,
-                      ease: "none",
-                      scrollTrigger: {
-                        trigger: nextSlot,
-                        start: "top bottom",
-                        end: "top top",
-                        scrub,
-                        invalidateOnRefresh: true,
-                      },
-                    }
+                    { opacity: 1, ease: "none" },
+                    0
                   );
                 }
               }
