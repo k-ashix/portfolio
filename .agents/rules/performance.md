@@ -32,4 +32,19 @@ Consult **before** optimizing load speed, fonts, WebGL, textures, CLS, TBT, or r
 
 - Run `node scripts/lighthouse-baseline.mjs --runs 3` against a **clean production build** on port `3001` (per [build-and-servers.md](./build-and-servers.md)) across `/`, `/about`, `/work`, `/showcase`, `/contact`, and `/work/<slug>` on Desktop and Mobile.
 - Target **100/100/100/100** and Good Core Web Vitals (`LCP ≤ 2.5s`, `INP ≤ 200ms`, `CLS ≤ 0.1`). Record `environment.benchmarkIndex` alongside every run so host CPU dips are never mistaken for code regressions.
-- Keep `scripts/lighthouse-baseline.mjs` tracked in git and `/.lighthouse/` ignored in `.gitignore`. Re-verify in live Dark/Light Shades and `prefers-reduced-motion: reduce`.
+- Keep `scripts/lighthouse-baseline.mjs` tracked in git and `/.lighthouse/` ignored in `.gitignore`. Re-verify in live Dark/Light Shades and `prefers-reduced-motion: reduce`. Running `node scripts/lighthouse-baseline.mjs` on port `3001` is pre-approved.
+
+## Performance Skill Routing
+
+Load **only** the skills whose domain matches the active task—never load all blindly. All skills below are pre-approved:
+
+| When                                                                          | Skill(s)                    |
+| :---------------------------------------------------------------------------- | :-------------------------- |
+| Load speed, bundles, TBT, WebGL, re-renders, or Lighthouse regression hunting | `/performance-optimization` |
+| Slow Largest Contentful Paint (LCP) or Core Web Vitals diagnosis              | `/debug-optimize-lcp`       |
+| Layout shift (CLS), jumping controls, or font/image reservation fixes         | `/fix-layout-shift`         |
+| Frame drops, jank, composite-only properties, or GPU layer budget             | `/animation-performance`    |
+| Auditing motion across routes for optimization plans (read-only)              | `/improve-animations`       |
+| Browser-level Lighthouse / DevTools trace checks                              | `/chrome-devtools`          |
+| Browser extension work (only if applicable)                                   | `/chrome-extensions`        |
+| Unsure which skill, workflow, or polish trade-off fits best                   | `/ask-matt`, `/ask-emil`    |
