@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  startTransition,
   useEffect,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
 } from "react";
+import { scheduleBackgroundTask } from "@/app/lib/idle-preload";
 
 const MONTHS = [
   "Jan",
@@ -71,6 +73,7 @@ export function GitHubContributions({ username }: { username: string }) {
 
   useEffect(() => {
     const controller = new AbortController();
+    let active = true;
 
     async function load() {
       try {
@@ -78,27 +81,40 @@ export function GitHubContributions({ username }: { username: string }) {
           `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`,
           { signal: controller.signal }
         );
-        if (!res.ok) return;
+        if (!res.ok || !active) return;
         const json = (await res.json()) as ContributionsPayload;
         if (
           !Array.isArray(json.contributions) ||
-          json.contributions.length === 0
+          json.contributions.length === 0 ||
+          !active
         ) {
           return;
         }
-        setDays(json.contributions);
+        const nextDays = json.contributions;
         const total =
           typeof json.total?.lastYear === "number"
             ? json.total.lastYear
-            : json.contributions.reduce((sum, day) => sum + day.count, 0);
-        setTotalCount(total);
+            : nextDays.reduce((sum, day) => sum + day.count, 0);
+        startTransition(() => {
+          setDays(nextDays);
+          setTotalCount(total);
+        });
       } catch {
         // Offline or aborted: keep neutral placeholder grid silently.
       }
     }
 
-    load();
-    return () => controller.abort();
+    const cancelScheduledLoad = scheduleBackgroundTask(() => {
+      if (active) {
+        void load();
+      }
+    }, 400);
+
+    return () => {
+      active = false;
+      cancelScheduledLoad();
+      controller.abort();
+    };
   }, [username]);
 
   const { columns, rangeLabel } = useMemo(() => {

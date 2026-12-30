@@ -201,8 +201,13 @@
 .about-heatmap-months {
   display: grid;
   gap: 3px;
+  min-height: 1.125rem;
   overflow: hidden;
   grid-template-columns: repeat(var(--hm-cols, 53), minmax(0, 1fr));
+}
+
+.about-heatmap-summary {
+  contain: layout;
 }
 
 @media (max-width: 639px) {
