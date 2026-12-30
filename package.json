@@ -16,9 +16,9 @@
     "start": "npm run build && next start",
     "test": "node --test app/components/*/tests/*",
     "lint": "eslint",
-    "lint:boundaries": "depcruise app",
+    "lint:boundaries": "npx --no-install depcruise app",
     "lint:scrollbar": "node scripts/check-no-scrollbar.mjs",
-    "check": "tsc --noEmit && npm run lint && npm run lint:boundaries && npm run lint:scrollbar",
+    "check": "next typegen && tsc --noEmit && npm run lint && npm run lint:boundaries && npm run lint:scrollbar",
     "prepare": "husky"
   },
   "dependencies": {
