@@ -10,8 +10,8 @@ Consult **before** optimizing load speed, fonts, WebGL, textures, CLS, TBT, or r
 
 ## Critical Path, Fonts & Routing
 
-- **Single font preload**: Keep `preload: true` exclusively on `jostHero` (`Jost-900-Black.woff2`). Scope deferred Google/local font tokens via `DeferredFonts.tsx` and synchronous `<head>` `DEFERRED_FONT_HEAD_SCRIPT` (`app/layout.tsx`) so `#hash` and `?work=` arrivals avoid swap CLS. Keep `adjustFontFallback` enabled.
-- **Inlined CSS & isolated 404**: Keep `experimental.inlineCss: true` in `next.config.ts` (verify `0` blocking CSS chunks after Next.js upgrades). Keep `app/not-found.tsx` behind client boundary `app/_not-found-client.tsx` (`dynamic(..., { ssr: false })`) so `NotFound.css` never leaks onto `/`.
+- **Single font preload**: Keep `preload: true` exclusively on `jostHero` (`Jost-900-Black.woff2`). Scope deferred Google/local font tokens via `DeferredFonts.tsx` and synchronous `<head>` `DEFERRED_FONT_HEAD_SCRIPT` (`app/layout.tsx`) so `#hash` arrivals avoid swap CLS. Never auto-trigger deferred below-fold fonts via short timers (`< 5s`) that fire inside Slow 4G mobile Lighthouse traces. Keep `adjustFontFallback` enabled.
+- **External cacheable CSS & isolated 404**: Keep `experimental.inlineCss: false` in `next.config.ts` (Next.js `16.4.6` with `cacheComponents` duplicated inlined CSS 3× in initial HTML: `475.5 KiB` raw / `86.5 KiB` gzip vs `88.7 KiB` raw / `17.5 KiB` gzip HTML with external CSS). Re-test `inlineCss: true` only after Next.js upgrades. Keep `app/not-found.tsx` behind client boundary `app/_not-found-client.tsx` (`dynamic(..., { ssr: false })`) so `NotFound.css` never leaks onto `/`.
 - **Single LCP priority**: Apply `preload` + `fetchPriority="high"` solely to each route's single above-the-fold LCP `<Image>`, and `loading="lazy"` on below-fold images and stack icons. Use `≤ 5 KiB` lossless `.webp` for monochrome luminance-mask icons.
 
 ## Scheduling, Proximity & Layout Stability
@@ -32,6 +32,7 @@ Consult **before** optimizing load speed, fonts, WebGL, textures, CLS, TBT, or r
 
 - Run `node scripts/lighthouse-baseline.mjs --runs 3` against a **clean production build** on port `3001` (per [build-and-servers.md](./build-and-servers.md)) across `/`, `/about`, `/work`, `/showcase`, `/contact`, and `/work/<slug>` on Desktop and Mobile.
 - Target **100/100/100/100** and Good Core Web Vitals (`LCP ≤ 2.5s`, `INP ≤ 200ms`, `CLS ≤ 0.1`). Record `environment.benchmarkIndex` alongside every run so host CPU dips are never mistaken for code regressions.
+- **Never fake, cherry-pick, or hide metrics**: Report raw individual run ranges (min/median/max) whenever any run scores `< 100` or `n/a`, keep `.lighthouse/performance-score.md` strictly append-only (never delete or overwrite earlier passes), explicitly disclose untested routes and redirect warnings, and never claim "all routes 100/100" unless every tested run genuinely achieved `100`.
 - Keep `scripts/lighthouse-baseline.mjs` tracked in git and `/.lighthouse/` ignored in `.gitignore`. Re-verify in live Dark/Light Shades and `prefers-reduced-motion: reduce`. Running `node scripts/lighthouse-baseline.mjs` on port `3001` is pre-approved.
 
 ## Performance Skill Routing

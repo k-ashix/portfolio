@@ -1,12 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { resolveBaseUrl, stripOrigin } from "./resolve-base-url.mjs";
 
 // --- CLI OPTIONS ---
 
 function parseArgs(argv) {
   const options = {
-    url: "http://localhost:3001/",
+    url: "",
     outDir: path.join(process.cwd(), ".lighthouse"),
     runs: 1,
     presets: ["desktop", "mobile"],
@@ -14,6 +15,10 @@ function parseArgs(argv) {
     headless: true,
     minPerf: null,
     maxLcpMs: null,
+    label: "",
+    note: "",
+    scorecardPath: "",
+    reportSuffix: "",
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -45,9 +50,26 @@ function parseArgs(argv) {
     } else if (arg === "--max-lcp" && next) {
       options.maxLcpMs = Number.parseFloat(next);
       i += 1;
+    } else if (arg === "--label" && next) {
+      options.label = next;
+      i += 1;
+    } else if (arg === "--note" && next) {
+      options.note = next;
+      i += 1;
+    } else if (arg === "--scorecard" && next) {
+      options.scorecardPath = path.resolve(next);
+      i += 1;
+    } else if (arg === "--slug" && next) {
+      options.reportSuffix = next.replace(/[^a-zA-Z0-9_-]/g, "-");
+      i += 1;
     }
   }
 
+  if (!options.url) {
+    options.url = `${resolveBaseUrl("")}/`;
+  } else {
+    options.url = resolveBaseUrl(options.url);
+  }
   return options;
 }
 
@@ -56,8 +78,9 @@ function parseArgs(argv) {
 // --- LIGHTHOUSE RUNNER ---
 
 function runLighthouse(options, preset, runIndex) {
+  const prefix = options.reportSuffix ? `${options.reportSuffix}-` : "";
   const suffix = options.runs > 1 ? `-run${runIndex}` : "";
-  const outPath = path.join(options.outDir, `${preset}${suffix}.json`);
+  const outPath = path.join(options.outDir, `${prefix}${preset}${suffix}.json`);
 
   const chromeFlags = [
     ...(options.headless ? ["--headless=new", "--disable-gpu-sandbox"] : []),
@@ -211,7 +234,7 @@ function summarizeReport(preset, report) {
   const images = networkItems
     .filter((req) => req.resourceType === "Image")
     .map((req) => ({
-      url: req.url.replace(/^http:\/\/[^/]+/, ""),
+      url: stripOrigin(req.url),
       transferSize: req.transferSize ?? 0,
       mimeType: req.mimeType ?? "",
       durationMs: Math.round(
@@ -248,17 +271,85 @@ function summarizeReport(preset, report) {
 
   const unusedJs =
     audits["unused-javascript"]?.details?.items?.slice(0, 6).map((item) => ({
-      url: item.url.replace(/^http:\/\/[^/]+/, ""),
+      url: stripOrigin(item.url),
       totalBytes: item.totalBytes ?? 0,
       wastedBytes: item.wastedBytes ?? 0,
     })) ?? [];
+
+  const totalByteWeight = audits["total-byte-weight"]?.numericValue ?? null;
+  const unusedJsKiB = Math.round(
+    (audits["unused-javascript"]?.details?.items ?? []).reduce(
+      (sum, item) => sum + (item.wastedBytes ?? 0),
+      0
+    ) / 1024
+  );
+  const unusedCssKiB = Math.round(
+    (audits["unused-css-rules"]?.details?.items ?? []).reduce(
+      (sum, item) => sum + (item.wastedBytes ?? 0),
+      0
+    ) / 1024
+  );
+  const fontCount = fonts.length;
+  const fontKiB = Math.round(
+    fonts.reduce((sum, f) => sum + (f.transferSize ?? 0), 0) / 1024
+  );
+  const lcpDelayItem = lcpSubparts.find((part) =>
+    /render delay/i.test(part.label ?? part.subpart ?? "")
+  );
+  const lcpRenderDelayMs =
+    typeof lcpDelayItem?.duration === "number"
+      ? Math.round(lcpDelayItem.duration)
+      : null;
+  const finalUrl = stripOrigin(
+    report.finalDisplayedUrl ?? report.finalUrl ?? ""
+  );
 
   const forcedReflows = audits["forced-reflow-insight"]?.details?.items ?? [];
   const clsCulprits = audits["cls-culprits-insight"]?.details?.items ?? [];
   const bfcache = audits["bf-cache"]?.details?.items ?? [];
 
+  const failingCategoryAudits = (categoryKey) =>
+    (cats[categoryKey]?.auditRefs ?? [])
+      .map((ref) => ({
+        id: ref.id,
+        weight: ref.weight ?? 0,
+        audit: audits[ref.id],
+      }))
+      .filter(
+        (entry) =>
+          entry.audit &&
+          entry.audit.score !== null &&
+          entry.audit.score < 1 &&
+          entry.audit.scoreDisplayMode !== "notApplicable" &&
+          entry.audit.scoreDisplayMode !== "informative" &&
+          entry.audit.scoreDisplayMode !== "manual"
+      )
+      .sort(
+        (a, b) =>
+          b.weight - a.weight || (a.audit.score ?? 1) - (b.audit.score ?? 1)
+      )
+      .map(({ id, weight, audit }) => ({
+        id,
+        title: audit.title,
+        score: Math.round((audit.score ?? 0) * 100),
+        weight,
+        displayValue: audit.displayValue ?? "",
+      }));
+
+  const failingA11yAudits = failingCategoryAudits("accessibility");
+  const failingBpAudits = failingCategoryAudits("best-practices");
+  const failingSeoAudits = failingCategoryAudits("seo");
+
   return {
     preset,
+    finalUrl: finalUrl || "/",
+    benchmarkIndex: report.environment?.benchmarkIndex ?? null,
+    totalByteWeight,
+    unusedJsKiB,
+    unusedCssKiB,
+    fontCount,
+    fontKiB,
+    lcpRenderDelayMs,
     scores,
     metrics,
     lcpElement,
@@ -266,6 +357,9 @@ function summarizeReport(preset, report) {
     fonts,
     images,
     failingPerfAudits,
+    failingA11yAudits,
+    failingBpAudits,
+    failingSeoAudits,
     renderBlocking,
     unusedJs,
     forcedReflows,
@@ -281,7 +375,7 @@ function printSummary(summary) {
     `Scores: Perf ${summary.scores.performance} | A11y ${summary.scores.accessibility} | BP ${summary.scores.bestPractices} | SEO ${summary.scores.seo}`
   );
   console.log(
-    `Metrics: FCP ${fmtMs(summary.metrics.fcpMs)} | LCP ${fmtMs(summary.metrics.lcpMs)} | TBT ${fmtMs(summary.metrics.tbtMs)} | CLS ${summary.metrics.cls?.toFixed(4) ?? "n/a"} | SI ${fmtMs(summary.metrics.siMs)} | TTFB ${fmtMs(summary.metrics.ttfbMs)}`
+    `Metrics: FCP ${fmtMs(summary.metrics.fcpMs)} | LCP ${fmtMs(summary.metrics.lcpMs)} | TBT ${fmtMs(summary.metrics.tbtMs)} | CLS ${summary.metrics.cls?.toFixed(4) ?? "n/a"} | SI ${fmtMs(summary.metrics.siMs)} | TTFB ${fmtMs(summary.metrics.ttfbMs)} | Bench ${summary.benchmarkIndex != null ? Math.round(summary.benchmarkIndex) : "n/a"}`
   );
   if (summary.lcpElement) {
     console.log(`LCP Element: ${summary.lcpElement}`);
@@ -320,6 +414,20 @@ function printSummary(summary) {
       );
     }
   }
+  for (const [label, list] of [
+    ["A11y", summary.failingA11yAudits],
+    ["BP", summary.failingBpAudits],
+    ["SEO", summary.failingSeoAudits],
+  ]) {
+    if (list && list.length > 0) {
+      console.log(`Failing ${label} Audits:`);
+      for (const audit of list) {
+        console.log(
+          `  - ${audit.id} (${audit.score}, w=${audit.weight}): ${audit.title}${audit.displayValue ? ` — ${audit.displayValue}` : ""}`
+        );
+      }
+    }
+  }
   if (summary.warnings.length > 0) {
     console.log("Run Warnings:", summary.warnings.join(" | "));
   }
@@ -348,14 +456,53 @@ for (const preset of options.presets) {
   }
 
   const medianPerf = median(runs.map((r) => r.summary.scores.performance ?? 0));
+  const medianA11y = median(
+    runs.map((r) => r.summary.scores.accessibility ?? 0)
+  );
+  const medianBp = median(runs.map((r) => r.summary.scores.bestPractices ?? 0));
+  const medianSeo = median(runs.map((r) => r.summary.scores.seo ?? 0));
+  const medianFcp = median(runs.map((r) => r.summary.metrics.fcpMs ?? 0));
   const medianLcp = median(runs.map((r) => r.summary.metrics.lcpMs ?? 0));
+  const medianTbt = median(runs.map((r) => r.summary.metrics.tbtMs ?? 0));
+  const medianCls = median(runs.map((r) => r.summary.metrics.cls ?? 0));
+  const medianSi = median(runs.map((r) => r.summary.metrics.siMs ?? 0));
+  const medianTtfb = median(runs.map((r) => r.summary.metrics.ttfbMs ?? 0));
+  const medianBench = median(runs.map((r) => r.summary.benchmarkIndex ?? 0));
+  const rep = runs[Math.floor(runs.length / 2)].summary;
   allSummaries.push({
+    url: options.url,
+    finalUrl: rep.finalUrl,
+    label: options.label || options.reportSuffix || options.url,
     preset,
     runs: runs.length,
     medianPerformance: medianPerf,
+    minPerformance: Math.min(
+      ...runs.map((r) => r.summary.scores.performance ?? 0)
+    ),
+    maxPerformance: Math.max(
+      ...runs.map((r) => r.summary.scores.performance ?? 0)
+    ),
+    medianAccessibility: medianA11y,
+    medianBestPractices: medianBp,
+    medianSeo: medianSeo,
+    medianFcpMs: Math.round(medianFcp),
     medianLcpMs: Math.round(medianLcp),
+    medianTbtMs: Math.round(medianTbt),
+    medianCls: Number(medianCls.toFixed(4)),
+    medianSiMs: Math.round(medianSi),
+    medianTtfbMs: Math.round(medianTtfb),
+    totalKiB:
+      typeof rep.totalByteWeight === "number"
+        ? Math.round(rep.totalByteWeight / 1024)
+        : null,
+    unusedJsKiB: rep.unusedJsKiB,
+    unusedCssKiB: rep.unusedCssKiB,
+    fontsSummary: `${rep.fontCount}/${rep.fontKiB}K`,
+    lcpRenderDelayMs: rep.lcpRenderDelayMs,
+    hasWarnings: runs.some((r) => (r.summary.warnings?.length ?? 0) > 0),
+    medianBenchmarkIndex: Math.round(medianBench),
     reportPaths: runs.map((r) => r.outPath),
-    representative: runs[Math.floor(runs.length / 2)].summary,
+    representative: rep,
   });
 
   if (options.minPerf !== null && medianPerf < options.minPerf) {
@@ -372,9 +519,41 @@ for (const preset of options.presets) {
   }
 }
 
-const summaryPath = path.join(options.outDir, "summary.json");
+const summaryName = options.reportSuffix
+  ? `summary-${options.reportSuffix}.json`
+  : "summary.json";
+const summaryPath = path.join(options.outDir, summaryName);
 fs.writeFileSync(summaryPath, JSON.stringify(allSummaries, null, 2));
 console.log(`\nSaved summary to ${summaryPath}`);
+
+if (options.scorecardPath) {
+  const exists = fs.existsSync(options.scorecardPath);
+  const lines = [];
+  if (!exists) {
+    lines.push(
+      "# Performance Scorecard (Append-Only A/B Log)",
+      "",
+      "| Phase / Change | Route | Preset | Runs | Perf | A11y | BP | SEO | FCP | LCP | TBT | CLS | SI | TTFB | Bench | Why / Notes |",
+      "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |"
+    );
+  }
+  const routeLabel = stripOrigin(options.url) || "/";
+  const phaseLabel = options.label || "Run";
+  const noteText = (options.note || "-").replaceAll("|", "\\|");
+  for (const s of allSummaries) {
+    const perfRange =
+      s.minPerformance !== s.maxPerformance
+        ? `${s.medianPerformance} (${s.minPerformance}-${s.maxPerformance})`
+        : `${s.medianPerformance}`;
+    const extras = `Final:\`${s.finalUrl}\` Bytes:${s.totalKiB ?? "n/a"}K UnusedJS:${s.unusedJsKiB}K UnusedCSS:${s.unusedCssKiB}K Fonts:${s.fontsSummary} LcpDelay:${s.lcpRenderDelayMs ?? "n/a"}ms${s.hasWarnings ? " WARN" : ""}`;
+    lines.push(
+      `| ${phaseLabel} | \`${routeLabel}\` | ${s.preset} | ${s.runs} | ${perfRange} | ${s.medianAccessibility} | ${s.medianBestPractices} | ${s.medianSeo} | ${s.medianFcpMs} ms | ${s.medianLcpMs} ms | ${s.medianTbtMs} ms | ${s.medianCls.toFixed(4)} | ${s.medianSiMs} ms | ${s.medianTtfbMs} ms | ${s.medianBenchmarkIndex} | ${extras} — ${noteText} |`
+    );
+  }
+  fs.mkdirSync(path.dirname(options.scorecardPath), { recursive: true });
+  fs.appendFileSync(options.scorecardPath, `${lines.join("\n")}\n`);
+  console.log(`Appended scorecard rows to ${options.scorecardPath}`);
+}
 
 if (failedBudget) {
   process.exit(1);

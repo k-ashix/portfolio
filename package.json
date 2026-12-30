@@ -18,6 +18,8 @@
     "lint": "eslint",
     "lint:boundaries": "npx --no-install depcruise app",
     "lint:scrollbar": "node scripts/check-no-scrollbar.mjs",
+    "perf:aio": "node scripts/aio-check.mjs",
+    "perf:verify": "node scripts/verify-performance.mjs",
     "check": "next typegen && tsc --noEmit && npm run lint && npm run lint:boundaries && npm run lint:scrollbar",
     "prepare": "husky"
   },
