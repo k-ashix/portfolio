@@ -93,20 +93,33 @@ function ensureObserver(): IntersectionObserver | null {
   if (observer) return observer;
   observer = new IntersectionObserver(
     (entries) => {
+      const leaving: Entry[] = [];
+      let hasVisibleChange = false;
+
       for (const entry of entries) {
         const record = registry.get(entry.target);
         if (!record) continue;
         const wasVisible = record.visible;
         record.visible = entry.isIntersecting;
+        if (record.visible || wasVisible) {
+          hasVisibleChange = true;
+        }
         // One last frame on the way out: a fast scroll would otherwise leave
         // words frozen mid-blur, and an invisible task is never painted again.
         if (wasVisible && !record.visible) {
-          const viewport = window.innerHeight || 1;
-          record.task.measure(viewport);
-          record.task.paint(viewport);
+          leaving.push(record);
         }
       }
-      requestFlush();
+
+      if (leaving.length > 0) {
+        const viewport = window.innerHeight || 1;
+        for (const record of leaving) record.task.measure(viewport);
+        for (const record of leaving) record.task.paint(viewport);
+      }
+
+      if (hasVisibleChange) {
+        requestFlush();
+      }
     },
     { rootMargin: REACH_MARGIN }
   );
@@ -115,15 +128,19 @@ function ensureObserver(): IntersectionObserver | null {
 
 /**
  * Register an element whose task should run on scroll while it is near the
- * viewport. Returns an unsubscribe function.
+ * viewport. Starts `visible: false` when IntersectionObserver is available so
+ * offscreen instances (e.g. inside CoverSheet) stay cold until observed.
  */
 export function registerLiquidTask(el: Element, task: LiquidTask): () => void {
-  registry.set(el, { task, visible: true });
+  const io = ensureObserver();
+  registry.set(el, { task, visible: io === null });
 
   bind();
-  const io = ensureObserver();
-  io?.observe(el);
-  requestFlush();
+  if (io) {
+    io.observe(el);
+  } else {
+    requestFlush();
+  }
 
   return () => {
     registry.delete(el);
