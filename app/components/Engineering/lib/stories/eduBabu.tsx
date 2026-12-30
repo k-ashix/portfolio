@@ -1,16 +1,13 @@
-import dartIcon from "@/assets/images/stack-icons/icons/color/dart.svg";
-import flutterIcon from "@/assets/images/stack-icons/icons/color/flutter.svg";
-import huggingfaceIcon from "@/assets/images/stack-icons/icons/color/huggingface.svg";
-import sqliteIcon from "@/assets/images/stack-icons/icons/color/sqlite.svg";
+import dartIcon from "@/public/assets/stack-icons/icons/color/dart.svg";
+import flutterIcon from "@/public/assets/stack-icons/icons/color/flutter.svg";
+import huggingfaceIcon from "@/public/assets/stack-icons/icons/color/huggingface.svg";
+import sqliteIcon from "@/public/assets/stack-icons/icons/color/sqlite.svg";
 import type { CoverSheetSection } from "@/app/components/CoverSheet";
 import { LiquidText } from "@/app/components/LiquidText";
 import { MediaFrame } from "@/app/components/MediaFrame";
 import { DEFAULT_WORK_CONTACT_LINKS, WORK_LINKS } from "../workLinks";
 import { StoryLoadingCircle } from "./StoryLoadingCircle";
-import {
-  StoryStackIcons,
-  type StoryStackItem,
-} from "./StoryStackIcons";
+import { StoryStackIcons, type StoryStackItem } from "./StoryStackIcons";
 import {
   STORY_CONTAINER_CLASS,
   StoryBulletList,
@@ -237,7 +234,9 @@ export const EDU_BABU_SECTIONS: readonly CoverSheetSection[] = [
             <div className="flex flex-col gap-1">
               <StoryCallout variant="spoken">{'"Hey, you."'}</StoryCallout>
               <StoryParagraph className="tracking-[0.03em] [&_em]:tracking-[0.035em]">
-                {"***Now explain that. What do long-winded and syllables mean?***"}
+                {
+                  "***Now explain that. What do long-winded and syllables mean?***"
+                }
               </StoryParagraph>
             </div>
             <StoryParagraph>

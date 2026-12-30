@@ -1,7 +1,7 @@
 import Image from "next/image";
-import drawpenIcon from "@/assets/images/stack-icons/icons/color/drawpen.png";
-import excalidrawIcon from "@/assets/images/stack-icons/icons/color/excalidraw.svg";
-import snipasteIcon from "@/assets/images/stack-icons/icons/color/snipaste.svg";
+import drawpenIcon from "@/public/assets/stack-icons/icons/color/drawpen.png";
+import excalidrawIcon from "@/public/assets/stack-icons/icons/color/excalidraw.svg";
+import snipasteIcon from "@/public/assets/stack-icons/icons/color/snipaste.svg";
 import type { CoverSheetSection } from "@/app/components/CoverSheet";
 import {
   DEFAULT_WORK_CONTACT_LINKS,

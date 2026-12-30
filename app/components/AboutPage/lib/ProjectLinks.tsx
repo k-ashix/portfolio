@@ -9,7 +9,7 @@ import {
   Link2Icon,
 } from "lucide-react";
 import { Tooltip } from "@/app/components/Tooltip";
-import githubIcon from "@/assets/images/stack-icons/icons/color/github.svg";
+import githubIcon from "@/public/assets/stack-icons/icons/color/github.svg";
 import type { AboutProjectEntry } from "./aboutPageData";
 
 function hasCaseStudy(project: AboutProjectEntry): boolean {

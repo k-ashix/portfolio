@@ -2,32 +2,32 @@
 
 import Image, { type StaticImageData } from "next/image";
 
-import html5Icon from "@/assets/images/stack-icons/icons/color/html5.svg";
-import css3Icon from "@/assets/images/stack-icons/icons/color/css3.svg";
-import mdnIcon from "@/assets/images/stack-icons/icons/color/mdn.svg";
-import javascriptIcon from "@/assets/images/stack-icons/icons/color/javascript.svg";
-import typescriptIcon from "@/assets/images/stack-icons/icons/color/typescript.svg";
-import pythonIcon from "@/assets/images/stack-icons/icons/color/python.svg";
-import reactIcon from "@/assets/images/stack-icons/icons/color/react.svg";
-import nextjsIcon from "@/assets/images/stack-icons/icons/color/nextjs.svg";
-import tailwindcssIcon from "@/assets/images/stack-icons/icons/color/tailwindcss.svg";
-import postgresqlIcon from "@/assets/images/stack-icons/icons/color/postgresql.svg";
-import windowsIcon from "@/assets/images/stack-icons/icons/color/windows.svg";
-import gitIcon from "@/assets/images/stack-icons/icons/color/git.svg";
-import claudeIcon from "@/assets/images/stack-icons/icons/color/claude.svg";
-import geminiIcon from "@/assets/images/stack-icons/icons/color/gemini.svg";
-import openaiIcon from "@/assets/images/stack-icons/icons/color/openai.svg";
-import cursorIcon from "@/assets/images/stack-icons/icons/color/cursor.svg";
-import vscodeIcon from "@/assets/images/stack-icons/icons/color/vscode.svg";
-import copilotIcon from "@/assets/images/stack-icons/icons/color/github-copilot.svg";
-import gsapIcon from "@/assets/images/stack-icons/icons/color/gsap.svg";
-import motionIcon from "@/assets/images/stack-icons/icons/color/motion.svg";
-import threejsIcon from "@/assets/images/stack-icons/icons/color/threejs.svg";
-import lucideIcon from "@/assets/images/stack-icons/icons/color/lucide.svg";
-import playwrightIcon from "@/assets/images/stack-icons/icons/color/playwright.svg";
-import lighthouseIcon from "@/assets/images/stack-icons/icons/color/lighthouse.svg";
-import eslintIcon from "@/assets/images/stack-icons/icons/color/eslint.svg";
-import prettierIcon from "@/assets/images/stack-icons/icons/color/prettier.svg";
+import html5Icon from "@/public/assets/stack-icons/icons/color/html5.svg";
+import css3Icon from "@/public/assets/stack-icons/icons/color/css3.svg";
+import mdnIcon from "@/public/assets/stack-icons/icons/color/mdn.svg";
+import javascriptIcon from "@/public/assets/stack-icons/icons/color/javascript.svg";
+import typescriptIcon from "@/public/assets/stack-icons/icons/color/typescript.svg";
+import pythonIcon from "@/public/assets/stack-icons/icons/color/python.svg";
+import reactIcon from "@/public/assets/stack-icons/icons/color/react.svg";
+import nextjsIcon from "@/public/assets/stack-icons/icons/color/nextjs.svg";
+import tailwindcssIcon from "@/public/assets/stack-icons/icons/color/tailwindcss.svg";
+import postgresqlIcon from "@/public/assets/stack-icons/icons/color/postgresql.svg";
+import windowsIcon from "@/public/assets/stack-icons/icons/color/windows.svg";
+import gitIcon from "@/public/assets/stack-icons/icons/color/git.svg";
+import claudeIcon from "@/public/assets/stack-icons/icons/color/claude.svg";
+import geminiIcon from "@/public/assets/stack-icons/icons/color/gemini.svg";
+import openaiIcon from "@/public/assets/stack-icons/icons/color/openai.svg";
+import cursorIcon from "@/public/assets/stack-icons/icons/color/cursor.svg";
+import vscodeIcon from "@/public/assets/stack-icons/icons/color/vscode.svg";
+import copilotIcon from "@/public/assets/stack-icons/icons/color/github-copilot.svg";
+import gsapIcon from "@/public/assets/stack-icons/icons/color/gsap.svg";
+import motionIcon from "@/public/assets/stack-icons/icons/color/motion.svg";
+import threejsIcon from "@/public/assets/stack-icons/icons/color/threejs.svg";
+import lucideIcon from "@/public/assets/stack-icons/icons/color/lucide.svg";
+import playwrightIcon from "@/public/assets/stack-icons/icons/color/playwright.svg";
+import lighthouseIcon from "@/public/assets/stack-icons/icons/color/lighthouse.svg";
+import eslintIcon from "@/public/assets/stack-icons/icons/color/eslint.svg";
+import prettierIcon from "@/public/assets/stack-icons/icons/color/prettier.svg";
 
 // --- STACK ROW DATA ---
 

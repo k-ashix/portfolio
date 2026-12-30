@@ -6,7 +6,8 @@ import {
   ChevronsUpDownIcon,
   FolderGit2Icon,
 } from "lucide-react";
-import eduBabuIcon from "@/assets/images/projects/edu-babu.png";
+import eduBabuIcon from "@/public/assets/projects/edu-babu.png";
+import windhawkIcon from "@/public/assets/projects/windhawk.png";
 import type { AboutInlineLink, AboutProjectEntry } from "./aboutPageData";
 import { ProjectLinks, ProjectPrimaryLink } from "./ProjectLinks";
 
@@ -55,7 +56,7 @@ export function ProjectRow({ project }: ProjectRowProps) {
     project.id === "edu-babu"
       ? eduBabuIcon.src
       : project.id === "windhawk"
-        ? "/assets/about/windhawk-mark.png"
+        ? windhawkIcon.src
         : null;
   const hasHighlights = Boolean(
     project.highlights && project.highlights.length > 0

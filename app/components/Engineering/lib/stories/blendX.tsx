@@ -1,8 +1,8 @@
-import cloudflareIcon from "@/assets/images/stack-icons/icons/color/cloudflare.svg";
-import javascriptIcon from "@/assets/images/stack-icons/icons/color/javascript.svg";
-import nodejsIcon from "@/assets/images/stack-icons/icons/color/nodejs.svg";
-import postgresqlIcon from "@/assets/images/stack-icons/icons/color/postgresql.svg";
-import reactIcon from "@/assets/images/stack-icons/icons/color/react.svg";
+import cloudflareIcon from "@/public/assets/stack-icons/icons/color/cloudflare.svg";
+import javascriptIcon from "@/public/assets/stack-icons/icons/color/javascript.svg";
+import nodejsIcon from "@/public/assets/stack-icons/icons/color/nodejs.svg";
+import postgresqlIcon from "@/public/assets/stack-icons/icons/color/postgresql.svg";
+import reactIcon from "@/public/assets/stack-icons/icons/color/react.svg";
 import type { CoverSheetSection } from "@/app/components/CoverSheet";
 import { DEFAULT_WORK_CONTACT_LINKS, WORK_LINKS } from "../workLinks";
 import { StoryStackIcons, type StoryStackItem } from "./StoryStackIcons";
