@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { DraftingRail } from "@/app/components/DraftingFrame";
+import { Tooltip } from "@/app/components/Tooltip";
 import { PACKAGE_MANAGERS, type PackageManagerId } from "./componentData";
 
 const COPIED_RESET_MS = 1800;
@@ -145,26 +146,32 @@ export function ComponentInstallBar({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCopy}
-              aria-label={copied ? "Command copied" : "Copy install command"}
-              className="component-copy-btn"
+            <Tooltip
+              label={copied ? "Copied" : "Copy"}
+              placement="top"
+              align="end"
             >
-              {copied ? (
-                <CheckIcon
-                  className="h-3.5 w-3.5"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-              ) : (
-                <CopyIcon
-                  className="h-3.5 w-3.5"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              )}
-            </button>
+              <button
+                type="button"
+                onClick={handleCopy}
+                aria-label={copied ? "Command copied" : "Copy install command"}
+                className="component-copy-btn"
+              >
+                {copied ? (
+                  <CheckIcon
+                    className="h-3.5 w-3.5"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <CopyIcon
+                    className="h-3.5 w-3.5"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            </Tooltip>
           </div>
         </DraftingRail>
       </div>
@@ -179,6 +186,8 @@ export function ComponentInstallBar({
           >
             <p className="component-install-command">
               <code>
+                <span className="component-command-prefix">Not Ready Yet</span>
+                {/* Future shadcn CLI command once registry is published:
                 <span className="component-command-prefix">
                   {activeOption.commandPrefix}
                 </span>
@@ -187,6 +196,7 @@ export function ComponentInstallBar({
                     {selectedSlug}
                   </strong>
                 ) : null}
+                */}
               </code>
             </p>
           </div>

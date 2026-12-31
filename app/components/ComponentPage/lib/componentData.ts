@@ -47,6 +47,10 @@ export interface ComponentCatalogItem {
   name: string;
   description: string;
   kind: ComponentEntryKind;
+  /** Bento placement slot used when catalog switches to `grid` view. */
+  bentoSpan?: "tall" | "wide" | "compact" | "full";
+  /** Optional compact render cost/stats shown in the bento caption row (e.g. triangles/verts). */
+  renderMeta?: string;
   /** Package name used for install commands when `kind === "npm"`. */
   packageName?: string;
   /** Optional route href for full component detail/preview pages. */
@@ -154,7 +158,66 @@ export const ROUTE_SEARCH_ENTRIES: ReadonlyArray<ComponentSearchEntry> =
   );
 
 // Unified catalog entries for /component (`custom`, `registry`, and `npm`).
-export const COMPONENT_CATALOG_ITEMS: ReadonlyArray<ComponentCatalogItem> = [];
+// Ordered for balanced 3-column bento packing when switched to `grid` view.
+export const COMPONENT_CATALOG_ITEMS: ReadonlyArray<ComponentCatalogItem> = [
+  {
+    id: "frosted-folder",
+    slug: "frosted-folder",
+    name: "Frosted Folder & Axolotl",
+    description:
+      "Frosted-glass folder with rename, zipper color-sphere trigger, and 3D Three.js axolotl mascot.",
+    kind: "custom",
+    bentoSpan: "tall",
+    renderMeta: "11,012+ tris",
+  },
+  {
+    id: "on-off-toggle",
+    slug: "on-off-toggle",
+    name: "On / Off Toggle",
+    description:
+      "Accessible animated switch control with theme-aware track and crisp tactile transitions.",
+    kind: "custom",
+    bentoSpan: "compact",
+  },
+  {
+    id: "ui-controls",
+    slug: "ui-controls",
+    name: "Interactive UI Controls",
+    description:
+      "Reusable micro-controls: DeleteButton, BackButton, GlobalSearchBar, and ThreeDotMenu.",
+    kind: "custom",
+    bentoSpan: "compact",
+  },
+  {
+    id: "color-sphere",
+    slug: "color-sphere",
+    name: "Color Shape",
+    description:
+      "Raycasted GLSL color sphere with inertia drag, surface callout overlay, and recent colors bar.",
+    kind: "custom",
+    bentoSpan: "compact",
+    renderMeta: "18,240 tris",
+  },
+  {
+    id: "living-sketch",
+    slug: "living-sketch",
+    name: "Living Sketch Scene",
+    description:
+      "Mixed-media 3D pencil (pencil.glb) and hand-drawn character sketch animation with graphite dust.",
+    kind: "custom",
+    bentoSpan: "wide",
+    renderMeta: "298 tris",
+  },
+  {
+    id: "progressive-blur",
+    slug: "progressive-blur",
+    name: "Progressive Blur",
+    description:
+      "Adaptive multi-layer crease-free edge blur with iOS/platform resolution and dither noise.",
+    kind: "custom",
+    bentoSpan: "compact",
+  },
+];
 
 // Derived search palette entries kept in sync with COMPONENT_CATALOG_ITEMS.
 export const COMPONENT_SEARCH_ITEMS: ReadonlyArray<ComponentSearchEntry> =

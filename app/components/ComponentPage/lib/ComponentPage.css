@@ -1,5 +1,10 @@
 /* --- COMPONENT PAGE HAIRLINE GRID & SECTIONS --- */
 
+/* Expand the shared drafting rail flush across the entire /component route in grid mode */
+:root:has(.component-bento-grid) {
+  --drafting-rail-max: 75rem;
+}
+
 /* Shared horizontal rail padding keeps every label, icon, command, and toolbar flush */
 .component-page {
   --component-pad-x: 1rem;
@@ -517,6 +522,454 @@
   font-family: var(--font-body);
   font-size: 0.8125rem;
   line-height: 1.45;
+}
+
+/* Interactive live preview stage & 3-column hairline bento grid */
+.component-preview-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 18rem;
+  padding: 1.5rem var(--component-pad-x);
+  overflow: hidden;
+  /* Trap fixed/absolute overlays (e.g. ColorSphere) strictly inside their own block */
+  contain: layout paint style;
+  transform: translateZ(0);
+}
+
+.component-preview-stage[data-mode="tile"] {
+  min-height: 0;
+  padding: 1rem;
+}
+
+.component-preview-stage[data-mode="tile"]:has(.component-preview-sketch) {
+  padding: 0;
+}
+
+.component-preview-fallback {
+  display: grid;
+  place-items: center;
+  min-height: 14rem;
+  color: var(--theme-muted);
+  font-family: var(--font-tech);
+  font-size: 0.8125rem;
+}
+
+.component-preview-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 18rem;
+}
+
+.component-preview-folder-pair {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 2.25rem;
+  width: 100%;
+  height: 100%;
+  padding-block: 1rem 2.75rem;
+}
+
+.component-preview-folder-pair[data-grid="8"] {
+  justify-content: center;
+  padding: 3rem 0.75rem 1.25rem;
+}
+
+.component-preview-folder-grid-8 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  place-items: center;
+  gap: 1.25rem 0.75rem;
+  width: 100%;
+}
+
+.component-preview-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  color: var(--theme-muted);
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+}
+
+.component-preview-action {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--drafting-line-strong, var(--drafting-rail-line));
+  border-radius: 0;
+  background-color: var(--drafting-chip-bg);
+  color: var(--theme-fg);
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ColorSphere gradient orb trigger tile */
+.component-preview-sphere-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 12rem;
+}
+
+.component-sphere-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--theme-fg);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+  transition: transform 140ms var(--ease-calm);
+}
+
+.component-sphere-trigger:active {
+  transform: scale(0.97);
+}
+
+.component-sphere-trigger:focus-visible {
+  background-color: var(--theme-btn-focus-bg);
+}
+
+.component-sphere-orb {
+  display: block;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--drafting-rail-line);
+  transition: transform 220ms var(--ease-calm);
+}
+
+.component-sphere-orb[data-active="true"] {
+  transform: scale(1.04);
+}
+
+.component-sphere-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.component-sphere-hex {
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.component-sphere-hint {
+  color: var(--theme-muted);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+}
+
+.component-preview-sketch {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.component-preview-sketch-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--drafting-rail-line);
+}
+
+.component-preview-sketch-stage[data-mode="tile"] {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border: 0;
+}
+
+.component-preview-blur {
+  position: relative;
+  width: 100%;
+  height: 16rem;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--drafting-rail-line);
+}
+
+.component-preview-blur[data-mode="tile"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  border: 0;
+}
+
+.component-preview-blur-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding: 1.125rem 1.25rem;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.component-preview-blur-scroll:focus-visible {
+  background-color: var(--theme-btn-focus-bg);
+}
+
+.component-preview-blur-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.component-preview-blur-lead {
+  margin: 0 0 0.25rem;
+  color: var(--theme-fg);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.component-preview-blur-cue {
+  margin: 0 0 1rem;
+  color: var(--theme-reveal-heat);
+  font-family: var(--font-tech);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.component-preview-blur-row {
+  margin: 0 0 1rem;
+  color: var(--theme-muted);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.component-preview-blur-row:last-child {
+  margin-bottom: 4.5rem;
+}
+
+.component-preview-controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  width: 100%;
+  height: 100%;
+  min-height: 11rem;
+  padding-block: 0.5rem;
+}
+
+.component-preview-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+}
+
+.component-preview-search-wrap {
+  max-width: 24rem;
+}
+
+.component-preview-note {
+  margin: 0;
+  color: var(--theme-muted);
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+}
+
+/* Mobile-native input zoom guard (coarse pointers only) */
+@media (pointer: coarse) {
+  .component-preview-stage input,
+  .component-preview-stage textarea,
+  .component-preview-stage select {
+    font-size: 16px;
+  }
+}
+
+/* Full-width 3-column bento showcase matching Reference Image 1 */
+.component-bento-band {
+  width: 100%;
+  padding-inline: 0;
+}
+
+.component-bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: dense;
+  gap: 0.625rem;
+  width: 100%;
+  max-width: 75rem;
+  margin-inline: auto;
+  padding: 0.625rem;
+  border-inline: 1px solid var(--drafting-rail-line);
+}
+
+@media (min-width: 640px) {
+  .component-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .component-bento-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.component-bento-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-color: transparent;
+  border: 1px solid var(--drafting-rail-line);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* 96x96px border-only cursor glow (zero background hover fill) */
+@media (hover: hover) and (pointer: fine) {
+  .component-bento-tile::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    background: radial-gradient(
+      48px circle at var(--glow-x, -999px) var(--glow-y, -999px),
+      var(--theme-reveal-heat) 0%,
+      color-mix(in srgb, var(--theme-fg) 45%, transparent) 45%,
+      transparent 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    transition: opacity 160ms var(--ease-calm);
+  }
+
+  .component-bento-tile:hover::after {
+    opacity: 1;
+  }
+}
+
+.component-bento-tile:focus-visible {
+  outline: none;
+  background-color: var(--theme-btn-focus-bg);
+}
+
+.component-bento-tile[data-span="compact"] {
+  aspect-ratio: 1 / 1;
+}
+
+.component-bento-tile[data-slug="progressive-blur"] .component-bento-body {
+  min-height: 18rem;
+}
+
+@media (min-width: 640px) {
+  .component-bento-tile[data-span="wide"],
+  .component-bento-tile[data-span="full"] {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .component-bento-tile[data-span="tall"] {
+    grid-row: span 2;
+  }
+
+  .component-bento-tile[data-span="wide"] {
+    grid-column: span 2;
+  }
+
+  .component-bento-tile[data-span="full"] {
+    grid-column: 1 / -1;
+  }
+}
+
+.component-bento-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  contain: layout paint style;
+  transform: translateZ(0);
+}
+
+.component-bento-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-top: 1px dashed var(--drafting-rail-line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.component-bento-name {
+  flex-shrink: 0;
+  color: var(--theme-fg);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.component-bento-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--theme-muted);
+  font-family: var(--font-tech);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .component-bento-tile,
+  .component-sphere-trigger,
+  .component-sphere-orb {
+    transition: none;
+  }
 }
 
 /* --- COMPONENT PAGE HAIRLINE GRID & SECTIONS (END) --- */
