@@ -1,3 +1,5 @@
+import { isFeatureEnabled, type FeatureFlagId } from "@/app/lib/feature-flags";
+
 // --- FOOTER DATA CONFIG ---
 
 export interface FooterNavLink {
@@ -5,6 +7,8 @@ export interface FooterNavLink {
   label: string;
   // TODO: Add `href` when target section anchor or profile URL is ready.
   href?: string;
+  /** Optional feature flag gating visibility in the footer. */
+  featureFlag?: FeatureFlagId;
 }
 
 export interface FooterContactConfig {
@@ -41,13 +45,20 @@ export const FOOTER_EXPLORE_LINKS: ReadonlyArray<FooterNavLink> = [
     id: "component",
     label: "Component",
     href: "/component",
+    featureFlag: "component",
   },
   {
     id: "journal",
     label: "Journal",
+    featureFlag: "journal",
     // TODO: href: "/journal" when Journal page ships
   },
 ];
+
+export const ACTIVE_FOOTER_EXPLORE_LINKS: ReadonlyArray<FooterNavLink> =
+  FOOTER_EXPLORE_LINKS.filter(
+    (link) => !link.featureFlag || isFeatureEnabled(link.featureFlag)
+  );
 
 export const FOOTER_CONNECT_LINKS: ReadonlyArray<FooterNavLink> = [
   {

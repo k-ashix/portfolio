@@ -2,6 +2,7 @@ import {
   ENGINEERING_PROJECTS,
   WORK_QUERY_PARAM,
 } from "@/app/components/Engineering";
+import { isFeatureEnabled, type FeatureFlagId } from "@/app/lib/feature-flags";
 import type { MobileNavContent, MobileNavItem } from "./MobileNav";
 
 export interface NavSubItem {
@@ -18,6 +19,8 @@ export interface NavItem {
   label: string;
   variant?: "default" | "accent";
   href?: string;
+  /** Optional feature flag gating visibility across desktop and mobile navigation. */
+  featureFlag?: FeatureFlagId;
   children?: ReadonlyArray<NavSubItem>;
 }
 
@@ -56,10 +59,12 @@ export const NAV_ITEMS: ReadonlyArray<NavItem> = [
     id: "component",
     label: "COMPONENT",
     href: "/component",
+    featureFlag: "component",
   },
   {
     id: "journal",
     label: "JOURNAL",
+    featureFlag: "journal",
     // TODO: href: "/journal" when Journal page ships
   },
   {
@@ -71,7 +76,7 @@ export const NAV_ITEMS: ReadonlyArray<NavItem> = [
   },
 ];
 
-// Keep `/about` drafting-rail Navbar unchanged at 4 cells.
+// Keep `/about` drafting-rail Navbar aligned with enabled navigation items.
 export const ABOUT_NAV_ITEMS: ReadonlyArray<NavItem> = [
   {
     id: "work",
@@ -93,6 +98,7 @@ export const ABOUT_NAV_ITEMS: ReadonlyArray<NavItem> = [
   {
     id: "journal",
     label: "JOURNAL",
+    featureFlag: "journal",
     // TODO: href: "/journal" when Journal page ships
   },
   {
@@ -103,9 +109,25 @@ export const ABOUT_NAV_ITEMS: ReadonlyArray<NavItem> = [
   },
 ];
 
+function filterEnabledNavItems(
+  items: ReadonlyArray<NavItem>
+): ReadonlyArray<NavItem> {
+  return items.filter(
+    (item) => !item.featureFlag || isFeatureEnabled(item.featureFlag)
+  );
+}
+
+export const ACTIVE_NAV_ITEMS: ReadonlyArray<NavItem> =
+  filterEnabledNavItems(NAV_ITEMS);
+
+export const ACTIVE_ABOUT_NAV_ITEMS: ReadonlyArray<NavItem> =
+  filterEnabledNavItems(ABOUT_NAV_ITEMS);
+
 // --- PRIMARY NAVIGATION CONFIG (END) ---
 
-const mobileContactItem = NAV_ITEMS.find((item) => item.variant === "accent");
+const mobileContactItem = ACTIVE_NAV_ITEMS.find(
+  (item) => item.variant === "accent"
+);
 
 export const MOBILE_NAV_CONTENT: MobileNavContent = {
   brand: {
@@ -113,7 +135,7 @@ export const MOBILE_NAV_CONTENT: MobileNavContent = {
     href: "/",
     ariaLabel: `${BRAND_NAME}, home`,
   },
-  items: NAV_ITEMS.filter((item) => item.variant !== "accent")
+  items: ACTIVE_NAV_ITEMS.filter((item) => item.variant !== "accent")
     .sort((a, b) => (a.id === "component" ? 1 : b.id === "component" ? -1 : 0))
     .map((item): MobileNavItem =>
       item.children?.length

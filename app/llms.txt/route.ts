@@ -1,5 +1,6 @@
 import { ABOUT_PAGE_DATA } from "@/app/components/AboutPage";
 import { ENGINEERING_PROJECTS } from "@/app/components/Engineering";
+import { isFeatureEnabled } from "@/app/lib/feature-flags";
 import { SITE_SEO, getSiteUrl } from "@/app/lib/site-seo";
 
 export async function GET() {
@@ -22,6 +23,14 @@ export async function GET() {
         `  - [${project.title}](${basePrefix}/work/${project.id}): ${project.subtitle}`
     ),
     `- [Showcase](${basePrefix}/showcase): Scroll-driven interactive 3D showcase.`,
+    ...(isFeatureEnabled("component")
+      ? [
+          `- [Component](${basePrefix}/component): Interactive UI and 3D component showcase.`,
+        ]
+      : []),
+    ...(isFeatureEnabled("journal")
+      ? [`- [Journal](${basePrefix}/journal): Writing and engineering notes.`]
+      : []),
     `- [Contact](${basePrefix}/contact): Direct contact details and availability.`,
     `- [llms.txt](${basePrefix}/llms.txt): Machine-readable index for AI agents.`,
     `- [sitemap.xml](${basePrefix}/sitemap.xml): XML sitemap (populated once NEXT_PUBLIC_SITE_URL is set).`,

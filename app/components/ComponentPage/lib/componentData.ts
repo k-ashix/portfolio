@@ -1,3 +1,5 @@
+import { isFeatureEnabled, type FeatureFlagId } from "@/app/lib/feature-flags";
+
 // --- PUBLIC TYPES ---
 
 export interface ComponentNavEntry {
@@ -5,6 +7,8 @@ export interface ComponentNavEntry {
   label: string;
   href?: string;
   active?: boolean;
+  /** Optional feature flag gating visibility in the `/component` command bar. */
+  featureFlag?: FeatureFlagId;
 }
 
 export interface ComponentSearchEntry {
@@ -12,6 +16,8 @@ export interface ComponentSearchEntry {
   label: string;
   group: string;
   href: string;
+  /** Optional feature flag gating visibility in the `/component` search palette. */
+  featureFlag?: FeatureFlagId;
 }
 
 export type PackageManagerId = "pnpm" | "yarn" | "npm" | "bun";
@@ -111,19 +117,41 @@ export const PACKAGE_MANAGERS: ReadonlyArray<PackageManagerOption> = [
   },
 ];
 
-export const COMPONENT_NAV_LINKS: ReadonlyArray<ComponentNavEntry> = [
-  { id: "component", label: "Component", href: "/component", active: true },
+const RAW_COMPONENT_NAV_LINKS: ReadonlyArray<ComponentNavEntry> = [
+  {
+    id: "component",
+    label: "Component",
+    href: "/component",
+    active: true,
+    featureFlag: "component",
+  },
   { id: "home", label: "Home", href: "/" },
   { id: "about", label: "About", href: "/about" },
-  { id: "journal", label: "Journal" },
+  { id: "journal", label: "Journal", featureFlag: "journal" },
 ];
 
-export const ROUTE_SEARCH_ENTRIES: ReadonlyArray<ComponentSearchEntry> = [
-  { id: "component", label: "Component", group: "Pages", href: "/component" },
+export const COMPONENT_NAV_LINKS: ReadonlyArray<ComponentNavEntry> =
+  RAW_COMPONENT_NAV_LINKS.filter(
+    (entry) => !entry.featureFlag || isFeatureEnabled(entry.featureFlag)
+  );
+
+const RAW_ROUTE_SEARCH_ENTRIES: ReadonlyArray<ComponentSearchEntry> = [
+  {
+    id: "component",
+    label: "Component",
+    group: "Pages",
+    href: "/component",
+    featureFlag: "component",
+  },
   { id: "home", label: "Home", group: "Pages", href: "/" },
   { id: "about", label: "About", group: "Pages", href: "/about" },
   { id: "work", label: "Work", group: "Pages", href: "/#engineering" },
 ];
+
+export const ROUTE_SEARCH_ENTRIES: ReadonlyArray<ComponentSearchEntry> =
+  RAW_ROUTE_SEARCH_ENTRIES.filter(
+    (entry) => !entry.featureFlag || isFeatureEnabled(entry.featureFlag)
+  );
 
 // Unified catalog entries for /component (`custom`, `registry`, and `npm`).
 export const COMPONENT_CATALOG_ITEMS: ReadonlyArray<ComponentCatalogItem> = [];

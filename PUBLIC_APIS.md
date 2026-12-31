@@ -146,3 +146,11 @@
 ## `@/app/components/BrandMark` (`app/components/BrandMark/index.ts`)
 
 - `AshixSignature`: Scroll-drawn cursive `Ashix` SVG signature with a two-beat ink reveal (letterform body followed by sweeping crossbar flourish), click-to-replay, fill-only `:focus-visible`, and reduced-motion fade fallback. (`TechnicalPen` and `AshixLogotype` removed — `PostFooter` owns the full `ASHIX` wordmark.)
+
+## `@/app/lib/feature-flags` (`app/lib/feature-flags.ts`)
+
+- `FEATURE_FLAGS`: Typed runtime map backed directly by `app/lib/feature-flags.manifest.json` (validated by `app/lib/feature-flags.schema.json`).
+- `FEATURE_FLAG_IDS`: Readonly list of declared `FeatureFlagId` keys (currently `"component"`, `"journal"`).
+- `isFeatureEnabled(flag)`: Returns whether a flag is enabled (`manifest.flags[flag].production` strictly in production builds; `development` with optional `NEXT_PUBLIC_FEATURE_<FLAG>` override outside production).
+- `getDisabledProductionRoutes()`: Returns routes whose flag has `production: false`, matching the `X-Robots-Tag: noindex, nofollow` headers emitted by `next.config.ts`.
+- Public types: `FeatureFlagId`, `FeatureFlagConfig`, `FeatureFlagSurface`.

@@ -9,9 +9,9 @@ import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import type { FooterProps } from "./types";
 import { DEFAULT_PROJECTS, useSlotsRotation } from "./state";
 import {
+  ACTIVE_FOOTER_EXPLORE_LINKS,
   FOOTER_CONNECT_LINKS,
   FOOTER_CONTACT,
-  FOOTER_EXPLORE_LINKS,
   type FooterNavLink,
 } from "./footerConfig";
 import { UiLogo } from "./ui-logo";
@@ -288,7 +288,7 @@ export function FooterCore({
         <div className="grid grid-cols-2 gap-8 sm:gap-12 md:col-span-2 md:gap-[0.3125rem]">
           <FooterLinkColumn
             heading="Explore"
-            links={FOOTER_EXPLORE_LINKS}
+            links={ACTIVE_FOOTER_EXPLORE_LINKS}
             onHomeClick={scrollToTop}
           />
           <FooterLinkColumn heading="Connect" links={FOOTER_CONNECT_LINKS} />

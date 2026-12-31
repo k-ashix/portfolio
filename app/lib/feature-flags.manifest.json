@@ -1,0 +1,33 @@
+{
+  "$schema": "./feature-flags.schema.json",
+  "flags": {
+    "component": {
+      "description": "Interactive UI and 3D component showcase (/component).",
+      "development": true,
+      "production": false,
+      "routes": ["/component"],
+      "routeFiles": ["app/component/page.tsx"],
+      "requiredWhenProduction": [
+        "route",
+        "navbar",
+        "footer",
+        "sitemap",
+        "llmsTxt"
+      ]
+    },
+    "journal": {
+      "description": "Writing and engineering journal (/journal).",
+      "development": true,
+      "production": false,
+      "routes": ["/journal"],
+      "routeFiles": ["app/journal/page.tsx"],
+      "requiredWhenProduction": [
+        "route",
+        "navbar",
+        "footer",
+        "sitemap",
+        "llmsTxt"
+      ]
+    }
+  }
+}

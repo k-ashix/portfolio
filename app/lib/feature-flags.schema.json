@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Portfolio Feature Flags Manifest",
+  "type": "object",
+  "required": ["flags"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["description", "development", "production"],
+        "additionalProperties": false,
+        "properties": {
+          "description": { "type": "string" },
+          "development": { "type": "boolean" },
+          "production": { "type": "boolean" },
+          "routes": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^/" }
+          },
+          "routeFiles": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "requiredWhenProduction": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["route", "navbar", "footer", "sitemap", "llmsTxt"]
+            }
+          }
+        }
+      }
+    }
+  }
+}

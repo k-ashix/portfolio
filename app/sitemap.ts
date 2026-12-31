@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { isFeatureEnabled } from "@/app/lib/feature-flags";
 import { getSiteUrl } from "@/app/lib/site-seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -9,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [];
   }
 
-  return [
+  const entries: MetadataRoute.Sitemap = [
     {
       url: siteUrl,
       changeFrequency: "monthly",
@@ -21,4 +22,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
   ];
+
+  if (isFeatureEnabled("component")) {
+    entries.push({
+      url: `${siteUrl}/component`,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    });
+  }
+
+  if (isFeatureEnabled("journal")) {
+    entries.push({
+      url: `${siteUrl}/journal`,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    });
+  }
+
+  return entries;
 }
