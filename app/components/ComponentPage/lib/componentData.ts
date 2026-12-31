@@ -14,7 +14,102 @@ export interface ComponentSearchEntry {
   href: string;
 }
 
+export type PackageManagerId = "pnpm" | "yarn" | "npm" | "bun";
+
+export interface PackageManagerOption {
+  id: PackageManagerId;
+  label: string;
+  commandPrefix: string;
+}
+
+export type ComponentFeatureIcon = "heart" | "terminal" | "code" | "sparkles";
+
+export interface ComponentFeatureEntry {
+  id: string;
+  icon: ComponentFeatureIcon;
+  title: string;
+  description: string;
+}
+
+export type ComponentViewMode = "list" | "grid";
+
+export type ComponentEntryKind = "custom" | "registry" | "npm";
+
+export interface ComponentCatalogItem {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  kind: ComponentEntryKind;
+  /** Package name used for install commands when `kind === "npm"`. */
+  packageName?: string;
+  /** Optional route href for full component detail/preview pages. */
+  href?: string;
+}
+
 // --- COMPONENT PAGE DATA ---
+
+export const COMPONENT_REGISTRY_HANDLE = "@ashix/";
+
+export const COMPONENT_HERO = {
+  label: "Components",
+} as const;
+
+export const COMPONENT_FEATURES_ROWS: ReadonlyArray<
+  Readonly<[ComponentFeatureEntry, ComponentFeatureEntry]>
+> = [
+  [
+    {
+      id: "built-with-care",
+      icon: "heart",
+      title: "Built with care",
+      description: "Every pixel and interaction carefully refined.",
+    },
+    {
+      id: "one-command-install",
+      icon: "terminal",
+      title: "One-command install",
+      description: "Add components with one shadcn command.",
+    },
+  ],
+  [
+    {
+      id: "yours-to-own",
+      icon: "code",
+      title: "Yours to own",
+      description: "The source is in your repo. Make it your own.",
+    },
+    {
+      id: "agent-ready",
+      icon: "sparkles",
+      title: "Agent-ready",
+      description: "Markdown docs help agents use each one.",
+    },
+  ],
+];
+
+export const PACKAGE_MANAGERS: ReadonlyArray<PackageManagerOption> = [
+  {
+    id: "pnpm",
+    label: "pnpm",
+    commandPrefix: `pnpm dlx shadcn add ${COMPONENT_REGISTRY_HANDLE}`,
+  },
+  {
+    id: "yarn",
+    label: "yarn",
+    commandPrefix: `yarn dlx shadcn add ${COMPONENT_REGISTRY_HANDLE}`,
+  },
+  {
+    id: "npm",
+    label: "npm",
+    commandPrefix: `npx shadcn add ${COMPONENT_REGISTRY_HANDLE}`,
+  },
+  {
+    id: "bun",
+    label: "bun",
+    commandPrefix: `bunx --bun shadcn add ${COMPONENT_REGISTRY_HANDLE}`,
+  },
+];
 
 export const COMPONENT_NAV_LINKS: ReadonlyArray<ComponentNavEntry> = [
   { id: "component", label: "Component", href: "/component", active: true },
@@ -30,8 +125,17 @@ export const ROUTE_SEARCH_ENTRIES: ReadonlyArray<ComponentSearchEntry> = [
   { id: "work", label: "Work", group: "Pages", href: "/#engineering" },
 ];
 
-// Add real UI and 3D component entries here as they ship on /component.
-export const COMPONENT_SEARCH_ITEMS: ReadonlyArray<ComponentSearchEntry> = [];
+// Unified catalog entries for /component (`custom`, `registry`, and `npm`).
+export const COMPONENT_CATALOG_ITEMS: ReadonlyArray<ComponentCatalogItem> = [];
+
+// Derived search palette entries kept in sync with COMPONENT_CATALOG_ITEMS.
+export const COMPONENT_SEARCH_ITEMS: ReadonlyArray<ComponentSearchEntry> =
+  COMPONENT_CATALOG_ITEMS.map((item) => ({
+    id: item.id,
+    label: item.name,
+    group: item.kind === "npm" ? "Packages" : "Components",
+    href: item.href ?? `/component#${item.slug}`,
+  }));
 
 export const ALL_SEARCH_ENTRIES: ReadonlyArray<ComponentSearchEntry> = [
   ...COMPONENT_SEARCH_ITEMS,

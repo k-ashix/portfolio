@@ -37,7 +37,7 @@
 
 ## `@/app/components/ComponentPage` (`app/components/ComponentPage/index.ts`)
 
-- `ComponentPage`: Dedicated `/component` route framed inside `DraftingFrame` with `DraftingShadeToggle`, light-mode-only `PaperTexture`, blueprint rails, hatched dividers, and `<Footer showSlots={false} showBackToHome />`.
+- `ComponentPage`: Dedicated `/component` route framed inside `DraftingFrame` with `ComponentCommandBar`, full-bleed hairline bands and reserved gap bands, `Pixel-perfect, uniquely crafted.` heading (`--theme-reveal-heat` punctuation), sharp `0px` 2×2 feature grid, `ComponentCatalogSection` (unified `custom` / `registry` / `npm` schema, `ComponentInstallBar` with dynamic monochrome `pnpm`/`yarn`/`npm`/`bun` icons + muted `@ashix/` prefix + bold dynamic `selectedSlug`, live item count, `list`/`grid` toggle, and preview stage), and `<Footer showSlots={false} showBackToHome />`.
 
 ## `@/app/components/DraftingFrame` (`app/components/DraftingFrame/index.ts`)
 

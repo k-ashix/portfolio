@@ -1,0 +1,522 @@
+/* --- COMPONENT PAGE HAIRLINE GRID & SECTIONS --- */
+
+/* Shared horizontal rail padding keeps every label, icon, command, and toolbar flush */
+.component-page {
+  --component-pad-x: 1rem;
+  --component-gap-h: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .component-page {
+    --component-pad-x: 1.25rem;
+    --component-gap-h: 1.75rem;
+  }
+}
+
+/* Full-bleed horizontal rule band with continuous centered vertical rail */
+.component-rule-row {
+  position: relative;
+  width: 100%;
+  border-top: 1px solid var(--drafting-rail-line);
+}
+
+.component-rule-row-first {
+  border-top: 0;
+}
+
+.component-rule-row-end {
+  border-bottom: 1px solid var(--drafting-rail-line);
+}
+
+/* Clean empty gap band between sections (full-bleed rules, continuous vertical rails, no hatch) */
+.component-gap-band {
+  position: relative;
+  width: 100%;
+  height: var(--component-gap-h);
+  border-top: 1px solid var(--drafting-rail-line);
+}
+
+/* Top label strip ("Components"): generous breathing room above, tight to rule below */
+.component-label-cell {
+  padding: 2.75rem var(--component-pad-x) 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .component-label-cell {
+    padding: 3.5rem var(--component-pad-x) 0.55rem;
+  }
+}
+
+.component-label-text {
+  margin: 0;
+  color: var(--theme-muted);
+  font-family: var(--font-tech);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* Tightly framed headline row ("Pixel-perfect, uniquely crafted.") */
+.component-headline-cell {
+  padding: 0.35rem var(--component-pad-x) 0.4rem;
+}
+
+@media (min-width: 640px) {
+  .component-headline-cell {
+    padding: 0.3rem var(--component-pad-x) 0.38rem;
+  }
+}
+
+.component-headline {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+  color: var(--theme-fg);
+  font-family: var(--font-body);
+  font-size: clamp(1.6rem, 1.15rem + 1.85vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.component-headline-punct {
+  color: var(--theme-reveal-heat);
+}
+
+/* 2x2 feature matrix with full-bleed row rules and center vertical hairline */
+.component-feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .component-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.component-feature-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1.25rem var(--component-pad-x);
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .component-feature-cell {
+    padding: 1.375rem var(--component-pad-x);
+  }
+}
+
+.component-feature-cell + .component-feature-cell {
+  border-top: 1px solid var(--drafting-rail-line);
+}
+
+@media (min-width: 640px) {
+  .component-feature-cell + .component-feature-cell {
+    border-top: 0;
+    border-left: 1px solid var(--drafting-rail-line);
+  }
+}
+
+.component-feature-icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border: 1px solid var(--drafting-line-strong, var(--drafting-rail-line));
+  border-radius: 0;
+  background-color: var(--drafting-chip-bg);
+  color: var(--theme-fg);
+}
+
+.component-feature-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.component-feature-title {
+  margin: 0;
+  color: var(--theme-fg);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.component-feature-desc {
+  margin: 0;
+  color: var(--theme-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+/* CLI Install Bar: tab row + command row aligned flush to --component-pad-x */
+.component-install-header {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: var(--component-pad-x) calc(var(--component-pad-x) - 0.5rem);
+}
+
+.component-install-left {
+  display: flex;
+  align-items: stretch;
+  gap: 0.875rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.component-install-left::-webkit-scrollbar {
+  display: none;
+}
+
+/* Flush left inside the exact rail text column */
+.component-install-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 0.875rem;
+  flex-shrink: 0;
+  color: var(--theme-muted);
+}
+
+.component-install-tablist {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.component-install-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.625rem;
+  padding-inline: 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--theme-muted);
+  font-family: var(--font-tech);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+  box-shadow: none;
+  transition:
+    color 150ms var(--ease-calm),
+    background-color 150ms var(--ease-calm);
+}
+
+.component-install-tab[aria-selected="true"] {
+  color: var(--theme-fg);
+}
+
+/* Crisp active bottom rule aligned flush on the full-bleed horizontal divider */
+.component-install-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: var(--theme-fg);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .component-install-tab:hover {
+    color: var(--theme-fg);
+  }
+}
+
+.component-install-tab:focus-visible {
+  outline: none;
+  box-shadow: none;
+  color: var(--theme-fg);
+  background-color: var(--theme-btn-focus-bg);
+}
+
+.component-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--theme-muted);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+  box-shadow: none;
+  transition:
+    color 150ms var(--ease-calm),
+    background-color 150ms var(--ease-calm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .component-copy-btn:hover {
+    color: var(--theme-fg);
+  }
+}
+
+.component-copy-btn:active {
+  opacity: 0.68;
+}
+
+.component-copy-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+  color: var(--theme-fg);
+  background-color: var(--theme-btn-focus-bg);
+}
+
+.component-install-command-row {
+  padding: 0.95rem var(--component-pad-x);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.component-install-command-row::-webkit-scrollbar {
+  display: none;
+}
+
+.component-install-command {
+  margin: 0;
+  color: var(--theme-fg);
+  font-family: var(--font-tech);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.component-command-prefix {
+  color: var(--theme-muted);
+  font-weight: 400;
+}
+
+.component-command-slug {
+  color: var(--theme-fg);
+  font-weight: 600;
+}
+
+/* Catalog count & view toggle bar */
+.component-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem var(--component-pad-x);
+}
+
+.component-count-text {
+  margin: 0;
+  color: var(--theme-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.component-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.component-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--theme-muted);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+  box-shadow: none;
+  transition:
+    color 150ms var(--ease-calm),
+    background-color 150ms var(--ease-calm),
+    border-color 150ms var(--ease-calm);
+}
+
+.component-view-btn[aria-pressed="true"] {
+  border-color: var(--drafting-line-strong, var(--drafting-rail-line));
+  background-color: var(--drafting-chip-bg);
+  color: var(--theme-fg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .component-view-btn:hover {
+    color: var(--theme-fg);
+  }
+}
+
+.component-view-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+  color: var(--theme-fg);
+  background-color: var(--theme-btn-focus-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .component-install-tab,
+  .component-copy-btn,
+  .component-view-btn,
+  .component-catalog-item {
+    transition: none;
+  }
+}
+
+/* Catalog preview stage & list/grid items */
+.component-empty-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 2rem var(--component-pad-x);
+}
+
+.component-empty-title {
+  margin: 0;
+  color: var(--theme-fg);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.component-empty-desc {
+  margin: 0;
+  color: var(--theme-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.component-catalog-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .component-catalog-container[data-view="grid"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.component-catalog-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 1.125rem var(--component-pad-x);
+  border: 0;
+  border-top: 1px solid var(--drafting-rail-line);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--theme-fg);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  outline: none;
+  box-shadow: none;
+  transition: background-color 150ms var(--ease-calm);
+}
+
+.component-catalog-item:first-child {
+  border-top: 0;
+}
+
+@media (min-width: 640px) {
+  .component-catalog-container[data-view="grid"]
+    .component-catalog-item:nth-child(2) {
+    border-top: 0;
+  }
+
+  .component-catalog-container[data-view="grid"]
+    .component-catalog-item:nth-child(even) {
+    border-left: 1px solid var(--drafting-rail-line);
+  }
+}
+
+.component-catalog-item[aria-pressed="true"] {
+  background-color: var(--drafting-chip-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .component-catalog-item:hover {
+    background-color: var(--drafting-chip-bg);
+  }
+}
+
+.component-catalog-item:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background-color: var(--theme-btn-focus-bg);
+}
+
+.component-catalog-item-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.component-catalog-item-name {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.component-catalog-item-kind {
+  color: var(--theme-muted);
+  font-family: var(--font-tech);
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+.component-catalog-item-desc {
+  margin: 0;
+  color: var(--theme-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/* --- COMPONENT PAGE HAIRLINE GRID & SECTIONS (END) --- */
