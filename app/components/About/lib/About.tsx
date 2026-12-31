@@ -118,7 +118,23 @@ export function About({
                   href="/about"
                   className="about-more-link self-start no-underline"
                 >
-                  More about me <span aria-hidden="true">&rarr;</span>
+                  More about me
+                  <svg
+                    viewBox="0 0 12 12"
+                    width="12"
+                    height="12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    aria-hidden="true"
+                    className="shrink-0"
+                  >
+                    <path
+                      d="M4.5 2.5L8 6L4.5 9.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </Link>
               </div>
 

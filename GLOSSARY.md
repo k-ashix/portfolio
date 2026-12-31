@@ -61,8 +61,12 @@ A full-width surface strip displaying a centered, scroll-revealed section headin
 _Avoid_: Title strip, heading banner, section header
 
 **Footer**:
-The main closing footer band at the bottom of the page, displaying the interactive project slots, direct contact CTA, `Explore` and `Connect` link columns, monogram, copyright, and back-to-top control.
+The main closing footer band at the bottom of the page, displaying the interactive project slots, direct contact CTA, `Explore` and `Connect` link columns, copyright, optional back-to-home link, and back-to-top control.
 _Avoid_: FooterReveal, bottom bar, showcase strip
+
+**CurvedWipeFill**:
+The transparent, hairline-outlined button treatment whose accent fill sweeps across with a curved edge on hover or keyboard focus, shared by `SphereShowcase`, `About`, and `Footer`.
+_Avoid_: Button wipe, hover fill, pill animation
 
 **PostFooter**:
 The hidden-by-default `ASHIX` wordmark plate revealed only after deliberate downward overscroll at the bottom of the page, auto-hiding after idle, upward scroll, or window blur.

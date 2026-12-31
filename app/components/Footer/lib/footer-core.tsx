@@ -311,11 +311,24 @@ export function FooterCore({
             <Link
               href="/"
               onClick={(e) => interceptAboutExitClick(e, "/", router)}
-              className="the-footer__home-btn text-[0.8125rem] font-medium tracking-tight"
+              className="the-footer__home-btn gap-1.5 text-[0.8125rem] font-medium tracking-tight"
             >
-              <span aria-hidden="true" className="mr-1.5">
-                &larr;
-              </span>
+              <svg
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                aria-hidden="true"
+                className="shrink-0"
+              >
+                <path
+                  d="M7.5 2.5L4 6L7.5 9.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
               Back to home
             </Link>
           )}
