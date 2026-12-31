@@ -9,7 +9,12 @@ import {
 } from "lucide-react";
 import { Tooltip } from "@/app/components/Tooltip";
 import { SITE_SEO } from "@/app/lib/site-seo";
-import { GitHubContributions } from "./GitHubContributions";
+import { Suspense } from "react";
+import { getCachedContributions } from "./getCachedContributions";
+import {
+  GitHubContributions,
+  GitHubContributionsFallback,
+} from "./GitHubContributions";
 import { LocalTimeStatus } from "./LocalTimeStatus";
 import { ProfileTaglineRotator } from "./ProfileTaglineRotator";
 
@@ -263,7 +268,17 @@ export function ProfileHeaderSection() {
         className="drafting-band relative z-10"
       >
         <div className="drafting-rail">
-          <GitHubContributions username="k-ashix" />
+          <Suspense
+            fallback={
+              <GitHubContributionsFallback githubProfileUrl="https://github.com/k-ashix" />
+            }
+          >
+            <GitHubContributions
+              username="k-ashix"
+              contributions={getCachedContributions("k-ashix")}
+              githubProfileUrl="https://github.com/k-ashix"
+            />
+          </Suspense>
         </div>
       </section>
       {/* --- GITHUB CONTRIBUTIONS (END) --- */}
