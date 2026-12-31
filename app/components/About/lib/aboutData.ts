@@ -26,7 +26,7 @@ export interface AboutCopy {
 }
 
 export const DEFAULT_ABOUT_COPY: AboutCopy = {
-  title: "The Person Behind The Work",
+  title: "Person Behind The Work",
   headlineLines: [
     "Technology is the Starting Point.",
     "Artificial Intelligence Leveraging it.",
