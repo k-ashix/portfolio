@@ -1248,14 +1248,14 @@ export function SphereShowcaseRuntime({
               setNavbarSuppressToken("sphere", active);
             };
 
-            // Start at top 25% (overlapping SheetStack's bottom 20% exit) and restore at bottom 85%
-            // so Navbar reappears cleanly as soon as Footer enters the bottom of the viewport.
+            // Start at top 25% (overlapping SheetStack's bottom 20% exit) and stay active
+            // through the end of the page (Footer & PostFooter), clearing only when scrolling
+            // back above SphereShowcase or on unmount/route change.
             const navSuppressSt = ScrollTrigger.create({
               trigger: track,
               start: "top 25%",
-              end: "bottom 85%",
+              end: "max",
               onEnter: () => setSphereNavbarSuppressed(true),
-              onLeave: () => setSphereNavbarSuppressed(false),
               onEnterBack: () => setSphereNavbarSuppressed(true),
               onLeaveBack: () => setSphereNavbarSuppressed(false),
             });
