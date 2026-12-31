@@ -59,9 +59,9 @@ export function ColophonSection({ projectCount }: ColophonSectionProps) {
     <section
       id="colophon"
       aria-label="Colophon"
-      className="about-band about-band-end relative z-10 scroll-mt-20"
+      className="drafting-band drafting-band-end relative z-10 scroll-mt-20"
     >
-      <div className="about-rail flex flex-col">
+      <div className="drafting-rail flex flex-col">
         {/* --- SITE SUMMARY --- */}
         <div
           className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b px-4 py-3 sm:px-5"

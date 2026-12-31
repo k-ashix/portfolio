@@ -47,8 +47,8 @@ export function SectionHeading({
   };
 
   return (
-    <div className="about-heading-band group w-full">
-      <div className="about-rail px-4 py-3 sm:px-5">
+    <div className="drafting-heading-band group w-full">
+      <div className="drafting-rail px-4 py-3 sm:px-5">
         <div className="about-anchor-group inline-flex items-center gap-2">
           <h2 id={id} className="about-section-heading m-0">
             {title}

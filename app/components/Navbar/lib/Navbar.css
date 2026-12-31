@@ -482,7 +482,7 @@
   pointer-events: auto;
   padding: env(safe-area-inset-top, 0px) 0 0;
   background-color: var(--theme-bg);
-  border-bottom: 1px solid var(--about-rail-line);
+  border-bottom: 1px solid var(--drafting-rail-line);
   transform: none;
 }
 
@@ -519,12 +519,12 @@
 
 .navbar-shell[data-route="about"] .navbar-frame {
   display: block;
-  max-width: var(--about-rail-max);
+  max-width: var(--drafting-rail-max);
   margin-inline: auto;
   background-color: var(--theme-bg);
   border-top: 0;
   border-bottom: 0;
-  border-inline-color: var(--about-rail-line);
+  border-inline-color: var(--drafting-rail-line);
 }
 
 .navbar-shell[data-route="about"] .navbar-frame::before {
@@ -595,7 +595,7 @@
     position: fixed;
     top: calc(env(safe-area-inset-top, 0px) + 10px);
     left: auto;
-    right: calc(50% + var(--about-rail-max) / 2 + 18px);
+    right: calc(50% + var(--drafting-rail-max) / 2 + 18px);
     z-index: 50;
     display: inline-flex;
     width: 40px;
@@ -619,7 +619,7 @@
   .navbar-shell[data-route="about"] .navbar-about-back-btn {
     position: fixed;
     top: calc(env(safe-area-inset-top, 0px) + 10px);
-    left: calc((100% - var(--about-rail-max)) / 4 - 18px);
+    left: calc((100% - var(--drafting-rail-max)) / 4 - 18px);
     z-index: 50;
     display: inline-flex;
     width: 36px;
@@ -681,7 +681,7 @@
 
   .navbar-shell[data-route="about"] nav {
     grid-template-columns: 2.75rem auto repeat(4, minmax(0, 1fr));
-    border-right: 1px solid var(--about-rail-line);
+    border-right: 1px solid var(--drafting-rail-line);
   }
 
   .navbar-shell[data-route="about"] .navbar-about-back-btn {
@@ -689,7 +689,7 @@
     width: 2.75rem;
     height: 100%;
     min-height: 3.5rem;
-    border-right: 1px solid var(--about-rail-line);
+    border-right: 1px solid var(--drafting-rail-line);
   }
 }
 
@@ -699,7 +699,7 @@
     width: calc(100% - 1rem);
     margin-inline: auto;
     padding-right: 2.75rem;
-    border-inline: 1px solid var(--about-rail-line);
+    border-inline: 1px solid var(--drafting-rail-line);
   }
 
   .navbar-shell[data-route="about"] nav {

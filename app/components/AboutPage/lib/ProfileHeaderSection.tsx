@@ -77,16 +77,16 @@ export function ProfileHeaderSection() {
     <>
       {/* --- TOP SPACER BAND --- */}
       <div
-        className="about-band relative z-10 hidden sm:block"
+        className="drafting-band relative z-10 hidden sm:block"
         aria-hidden="true"
       >
-        <div className="about-rail h-16" />
+        <div className="drafting-rail h-16" />
       </div>
       {/* --- TOP SPACER BAND (END) --- */}
 
       {/* --- IDENTITY HERO --- */}
-      <section aria-label="Profile" className="about-band relative z-10">
-        <div className="about-rail flex flex-row items-stretch">
+      <section aria-label="Profile" className="drafting-band relative z-10">
+        <div className="drafting-rail flex flex-row items-stretch">
           <div
             className="flex w-[7.75rem] shrink-0 items-center justify-center border-r p-2 sm:w-[11rem]"
             style={{ borderColor: "var(--about-line)" }}
@@ -131,16 +131,16 @@ export function ProfileHeaderSection() {
       </section>
       {/* --- IDENTITY HERO (END) --- */}
 
-      <div className="about-hatch-band relative z-10" aria-hidden="true">
-        <div className="about-rail h-full" />
+      <div className="drafting-hatch-band relative z-10" aria-hidden="true">
+        <div className="drafting-rail h-full" />
       </div>
 
       {/* --- QUICK INFO --- */}
       <section
         aria-label="Contact details"
-        className="about-band relative z-10"
+        className="drafting-band relative z-10"
       >
-        <div className="about-rail">
+        <div className="drafting-rail">
           <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-2 sm:gap-0 sm:p-0">
             <div className="order-1 flex items-center gap-3 sm:col-start-1 sm:row-start-1 sm:px-5 sm:pt-4 sm:pb-1.5">
               <span className="about-icon-tile" aria-hidden="true">
@@ -215,8 +215,11 @@ export function ProfileHeaderSection() {
       {/* --- QUICK INFO (END) --- */}
 
       {/* --- SOCIAL STRIP (FULL-BLEED DIVIDERS) --- */}
-      <section aria-label="Social links" className="about-band relative z-10">
-        <div className="about-rail relative flex items-center gap-2 px-4 py-3.5 sm:px-5">
+      <section
+        aria-label="Social links"
+        className="drafting-band relative z-10"
+      >
+        <div className="drafting-rail relative flex items-center gap-2 px-4 py-3.5 sm:px-5">
           <span
             className="about-follow-note pointer-events-none hidden lg:flex"
             aria-hidden="true"
@@ -255,15 +258,18 @@ export function ProfileHeaderSection() {
       {/* --- SOCIAL STRIP (END) --- */}
 
       {/* --- GITHUB CONTRIBUTIONS --- */}
-      <section aria-label="Contributions" className="about-band relative z-10">
-        <div className="about-rail">
+      <section
+        aria-label="Contributions"
+        className="drafting-band relative z-10"
+      >
+        <div className="drafting-rail">
           <GitHubContributions username="k-ashix" />
         </div>
       </section>
       {/* --- GITHUB CONTRIBUTIONS (END) --- */}
 
-      <div className="about-hatch-band relative z-10" aria-hidden="true">
-        <div className="about-rail h-full" />
+      <div className="drafting-hatch-band relative z-10" aria-hidden="true">
+        <div className="drafting-rail h-full" />
       </div>
     </>
   );

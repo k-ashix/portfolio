@@ -24,8 +24,8 @@ export function EducationRow({ entry, hasTopRule }: EducationRowProps) {
   const hasDetails = Boolean(entry.details && entry.details.length > 0);
 
   return (
-    <li className={`relative z-10 w-full ${hasTopRule ? "about-band" : ""}`}>
-      <div className="about-rail flex items-start gap-3 px-4 py-4 sm:px-5 sm:py-5">
+    <li className={`relative z-10 w-full ${hasTopRule ? "drafting-band" : ""}`}>
+      <div className="drafting-rail flex items-start gap-3 px-4 py-4 sm:px-5 sm:py-5">
         <div className="flex flex-col items-center self-stretch">
           <span className="about-icon-tile mt-0.5" aria-hidden="true">
             <GraduationCapIcon className="h-3.5 w-3.5" strokeWidth={1.75} />

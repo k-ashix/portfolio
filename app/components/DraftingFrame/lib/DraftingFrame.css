@@ -1,0 +1,204 @@
+/* --- SHARED DRAFTING FRAME LAYOUT & GRID --- */
+
+.drafting-frame {
+  --drafting-line: var(--drafting-rail-line);
+  --drafting-line-subtle: light-dark(
+    rgba(0, 0, 0, 0.065),
+    rgba(245, 245, 240, 0.07)
+  );
+  --drafting-line-strong: light-dark(
+    rgba(0, 0, 0, 0.18),
+    rgba(245, 245, 240, 0.2)
+  );
+  --drafting-hatch: light-dark(
+    rgba(0, 0, 0, 0.045),
+    rgba(245, 245, 240, 0.055)
+  );
+  --drafting-chip-bg: light-dark(
+    rgba(0, 0, 0, 0.025),
+    rgba(245, 245, 240, 0.04)
+  );
+  background-color: var(--theme-bg);
+  color: var(--theme-fg);
+  overflow-x: clip;
+  padding-top: calc(3.5625rem + env(safe-area-inset-top, 0px));
+}
+
+@media (min-width: 1024px) {
+  .drafting-frame {
+    padding-top: calc(3.8125rem + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* Unified lateral slide-in synced with route Navbar and exit S-curve (0.68s, --ease-s-curve).
+   backwards-only fill keeps transform cleared after settle so fixed children work normally. */
+@media (prefers-reduced-motion: no-preference) {
+  .drafting-frame {
+    animation: drafting-sheet-enter 680ms var(--ease-s-curve) backwards;
+  }
+
+  .drafting-shade-toggle {
+    animation: drafting-shade-enter 680ms var(--ease-s-curve) backwards;
+  }
+}
+
+@keyframes drafting-sheet-enter {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Fixed toggle is narrower than the viewport, so translate by 100vw to travel in lockstep with the sheet. */
+@keyframes drafting-shade-enter {
+  from {
+    transform: translate3d(100vw, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Reused ShadeToggleButton centered inside the outer right gutter on wide tablets (868px-1023px) */
+.drafting-shade-toggle {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  right: calc((100% - var(--drafting-rail-max)) / 4 - 16px);
+  z-index: 50;
+  display: flex;
+  height: 56px;
+  align-items: center;
+}
+
+/* Narrow tablets (640px-867px): lock toggle inside the 44px reserved right rail cell */
+@media (min-width: 640px) and (max-width: 867px) {
+  .drafting-shade-toggle {
+    left: auto;
+    right: max(1px, calc(50% - var(--drafting-rail-max) / 2 + 1px));
+    width: 43px;
+    justify-content: center;
+  }
+}
+
+/* Mobile inset rail (0.5rem side gutter + 1px border) */
+@media (max-width: 639px) {
+  .drafting-shade-toggle {
+    left: auto;
+    right: calc(0.5rem + 1px);
+    width: 43px;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .drafting-shade-toggle {
+    right: auto;
+    left: calc(50% - 142px);
+    width: auto;
+    height: 60px;
+  }
+}
+
+.drafting-shade-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background-color: transparent;
+  color: var(--theme-fg);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+  box-shadow: none;
+  transition: opacity 150ms var(--ease-calm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drafting-shade-btn:hover {
+    opacity: 0.72;
+  }
+}
+
+.drafting-shade-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+  color: var(--theme-fg);
+  background-color: var(--theme-btn-focus-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drafting-shade-btn {
+    transition: none;
+  }
+}
+
+/* Centered vertical rail matching the editorial blueprint column */
+.drafting-rail {
+  width: 100%;
+  max-width: var(--drafting-rail-max);
+  margin-inline: auto;
+  border-inline: 1px solid var(--drafting-rail-line);
+}
+
+@media (max-width: 639px) {
+  .drafting-rail {
+    width: calc(100% - 1rem);
+  }
+}
+
+/* Full-bleed horizontal rule band */
+.drafting-band {
+  position: relative;
+  width: 100%;
+  border-top: 1px solid var(--drafting-rail-line);
+}
+
+.drafting-band-end {
+  border-bottom: 1px solid var(--drafting-rail-line);
+}
+
+/* Full-bleed divider directly beneath a section heading */
+.drafting-heading-band {
+  border-bottom: 1px solid var(--drafting-rail-line);
+}
+
+/* Diagonal hatched stripe band between sections */
+.drafting-hatch-band {
+  position: relative;
+  width: 100%;
+  height: 1.75rem;
+  border-top: 1px solid var(--drafting-rail-line);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    var(--drafting-hatch) 5px,
+    var(--drafting-hatch) 6px
+  );
+}
+
+@media (min-width: 640px) {
+  .drafting-hatch-band {
+    height: 2rem;
+  }
+}
+
+.drafting-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 1.1rem + 0.65vw, 1.65rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--theme-fg);
+}
+
+/* --- SHARED DRAFTING FRAME LAYOUT & GRID (END) --- */

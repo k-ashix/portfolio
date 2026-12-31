@@ -54,9 +54,12 @@
   --ease-s-curve: cubic-bezier(0.65, 0, 0.35, 1);
   --theme-transition-duration: 0.5s;
 
-  /* Shared /about drafting rail geometry and outer hairline */
-  --about-rail-max: 780px;
-  --about-rail-line: light-dark(rgba(0, 0, 0, 0.11), rgba(245, 245, 240, 0.12));
+  /* Shared drafting rail geometry and outer hairline */
+  --drafting-rail-max: 780px;
+  --drafting-rail-line: light-dark(
+    rgba(0, 0, 0, 0.11),
+    rgba(245, 245, 240, 0.12)
+  );
 }
 
 :root[data-theme="light"] {

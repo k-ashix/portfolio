@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { CompassIcon, LayersIcon } from "lucide-react";
-import { PaperTexture } from "@/app/components/ui/PaperTexture";
+import {
+  DraftingFrame,
+  DraftingHatchBand,
+  DraftingShadeToggle,
+} from "@/app/components/DraftingFrame";
 import { Footer } from "@/app/components/Footer";
-import { ShadeToggleButton } from "@/app/components/CoverSheet";
 import { AboutDoubleClickHome } from "./AboutDoubleClickHome";
 import { ABOUT_PAGE_DATA, type AboutPageData } from "./aboutPageData";
 import { CapabilitiesGrid } from "./CapabilitiesGrid";
@@ -29,17 +32,11 @@ export function AboutPage({
 }: AboutPageProps) {
   return (
     <>
-      <div className="about-shade-toggle">
-        <ShadeToggleButton className="about-shade-btn" />
-      </div>
+      <DraftingShadeToggle />
 
       <AboutDoubleClickHome />
 
-      <main
-        className={`about-page relative isolate flex flex-1 flex-col ${className ?? ""}`}
-      >
-        <PaperTexture />
-
+      <DraftingFrame className={`about-page ${className ?? ""}`}>
         {/* --- PROFILE HEADER --- */}
         <ProfileHeaderSection />
         {/* --- PROFILE HEADER (END) --- */}
@@ -47,10 +44,10 @@ export function AboutPage({
         {/* --- GREETING & INTRO --- */}
         <section
           aria-labelledby="about-greeting-heading"
-          className="about-band relative z-10"
+          className="drafting-band relative z-10"
         >
-          <div className="about-heading-band">
-            <div className="about-rail px-4 py-3.5 sm:px-5">
+          <div className="drafting-heading-band">
+            <div className="drafting-rail px-4 py-3.5 sm:px-5">
               <h2
                 id="about-greeting-heading"
                 className="about-section-heading m-0"
@@ -60,7 +57,7 @@ export function AboutPage({
             </div>
           </div>
 
-          <div className="about-rail px-4 py-5 sm:px-5 sm:py-6">
+          <div className="drafting-rail px-4 py-5 sm:px-5 sm:py-6">
             {/* TODO: Placeholder copy — replace greeting intro bullets with final text once finalized. */}
             <ul className="m-0 flex list-disc flex-col gap-2.5 pl-4">
               <li className="about-prose m-0">
@@ -108,15 +105,13 @@ export function AboutPage({
         </section>
         {/* --- GREETING & INTRO (END) --- */}
 
-        <div className="about-hatch-band relative z-10" aria-hidden="true">
-          <div className="about-rail h-full" />
-        </div>
+        <DraftingHatchBand />
 
         {/* --- STACK --- */}
         <section
           id="stack"
           aria-labelledby="about-stack-heading"
-          className="about-band relative z-10 scroll-mt-20"
+          className="drafting-band relative z-10 scroll-mt-20"
         >
           <SectionHeading
             id="about-stack-heading"
@@ -124,21 +119,19 @@ export function AboutPage({
             title="Stack"
           />
 
-          <div className="about-rail">
+          <div className="drafting-rail">
             <CapabilitiesGrid />
           </div>
         </section>
         {/* --- STACK (END) --- */}
 
-        <div className="about-hatch-band relative z-10" aria-hidden="true">
-          <div className="about-rail h-full" />
-        </div>
+        <DraftingHatchBand />
 
         {/* --- HOW I WORK --- */}
         <section
           id="principles"
           aria-labelledby="about-principles-heading"
-          className="about-band relative z-10 scroll-mt-20"
+          className="drafting-band relative z-10 scroll-mt-20"
         >
           <SectionHeading
             id="about-principles-heading"
@@ -146,7 +139,7 @@ export function AboutPage({
             title={data.principlesHeading}
           />
 
-          <div className="about-rail">
+          <div className="drafting-rail">
             <ol className="m-0 flex list-none flex-col p-0">
               {data.principles.map((principle) => (
                 <li
@@ -174,15 +167,13 @@ export function AboutPage({
         </section>
         {/* --- HOW I WORK (END) --- */}
 
-        <div className="about-hatch-band relative z-10" aria-hidden="true">
-          <div className="about-rail h-full" />
-        </div>
+        <DraftingHatchBand />
 
         {/* --- EDUCATION --- */}
         <section
           id="education"
           aria-labelledby="about-education-heading"
-          className="about-band relative z-10 scroll-mt-20"
+          className="drafting-band relative z-10 scroll-mt-20"
         >
           <SectionHeading
             id="about-education-heading"
@@ -202,15 +193,13 @@ export function AboutPage({
         </section>
         {/* --- EDUCATION (END) --- */}
 
-        <div className="about-hatch-band relative z-10" aria-hidden="true">
-          <div className="about-rail h-full" />
-        </div>
+        <DraftingHatchBand />
 
         {/* --- EXPERIENCE --- */}
         <section
           id="experience"
           aria-labelledby="about-experience-heading"
-          className="about-band relative z-10 scroll-mt-20"
+          className="drafting-band relative z-10 scroll-mt-20"
         >
           <SectionHeading
             id="about-experience-heading"
@@ -218,7 +207,7 @@ export function AboutPage({
             title={data.experienceHeading}
           />
 
-          <div className="about-rail">
+          <div className="drafting-rail">
             <ul className="m-0 flex list-none flex-col p-0">
               {data.experience.map((entry) => (
                 <li
@@ -242,15 +231,13 @@ export function AboutPage({
         </section>
         {/* --- EXPERIENCE (END) --- */}
 
-        <div className="about-hatch-band relative z-10" aria-hidden="true">
-          <div className="about-rail h-full" />
-        </div>
+        <DraftingHatchBand />
 
         {/* --- PROJECTS --- */}
         <section
           id="projects"
           aria-labelledby="about-work-heading"
-          className="about-band relative z-10 scroll-mt-20"
+          className="drafting-band relative z-10 scroll-mt-20"
         >
           <SectionHeading
             id="about-work-heading"
@@ -259,7 +246,7 @@ export function AboutPage({
             count={data.projects.length}
           />
 
-          <div className="about-rail">
+          <div className="drafting-rail">
             <ul className="m-0 flex list-none flex-col p-0">
               {data.projects.map((project) => (
                 <ProjectRow key={project.id} project={project} />
@@ -269,14 +256,12 @@ export function AboutPage({
         </section>
         {/* --- PROJECTS (END) --- */}
 
-        <div className="about-hatch-band relative z-10" aria-hidden="true">
-          <div className="about-rail h-full" />
-        </div>
+        <DraftingHatchBand />
 
         {/* --- COLOPHON --- */}
         <ColophonSection projectCount={data.projects.length} />
         {/* --- COLOPHON (END) --- */}
-      </main>
+      </DraftingFrame>
 
       <Footer showSlots={false} showBackToHome />
     </>
