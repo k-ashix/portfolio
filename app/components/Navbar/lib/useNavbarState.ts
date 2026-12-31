@@ -20,6 +20,7 @@ const HOVER_CLOSE_DELAY_MS = 110;
 
 export function useNavbarState(pathname: string) {
   const isAboutRoute = pathname === "/about";
+  const isComponentRoute = pathname === "/component";
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [isHoverPreview, setIsHoverPreview] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -313,6 +314,7 @@ export function useNavbarState(pathname: string) {
       ? false
       : isNavbarSuppressed || (isScrollHidden && !isLockedVisible),
     isAboutRoute,
+    isComponentRoute,
     hasScrolledPastHero,
     openDropdownId,
     isMobileMenuOpen,

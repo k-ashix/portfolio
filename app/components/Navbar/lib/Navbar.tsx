@@ -63,6 +63,7 @@ export function Navbar() {
     shouldHide,
     mobileShouldHide,
     isAboutRoute,
+    isComponentRoute,
     hasScrolledPastHero,
     openDropdownId,
     setIsFocusWithin,
@@ -161,6 +162,10 @@ export function Navbar() {
         exit: { opacity: 0, y: -10 },
         transition: { duration: 0.28, ease: CALM_EASE },
       };
+
+  if (isComponentRoute) {
+    return null;
+  }
 
   return (
     <>

@@ -53,9 +53,9 @@ export const NAV_ITEMS: ReadonlyArray<NavItem> = [
     href: "/about",
   },
   {
-    id: "components",
-    label: "COMPONENTS",
-    href: "/components",
+    id: "component",
+    label: "COMPONENT",
+    href: "/component",
   },
   {
     id: "journal",
@@ -95,9 +95,9 @@ export const ABOUT_NAV_ITEMS: ReadonlyArray<NavItem> = [
     href: "/about",
   },
   {
-    id: "showcase",
-    label: "SHOWCASE",
-    href: "/#showcase",
+    id: "journal",
+    label: "JOURNAL",
+    // TODO: href: "/journal" when Journal page ships
   },
   {
     id: "contact",
@@ -118,9 +118,7 @@ export const MOBILE_NAV_CONTENT: MobileNavContent = {
     ariaLabel: `${BRAND_NAME}, home`,
   },
   items: NAV_ITEMS.filter((item) => item.variant !== "accent")
-    .sort((a, b) =>
-      a.id === "components" ? 1 : b.id === "components" ? -1 : 0
-    )
+    .sort((a, b) => (a.id === "component" ? 1 : b.id === "component" ? -1 : 0))
     .map((item): MobileNavItem =>
       item.children?.length
         ? {

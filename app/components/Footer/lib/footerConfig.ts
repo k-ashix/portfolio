@@ -38,9 +38,9 @@ export const FOOTER_EXPLORE_LINKS: ReadonlyArray<FooterNavLink> = [
     href: "/#engineering",
   },
   {
-    id: "components",
-    label: "Components",
-    href: "/components",
+    id: "component",
+    label: "Component",
+    href: "/component",
   },
   {
     id: "journal",
