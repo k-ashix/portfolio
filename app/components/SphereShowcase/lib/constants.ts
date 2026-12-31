@@ -37,7 +37,7 @@ export const DATA_CAMERA_3D = {
 };
 
 export const DATA_VR_MASK_3D = {
-  p0: [17, -42, 0] as const,
+  p0: [15.5, -34.5, 0] as const,
   r0: [0, 0, Math.PI / 2 - 0.32] as const,
   s0: [50, 50, 50] as const,
   p1: [4, -21, 0.18] as const,

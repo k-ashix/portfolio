@@ -34,7 +34,6 @@ const LazySphareShowcaseCard = lazy(() =>
   }))
 );
 import {
-  INTRO_BLUR_START,
   buildSphereTrackClasses,
   buildSphereTrackStyle,
   easeOutQuad,
@@ -62,16 +61,16 @@ export interface SphereShowcaseRuntimeProps extends SphereShowcaseProps {
 }
 
 // Cutscene trigger tuning (keep CUTSCENE_FORWARD_TRIGGER <= INTRO_SCROLL_END in sphere-math.ts):
-// - CUTSCENE_FORWARD_TRIGGER (0.345) triggers right when the top vents + crown + both lenses are framed.
-// - CUTSCENE_REVERSE_TRIGGER (0.585) triggers as you scroll back up from CUTSCENE_FORWARD_TARGET (0.61) and lands at CUTSCENE_REVERSE_TARGET (0.30).
-const CUTSCENE_FORWARD_TRIGGER = 0.345;
-const CUTSCENE_FORWARD_TARGET = 0.61;
-const CUTSCENE_REVERSE_TRIGGER = 0.585;
-const CUTSCENE_REVERSE_TARGET = 0.3;
-const INTRO_EXIT_START = 0.31;
-const INTRO_EXIT_END = 0.345;
-const SPHERE_FIELD_FADE_IN_START = 0.58;
-const SPHERE_FIELD_FADE_IN_END = 0.61;
+// - CUTSCENE_FORWARD_TRIGGER (0.28) launches the autoplay visor dive once all three intro words have read.
+// - CUTSCENE_REVERSE_TRIGGER (0.555) triggers as you scroll back up from CUTSCENE_FORWARD_TARGET (0.58) and lands at CUTSCENE_REVERSE_TARGET (0.24).
+const CUTSCENE_FORWARD_TRIGGER = 0.28;
+const CUTSCENE_FORWARD_TARGET = 0.58;
+const CUTSCENE_REVERSE_TRIGGER = 0.555;
+const CUTSCENE_REVERSE_TARGET = 0.24;
+const INTRO_EXIT_START = 0.245;
+const INTRO_EXIT_END = 0.28;
+const SPHERE_FIELD_FADE_IN_START = 0.55;
+const SPHERE_FIELD_FADE_IN_END = 0.58;
 const SPHERE_FIELD_FADE_OUT_START = 0.615;
 const SPHERE_FIELD_FADE_OUT_END = 0.675;
 const REVEAL_FIELD_FADE_IN_START = 0.69;
@@ -90,9 +89,9 @@ const FOCUS_WORD_WINDOWS: readonly {
   holdEnd: number;
   exitEnd: number;
 }[] = [
-  { enterStart: 0, enterEnd: 0, holdEnd: INTRO_BLUR_START, exitEnd: 0.125 },
-  { enterStart: 0.085, enterEnd: 0.145, holdEnd: 0.195, exitEnd: 0.255 },
-  { enterStart: 0.215, enterEnd: 0.275, holdEnd: 1, exitEnd: 1 },
+  { enterStart: 0, enterEnd: 0, holdEnd: 0.055, exitEnd: 0.105 },
+  { enterStart: 0.075, enterEnd: 0.12, holdEnd: 0.165, exitEnd: 0.205 },
+  { enterStart: 0.175, enterEnd: 0.22, holdEnd: 1, exitEnd: 1 },
 ];
 
 function smoothstep01(t: number): number {
@@ -217,6 +216,14 @@ export function SphereShowcaseRuntime({
   const ownTitleRef = useRef<HTMLHeadingElement>(null);
   const ownIntroWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const revealWrapRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  const railTrackRef = useRef<HTMLDivElement>(null);
+  const railMaskRef = useRef<HTMLDivElement>(null);
+  const railDotRef = useRef<HTMLDivElement>(null);
+  const railLabelRef = useRef<HTMLSpanElement>(null);
+  const railTickRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const railIdleTimerRef = useRef<number | null>(null);
+  const railLastScrollRef = useRef<number>(-1);
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const ctaWrapRef = useRef<HTMLDivElement>(null);
 
@@ -570,6 +577,68 @@ export function SphereShowcaseRuntime({
           sphereField.style.opacity = fieldAlpha.toFixed(3);
           sphereField.style.visibility =
             fieldAlpha <= 0.01 ? "hidden" : "visible";
+        }
+      }
+
+      const clampedScroll = scrollP < 0 ? 0 : scrollP > 1 ? 1 : scrollP;
+      // Rail dot travels 0->100% across [0..RAIL_LOCK_P] and stays locked on Ownership.'s row afterward.
+      // Keep milestone ticks (0.28 / 0.86 = 32.6%, 0.58 / 0.86 = 67.4%) in sync if RAIL_LOCK_P changes.
+      const RAIL_LOCK_P = 0.86;
+      const visualT = Math.min(1, clampedScroll / RAIL_LOCK_P);
+      const railDot = railDotRef.current;
+      if (railDot) {
+        railDot.style.top = `${(visualT * 100).toFixed(1)}%`;
+      }
+      // Invisible sliding mask wraps ONLY the rail line & ticks (hides ~60% of the rail at all times).
+      // Visible 40% window glides smoothly from top (0-40%) to bottom (60-100%) while Scroll/% stays fixed.
+      const railMask = railMaskRef.current;
+      if (railMask) {
+        const visibleSpan = 40;
+        const maxOffset = 100 - visibleSpan;
+        const topEdge = visualT * maxOffset;
+        const botEdge = topEdge + visibleSpan;
+        const fade = 18;
+        const maskGrad = `linear-gradient(to bottom, transparent ${Math.max(0, topEdge - fade).toFixed(1)}%, black ${topEdge.toFixed(1)}%, black ${botEdge.toFixed(1)}%, transparent ${Math.min(100, botEdge + fade).toFixed(1)}%)`;
+        railMask.style.webkitMaskImage = maskGrad;
+        railMask.style.maskImage = maskGrad;
+      }
+      const railLabel = railLabelRef.current;
+      if (railLabel) {
+        const hideForReveal = rangeProgress(
+          clampedScroll,
+          REVEAL_FIELD_FADE_IN_START - 0.03,
+          REVEAL_FIELD_FADE_IN_START + 0.05
+        );
+        const labelAlpha = 1 - hideForReveal;
+        railLabel.style.opacity = labelAlpha.toFixed(3);
+        railLabel.style.visibility = labelAlpha <= 0.01 ? "hidden" : "visible";
+
+        const pct = Math.round(clampedScroll * 100);
+        const changed =
+          Math.abs(clampedScroll - railLastScrollRef.current) > 0.001;
+        if (railLastScrollRef.current < 0) {
+          railLastScrollRef.current = clampedScroll;
+          railLabel.textContent = "Scroll";
+        } else if (changed) {
+          railLastScrollRef.current = clampedScroll;
+          railLabel.textContent = `${pct}%`;
+          if (railIdleTimerRef.current !== null) {
+            window.clearTimeout(railIdleTimerRef.current);
+          }
+          railIdleTimerRef.current = window.setTimeout(() => {
+            railIdleTimerRef.current = null;
+            if (railLabelRef.current) {
+              railLabelRef.current.textContent = "Scroll";
+            }
+          }, 1200);
+        }
+      }
+      const milestonePositions = [0.28, 0.58];
+      for (let i = 0; i < milestonePositions.length; i++) {
+        const tickEl = railTickRefs.current[i];
+        if (tickEl) {
+          tickEl.dataset.passed =
+            clampedScroll >= milestonePositions[i] ? "true" : "false";
         }
       }
 
@@ -951,14 +1020,16 @@ export function SphereShowcaseRuntime({
               });
             }
 
-            function cancelCutscene() {
+            function cancelCutscene(userCancelled: boolean = false) {
               cancelWordSettle();
               if (cutsceneTween) {
                 cutsceneTween.kill();
                 cutsceneTween = null;
               }
               cutsceneActive = false;
-              cutsceneCooldownUntil = performance.now() + 220;
+              // Longer cooldown after a manual cancel so scroll doesn't re-grab immediately
+              cutsceneCooldownUntil =
+                performance.now() + (userCancelled ? 520 : 260);
               engine.setInteractive(true);
             }
 
@@ -991,17 +1062,17 @@ export function SphereShowcaseRuntime({
                 : window.scrollY;
               const targetY = trackTop + scrollable * targetP;
               const deltaY = targetY - startY;
-              // Cutscene duration tuning: 1.28s (~15% slower / ~0.85x speed vs 1.1s) for a calm, polished glide.
-              const durationS = 1.28;
+              // Calm 1.75s glide so the visor dive never feels like a sudden hijack
+              const durationS = 1.75;
 
-              // Symmetric calm-entry S-curve for both forward & reverse cutscenes:
-              // 1) Calm entry tangent [0.25..0.65] * |deltaY| preserves gentle scroll momentum without stalling or rushing.
-              // 2) Blending 35% Hermite + 65% easeInOutCubic peaks speed at the visor/sphere handoff (~t=0.5), then eases calmly to 0.
+              // Gentle momentum-matched S-curve:
+              // 1) Clamp entry tangent [0.18..0.50] * |deltaY| to hand off smoothly from manual scroll speed.
+              // 2) Blend 55% Hermite + 45% sineInOut (lower peak speed than cubic) for a soft, composed settle.
               const rawM0 = scrollVelocityPxPerSec * durationS;
               const sameDirMag = deltaY >= 0 ? rawM0 : -rawM0;
               const clampedMag = Math.max(
-                Math.abs(deltaY) * 0.25,
-                Math.min(Math.abs(deltaY) * 0.65, Math.max(0, sameDirMag))
+                Math.abs(deltaY) * 0.18,
+                Math.min(Math.abs(deltaY) * 0.5, Math.max(0, sameDirMag))
               );
               const m0Norm = deltaY === 0 ? 0 : clampedMag / Math.abs(deltaY);
               const proxy = { t: 0 };
@@ -1021,9 +1092,8 @@ export function SphereShowcaseRuntime({
                   const t3 = t2 * t;
                   const hermiteNorm =
                     (t3 - 2 * t2 + t) * m0Norm + (-2 * t3 + 3 * t2);
-                  const cubicNorm =
-                    t < 0.5 ? 4 * t3 : 1 - Math.pow(-2 * t + 2, 3) / 2;
-                  const s = 0.35 * hermiteNorm + 0.65 * cubicNorm;
+                  const sineNorm = 0.5 - Math.cos(Math.PI * t) * 0.5;
+                  const s = 0.55 * hermiteNorm + 0.45 * sineNorm;
                   const y = startY + deltaY * s;
 
                   const activeLenis =
@@ -1054,7 +1124,7 @@ export function SphereShowcaseRuntime({
                   const mappedTarget = mapScrollToEngineProgress(targetP);
                   engine.setProgress(mappedTarget, true);
                   applyDomChoreography(targetP, mappedTarget);
-                  cutsceneCooldownUntil = performance.now() + 260;
+                  cutsceneCooldownUntil = performance.now() + 340;
                   engine.setInteractive(true);
                 },
               });
@@ -1065,15 +1135,15 @@ export function SphereShowcaseRuntime({
               cancelWordSettle();
               if (!cutsceneActive) return;
               const elapsed = performance.now() - cutsceneStartedAt;
-              if (elapsed < 320) return;
+              if (elapsed < 120) return;
 
               const oppositeDir =
-                (cutsceneDirection === 1 && e.deltaY < -35) ||
-                (cutsceneDirection === -1 && e.deltaY > 35);
-              const strongForce = Math.abs(e.deltaY) >= 95;
+                (cutsceneDirection === 1 && e.deltaY < -12) ||
+                (cutsceneDirection === -1 && e.deltaY > 12);
+              const strongForce = Math.abs(e.deltaY) >= 55;
 
               if (oppositeDir || strongForce) {
-                cancelCutscene();
+                cancelCutscene(true);
               }
             }
 
@@ -1086,11 +1156,11 @@ export function SphereShowcaseRuntime({
             function handleTouchMove(e: TouchEvent) {
               if (isModalActiveRef.current) return;
               if (!cutsceneActive) return;
-              if (performance.now() - cutsceneStartedAt < 280) return;
+              if (performance.now() - cutsceneStartedAt < 120) return;
               const delta =
                 touchStartY - (e.touches[0]?.clientY ?? touchStartY);
-              if (Math.abs(delta) >= 48) {
-                cancelCutscene();
+              if (Math.abs(delta) >= 18) {
+                cancelCutscene(true);
               }
             }
 
@@ -1245,6 +1315,128 @@ export function SphereShowcaseRuntime({
             engine.setProgress(mappedInitial);
             applyDomChoreography(stProgress, mappedInitial);
 
+            /**
+             * Locks both desktop rail endpoints to live typography without per-frame scroll reads:
+             * - Top ("Scroll") uses unscaled `offsetTop` so scroll-driven `scale()` never shifts it.
+             * - Bottom (100% dot) subtracts the word span's live `translateY` (`wordY` = +18px before reveal)
+             *   and measures the loaded font's real "." ink bounds via Canvas `measureText(".")` so dot
+             *   diameter and vertical center match Ownership.'s period pixel-for-pixel.
+             * Keep all DOM reads batched before style writes; triggered only on mount, fonts.ready, and resize.
+             */
+            const syncRailEndpoints = () => {
+              if (window.innerWidth < 1024) return;
+              const railEl = railRef.current;
+              const trackEl = railTrackRef.current;
+              const labelEl = railLabelRef.current;
+              const titleEl = titleRefBoxRef.current.current;
+              const ownerDotEl = revealWrapRef.current?.querySelector(
+                '[data-keep-highlighted="true"] .ss-reveal-punct'
+              );
+              const frameEl = railEl?.offsetParent as HTMLElement | null;
+              if (
+                !railEl ||
+                !trackEl ||
+                !labelEl ||
+                !titleEl ||
+                !ownerDotEl ||
+                !frameEl
+              ) {
+                return;
+              }
+              const introTopEl = titleEl.querySelector(
+                ".ss-intro-secondary"
+              ) as HTMLElement | null;
+              if (!introTopEl) return;
+
+              // Read all layout metrics before writing styles (zero thrash)
+              const frameRect = frameEl.getBoundingClientRect();
+              const dotRect = ownerDotEl.getBoundingClientRect();
+              const labelH = labelEl.getBoundingClientRect().height || 12;
+
+              // Use unscaled offsetTop so the start anchor never jumps when title scales or fades mid-scroll
+              const topY = titleEl.offsetTop + introTopEl.offsetTop;
+              // Subtract live wordY reveal transform (translate3d(0, 18px, 0) before reveal)
+              const ownerWordEl = ownerDotEl.closest(
+                "[data-keep-highlighted]"
+              ) as HTMLElement | null;
+              const wordTransform = ownerWordEl
+                ? window.getComputedStyle(ownerWordEl).transform
+                : "none";
+              const wordTranslateY =
+                wordTransform && wordTransform !== "none"
+                  ? new DOMMatrixReadOnly(wordTransform).m42
+                  : 0;
+
+              // Measure exact loaded-font glyph bounds for "." so both dot centers & sizes match 1:1
+              const computedDot = window.getComputedStyle(ownerDotEl);
+              const fontSizePx = parseFloat(computedDot.fontSize) || 32;
+              let periodCenterFromBottom = fontSizePx * 0.305;
+              let matchedSize = Math.max(4, Math.min(8, fontSizePx * 0.145));
+
+              const metricCanvas = document.createElement("canvas");
+              const metricCtx = metricCanvas.getContext("2d");
+              if (metricCtx) {
+                metricCtx.font = `${computedDot.fontWeight} ${computedDot.fontSize} ${computedDot.fontFamily}`;
+                const metrics = metricCtx.measureText(".");
+                if (
+                  typeof metrics.fontBoundingBoxAscent === "number" &&
+                  typeof metrics.fontBoundingBoxDescent === "number" &&
+                  typeof metrics.actualBoundingBoxAscent === "number" &&
+                  typeof metrics.actualBoundingBoxDescent === "number"
+                ) {
+                  const fontBoxH =
+                    metrics.fontBoundingBoxAscent +
+                    metrics.fontBoundingBoxDescent;
+                  const boxScale =
+                    fontBoxH > 0 && dotRect.height > 0
+                      ? dotRect.height / fontBoxH
+                      : 1;
+                  const baselineFromBottom =
+                    metrics.fontBoundingBoxDescent * boxScale;
+                  const glyphCenterAboveBaseline =
+                    (metrics.actualBoundingBoxAscent -
+                      metrics.actualBoundingBoxDescent) /
+                    2;
+                  periodCenterFromBottom =
+                    baselineFromBottom + glyphCenterAboveBaseline;
+                  const paintedH =
+                    metrics.actualBoundingBoxAscent +
+                    metrics.actualBoundingBoxDescent;
+                  if (paintedH > 1) {
+                    matchedSize = Math.max(3.5, Math.min(8, paintedH));
+                  }
+                }
+              }
+
+              const dotVisualY =
+                dotRect.bottom -
+                frameRect.top -
+                wordTranslateY -
+                periodCenterFromBottom;
+              const trackH = Math.max(96, dotVisualY - (topY + labelH + 10));
+
+              const railDotEl = railDotRef.current;
+              if (railDotEl) {
+                railDotEl.style.width = `${matchedSize.toFixed(2)}px`;
+                railDotEl.style.height = `${matchedSize.toFixed(2)}px`;
+                railDotEl.style.marginLeft = `${(-matchedSize / 2).toFixed(2)}px`;
+                railDotEl.style.marginTop = `${(-matchedSize / 2).toFixed(2)}px`;
+              }
+
+              railEl.style.top = `${topY.toFixed(1)}px`;
+              trackEl.style.height = `${trackH.toFixed(1)}px`;
+            };
+
+            const railFrameEl = railRef.current
+              ?.offsetParent as HTMLElement | null;
+            const railResizeObserver =
+              typeof ResizeObserver !== "undefined" && railFrameEl
+                ? new ResizeObserver(() => syncRailEndpoints())
+                : null;
+            if (railResizeObserver && railFrameEl) {
+              railResizeObserver.observe(railFrameEl);
+            }
+
             const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
             const syncMotion = () => {
               applyArrivalOffset(arrivalSt.progress);
@@ -1256,12 +1448,49 @@ export function SphereShowcaseRuntime({
                 currentP,
                 mapScrollToEngineProgress(currentP)
               );
+              syncRailEndpoints();
             };
             mq.addEventListener("change", syncMotion);
+            syncRailEndpoints();
+            let fontsReadyDisposed = false;
+            if (typeof document !== "undefined" && document.fonts?.ready) {
+              void document.fonts.ready.then(() => {
+                if (!fontsReadyDisposed) {
+                  syncRailEndpoints();
+                }
+              });
+            }
+
+            let resizeRafId = 0;
+            const handleResize = () => {
+              if (resizeRafId !== 0) return;
+              resizeRafId = window.requestAnimationFrame(() => {
+                resizeRafId = 0;
+                engine.resize();
+                ScrollTrigger.refresh();
+                syncMotion();
+              });
+            };
+            window.addEventListener("resize", handleResize, { passive: true });
+            window.addEventListener("orientationchange", handleResize, {
+              passive: true,
+            });
 
             cleanupRuntime = () => {
+              fontsReadyDisposed = true;
+              railResizeObserver?.disconnect();
               onProgressSlideSyncRef.current = null;
               mq.removeEventListener("change", syncMotion);
+              window.removeEventListener("resize", handleResize);
+              window.removeEventListener("orientationchange", handleResize);
+              if (resizeRafId !== 0) {
+                window.cancelAnimationFrame(resizeRafId);
+                resizeRafId = 0;
+              }
+              if (railIdleTimerRef.current !== null) {
+                window.clearTimeout(railIdleTimerRef.current);
+                railIdleTimerRef.current = null;
+              }
               cancelIdleCardPreload();
               cancelSlideBatch?.();
               cancelCutscene();
@@ -1544,6 +1773,34 @@ export function SphereShowcaseRuntime({
           className="ss-reveal-field-mask"
           options={SPHERE_HOVER_FIELD_OPTIONS}
         />
+      </div>
+
+      {/* Layer 1: Desktop-scoped vertical progress rail sits behind WebGL headset */}
+      <div ref={railRef} className="ss-progress-rail" aria-hidden="true">
+        <span ref={railLabelRef} className="ss-progress-rail-label">
+          Scroll
+        </span>
+        <div ref={railTrackRef} className="ss-progress-rail-track">
+          <div ref={railMaskRef} className="ss-progress-rail-masked">
+            <span
+              ref={(el) => {
+                railTickRefs.current[0] = el;
+              }}
+              className="ss-progress-rail-tick"
+              data-passed="false"
+              style={{ top: "32.6%" }}
+            />
+            <span
+              ref={(el) => {
+                railTickRefs.current[1] = el;
+              }}
+              className="ss-progress-rail-tick"
+              data-passed="false"
+              style={{ top: "67.4%" }}
+            />
+          </div>
+          <div ref={railDotRef} className="ss-progress-rail-dot" />
+        </div>
       </div>
 
       {/* Layer 2: Transparent WebGL canvas renders 3D headset and sphere above intro headline */}

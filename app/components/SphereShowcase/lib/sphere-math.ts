@@ -14,19 +14,18 @@ export function clamp01(value: number): number {
 
 /**
  * Remaps normalized section scroll [0..1] to the 3D engine timeline [0..1]:
- * - [0.00..0.085] ("Innovations." + initial blur): engine stays at 0 (headset offscreen below).
- * - [0.085..0.44] ("Thinking." -> "Creations." hold -> depth recede):
- *   seamless power curve (t^2.2) keeps the headset low in its moon phase while
- *   "Thinking." and "Creations." are read, then sweeps smoothly up to cover [0..0.165]
- *   before the autoplay visor dive.
- * - [0.44..1.00]: visor dive -> 3D sphere -> statement reveal [0.165..1.00].
+ * - [0.00..0.39] ("Innovations." -> "Thinking." -> "Creations." hold -> depth recede):
+ *   seamless power curve (t^4.2) starts lifting the peeking headset crown immediately
+ *   on scroll while keeping it low until all three words finish revealing, then sweeps
+ *   up to cover [0..0.16] before the autoplay visor dive.
+ * - [0.39..1.00]: visor dive -> 3D sphere -> statement reveal [0.16..1.00].
  */
 export const INTRO_BLUR_START = 0.065;
-export const INTRO_HEADSET_START = 0.085;
+export const INTRO_HEADSET_START = 0;
 // Tune together with CUTSCENE_FORWARD_TRIGGER in SphereShowcase.tsx to adjust when the visor dive begins
 export const INTRO_SCROLL_END = 0.39;
 export const ENGINE_INTRO_END = 0.16;
-const INTRO_HEADSET_POWER = 3.5;
+const INTRO_HEADSET_POWER = 4.2;
 
 export function mapScrollToEngineProgress(scrollProgress: number): number {
   const p = clamp01(scrollProgress);

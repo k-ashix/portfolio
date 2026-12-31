@@ -131,6 +131,116 @@
 
 /* --- IMMERSION TRACK & STICKY VIEWPORT (END) --- */
 
+/* --- SCOPED VERTICAL PROGRESS RAIL (DESKTOP, Z-INDEX 1 BEHIND WEBGL HEADSET) ---
+   Invariants (paired with `syncRailEndpoints` in lib/SphereShowcaseRuntime.tsx):
+   - Keep z-index: 1 so `.ss-webgl-canvas` (z-index: 2) passes cleanly in front of the rail.
+   - `top` and `.ss-progress-rail-track` `height` are overwritten dynamically on desktop (>= 1024px);
+     these values serve as SSR fallbacks.
+   - `.ss-progress-rail-dot` uses negative margins instead of `translate(-50%, -50%)` to avoid
+     oval stretching on fractional-DPR displays; size is matched dynamically to Ownership.'s period. */
+.ss-progress-rail {
+  position: absolute;
+  right: clamp(16px, 2.4vw, 32px);
+  /* Match the top edge of "Scroll" to the top cap-height of "ENTER THE WORLD" */
+  top: calc(50% - clamp(68px, 7.5vw, 84px));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 44px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ss-progress-rail-track {
+  position: relative;
+  width: 12px;
+  height: clamp(112px, 18svh, 148px);
+}
+
+/* Invisible CSS mask wraps ONLY the rail line & ticks so nothing else is affected */
+.ss-progress-rail-masked {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 40%,
+    transparent 58%
+  );
+  mask-image: linear-gradient(to bottom, black 0%, black 40%, transparent 58%);
+}
+
+.ss-progress-rail-masked::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform: translate3d(-50%, 0, 0);
+  background-color: rgba(246, 245, 240, 0.2);
+}
+
+.ss-progress-rail-tick {
+  position: absolute;
+  left: 50%;
+  width: 9px;
+  height: 1px;
+  transform: translate3d(-50%, 0, 0);
+  background-color: rgba(246, 245, 240, 0.34);
+  transition: background-color 160ms ease-out;
+}
+
+.ss-progress-rail-tick[data-passed="true"] {
+  background-color: rgba(246, 245, 240, 0.82);
+}
+
+.ss-progress-rail-dot {
+  --ss-dot-fallback: calc(clamp(1.25rem, 2.55vw, 3.05rem) * 0.132);
+  position: absolute;
+  left: 50%;
+  top: 0%;
+  width: var(--ss-dot-fallback);
+  height: var(--ss-dot-fallback);
+  margin-left: calc(var(--ss-dot-fallback) / -2);
+  margin-top: calc(var(--ss-dot-fallback) / -2);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background-color: var(
+    --ss-accent-violet,
+    var(--color-loader-accent, #fa3600)
+  );
+}
+
+.ss-progress-rail-label {
+  min-width: 4.5ch;
+  text-align: center;
+  font-family: var(
+    --ss-font-body,
+    var(--font-body, var(--font-inter, system-ui, -apple-system, sans-serif))
+  );
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: rgba(246, 245, 240, 0.5);
+  white-space: nowrap;
+  transition: opacity 220ms ease-out;
+}
+
+@media (max-width: 1023px) {
+  .ss-progress-rail {
+    display: none;
+  }
+}
+
+/* --- PROGRESS RAIL (END) --- */
+
 /* --- OVERLAY STAGE & TYPOGRAPHY --- */
 .ss-intro-stage {
   position: absolute;

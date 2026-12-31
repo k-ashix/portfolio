@@ -351,7 +351,7 @@ export function createSphereEngine(
     }
 
     if (headsetRoot) {
-      const visible = p >= 0.001 && p < 0.28;
+      const visible = p < 0.28;
       headsetRoot.visible = visible;
 
       if (visible) {
@@ -942,11 +942,22 @@ export function createSphereEngine(
     syncLoopState();
   }
 
+  let lastWidth = 0;
+  let lastHeight = 0;
+  let lastDpr = 0;
+  let resizeRafId = 0;
+
   function resize() {
     if (disposed || !booted || !renderer || !camera) return;
     const { width, height } = getSize();
-    currentAspect = width / height;
     const dpr = getDpr();
+    if (width === lastWidth && height === lastHeight && dpr === lastDpr) {
+      return;
+    }
+    lastWidth = width;
+    lastHeight = height;
+    lastDpr = dpr;
+    currentAspect = width / height;
 
     camera.aspect = currentAspect;
     camera.updateProjectionMatrix();
@@ -961,6 +972,18 @@ export function createSphereEngine(
     needsRender = true;
     renderFrame();
     syncLoopState();
+  }
+
+  function scheduleResize() {
+    if (disposed || resizeRafId !== 0) return;
+    if (typeof requestAnimationFrame === "undefined") {
+      resize();
+      return;
+    }
+    resizeRafId = requestAnimationFrame(() => {
+      resizeRafId = 0;
+      resize();
+    });
   }
 
   // Three-zone visibility lifecycle:
@@ -1012,7 +1035,7 @@ export function createSphereEngine(
 
   const resizeObserver =
     typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(() => resize())
+      ? new ResizeObserver(() => scheduleResize())
       : null;
   if (resizeObserver && canvas.parentElement) {
     resizeObserver.observe(canvas.parentElement);
@@ -1029,7 +1052,10 @@ export function createSphereEngine(
       passive: true,
     });
     window.addEventListener("blur", handlePointerBlur);
-    window.addEventListener("resize", resize, { passive: true });
+    window.addEventListener("resize", scheduleResize, { passive: true });
+    window.addEventListener("orientationchange", scheduleResize, {
+      passive: true,
+    });
   }
   if (typeof document !== "undefined") {
     document.addEventListener("mouseleave", handlePointerBlur);
@@ -1230,6 +1256,10 @@ export function createSphereEngine(
         cancelAnimationFrame(rafId);
         rafId = 0;
       }
+      if (resizeRafId !== 0) {
+        cancelAnimationFrame(resizeRafId);
+        resizeRafId = 0;
+      }
       prewarmObserver.disconnect();
       renderZoneObserver.disconnect();
       coreViewportObserver.disconnect();
@@ -1240,7 +1270,8 @@ export function createSphereEngine(
         window.removeEventListener("pointerdown", handlePointerDown);
         window.removeEventListener("pointerup", handlePointerUp);
         window.removeEventListener("blur", handlePointerBlur);
-        window.removeEventListener("resize", resize);
+        window.removeEventListener("resize", scheduleResize);
+        window.removeEventListener("orientationchange", scheduleResize);
       }
       if (typeof document !== "undefined") {
         document.removeEventListener("mouseleave", handlePointerBlur);
