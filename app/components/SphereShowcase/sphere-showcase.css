@@ -139,6 +139,11 @@
    - `.ss-progress-rail-dot` uses negative margins instead of `translate(-50%, -50%)` to avoid
      oval stretching on fractional-DPR displays; size is matched dynamically to Ownership.'s period. */
 .ss-progress-rail {
+  --ss-rail-line: rgba(246, 245, 240, 0.2);
+  --ss-rail-tick: rgba(246, 245, 240, 0.34);
+  --ss-rail-tick-passed: rgba(246, 245, 240, 0.82);
+  --ss-rail-dot: var(--ss-accent-violet, var(--color-loader-accent, #fa3600));
+  --ss-rail-label: rgba(246, 245, 240, 0.5);
   position: absolute;
   right: clamp(16px, 2.4vw, 32px);
   /* Match the top edge of "Scroll" to the top cap-height of "ENTER THE WORLD" */
@@ -151,6 +156,14 @@
   width: 44px;
   pointer-events: none;
   user-select: none;
+}
+
+:root[data-theme="light"] .ss-progress-rail {
+  --ss-rail-line: rgba(250, 54, 0, 0.36);
+  --ss-rail-tick: rgba(250, 54, 0, 0.65);
+  --ss-rail-tick-passed: rgba(0, 0, 0, 0.8);
+  --ss-rail-dot: #000000;
+  --ss-rail-label: rgba(0, 0, 0, 0.56);
 }
 
 .ss-progress-rail-track {
@@ -181,7 +194,7 @@
   bottom: 0;
   width: 1px;
   transform: translate3d(-50%, 0, 0);
-  background-color: rgba(246, 245, 240, 0.2);
+  background-color: var(--ss-rail-line);
 }
 
 .ss-progress-rail-tick {
@@ -190,12 +203,12 @@
   width: 9px;
   height: 1px;
   transform: translate3d(-50%, 0, 0);
-  background-color: rgba(246, 245, 240, 0.34);
+  background-color: var(--ss-rail-tick);
   transition: background-color 160ms ease-out;
 }
 
 .ss-progress-rail-tick[data-passed="true"] {
-  background-color: rgba(246, 245, 240, 0.82);
+  background-color: var(--ss-rail-tick-passed);
 }
 
 .ss-progress-rail-dot {
@@ -211,10 +224,7 @@
   flex-shrink: 0;
   box-sizing: border-box;
   border-radius: 50%;
-  background-color: var(
-    --ss-accent-violet,
-    var(--color-loader-accent, #fa3600)
-  );
+  background-color: var(--ss-rail-dot);
 }
 
 .ss-progress-rail-label {
@@ -228,7 +238,7 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
-  color: rgba(246, 245, 240, 0.5);
+  color: var(--ss-rail-label);
   white-space: nowrap;
   transition: opacity 220ms ease-out;
 }

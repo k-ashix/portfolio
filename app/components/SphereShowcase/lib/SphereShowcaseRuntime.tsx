@@ -580,6 +580,53 @@ export function SphereShowcaseRuntime({
         }
       }
 
+      // Blend rail tokens from Light Shade (orange seam + black dot) into always-black sphere stage
+      const railRoot = railRef.current;
+      if (railRoot) {
+        const isLightTheme =
+          typeof document !== "undefined" &&
+          document.documentElement.dataset.theme === "light";
+        const darkT = rangeProgress(engineP, 0.18, 0.25);
+        if (isLightTheme && darkT > 0.001) {
+          const mix = (
+            a: readonly [number, number, number, number],
+            b: readonly [number, number, number, number]
+          ) =>
+            `rgba(${Math.round(a[0] + (b[0] - a[0]) * darkT)}, ${Math.round(
+              a[1] + (b[1] - a[1]) * darkT
+            )}, ${Math.round(a[2] + (b[2] - a[2]) * darkT)}, ${(
+              a[3] +
+              (b[3] - a[3]) * darkT
+            ).toFixed(3)})`;
+          railRoot.style.setProperty(
+            "--ss-rail-line",
+            mix([250, 54, 0, 0.36], [246, 245, 240, 0.2])
+          );
+          railRoot.style.setProperty(
+            "--ss-rail-tick",
+            mix([250, 54, 0, 0.65], [246, 245, 240, 0.34])
+          );
+          railRoot.style.setProperty(
+            "--ss-rail-tick-passed",
+            mix([0, 0, 0, 0.8], [246, 245, 240, 0.82])
+          );
+          railRoot.style.setProperty(
+            "--ss-rail-dot",
+            mix([0, 0, 0, 1], [250, 54, 0, 1])
+          );
+          railRoot.style.setProperty(
+            "--ss-rail-label",
+            mix([0, 0, 0, 0.56], [246, 245, 240, 0.5])
+          );
+        } else if (railRoot.style.getPropertyValue("--ss-rail-dot")) {
+          railRoot.style.removeProperty("--ss-rail-line");
+          railRoot.style.removeProperty("--ss-rail-tick");
+          railRoot.style.removeProperty("--ss-rail-tick-passed");
+          railRoot.style.removeProperty("--ss-rail-dot");
+          railRoot.style.removeProperty("--ss-rail-label");
+        }
+      }
+
       const clampedScroll = scrollP < 0 ? 0 : scrollP > 1 ? 1 : scrollP;
       // Rail dot travels 0->100% across [0..RAIL_LOCK_P] and stays locked on Ownership.'s row afterward.
       // Keep milestone ticks (0.28 / 0.86 = 32.6%, 0.58 / 0.86 = 67.4%) in sync if RAIL_LOCK_P changes.
