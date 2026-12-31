@@ -134,7 +134,7 @@
 /* --- SCOPED VERTICAL PROGRESS RAIL (DESKTOP, Z-INDEX 1 BEHIND WEBGL HEADSET) ---
    Invariants (paired with `syncRailEndpoints` in lib/SphereShowcaseRuntime.tsx):
    - Keep z-index: 1 so `.ss-webgl-canvas` (z-index: 2) passes cleanly in front of the rail.
-   - `top` and `.ss-progress-rail-track` `height` are overwritten dynamically on desktop (>= 1024px);
+   - `top` and `.ss-progress-rail-track` `height` are overwritten dynamically across all viewports;
      these values serve as SSR fallbacks.
    - `.ss-progress-rail-dot` uses negative margins instead of `translate(-50%, -50%)` to avoid
      oval stretching on fractional-DPR displays; size is matched dynamically to Ownership.'s period. */
@@ -245,6 +245,32 @@
 
 @media (max-width: 1023px) {
   .ss-progress-rail {
+    right: 8px;
+    width: 32px;
+    gap: 8px;
+  }
+
+  .ss-progress-rail-tick {
+    width: 6px;
+  }
+
+  .ss-progress-rail-label {
+    min-width: 3.8ch;
+  }
+}
+
+@media (max-width: 767px) {
+  .ss-progress-rail {
+    right: 6px;
+    width: 28px;
+    gap: 6px;
+  }
+
+  .ss-progress-rail-tick {
+    width: 5px;
+  }
+
+  .ss-progress-rail-label {
     display: none;
   }
 }

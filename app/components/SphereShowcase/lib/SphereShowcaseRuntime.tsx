@@ -1371,7 +1371,6 @@ export function SphereShowcaseRuntime({
              * Keep all DOM reads batched before style writes; triggered only on mount, fonts.ready, and resize.
              */
             const syncRailEndpoints = () => {
-              if (window.innerWidth < 1024) return;
               const railEl = railRef.current;
               const trackEl = railTrackRef.current;
               const labelEl = railLabelRef.current;
@@ -1398,7 +1397,7 @@ export function SphereShowcaseRuntime({
               // Read all layout metrics before writing styles (zero thrash)
               const frameRect = frameEl.getBoundingClientRect();
               const dotRect = ownerDotEl.getBoundingClientRect();
-              const labelH = labelEl.getBoundingClientRect().height || 12;
+              const labelH = labelEl.getBoundingClientRect().height;
 
               // Use unscaled offsetTop so the start anchor never jumps when title scales or fades mid-scroll
               const topY = titleEl.offsetTop + introTopEl.offsetTop;
@@ -1455,12 +1454,15 @@ export function SphereShowcaseRuntime({
                 }
               }
 
+              const railGap =
+                parseFloat(window.getComputedStyle(railEl).rowGap) || 10;
               const dotVisualY =
                 dotRect.bottom -
                 frameRect.top -
                 wordTranslateY -
                 periodCenterFromBottom;
-              const trackH = Math.max(96, dotVisualY - (topY + labelH + 10));
+              const topInset = labelH > 0 ? labelH + railGap : 0;
+              const trackH = Math.max(96, dotVisualY - (topY + topInset));
 
               const railDotEl = railDotRef.current;
               if (railDotEl) {
