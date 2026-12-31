@@ -45,10 +45,47 @@ export const NAV_ITEMS: ReadonlyArray<NavItem> = [
         href: `/?${WORK_QUERY_PARAM}=${project.id}`,
         workId: project.id,
       })),
+    ],
+  },
+  {
+    id: "about",
+    label: "ABOUT",
+    href: "/about",
+  },
+  {
+    id: "components",
+    label: "COMPONENTS",
+    href: "/components",
+  },
+  {
+    id: "journal",
+    label: "JOURNAL",
+    // TODO: href: "/journal" when Journal page ships
+  },
+  {
+    id: "contact",
+    label: "CONTACT",
+    variant: "accent",
+    href: `mailto:${CONTACT_EMAIL}`,
+    // TODO: Switch to "/#contact" if a dedicated contact section is added.
+  },
+];
+
+// Keep `/about` drafting-rail Navbar unchanged at 4 cells.
+export const ABOUT_NAV_ITEMS: ReadonlyArray<NavItem> = [
+  {
+    id: "work",
+    label: "WORK",
+    children: [
+      ...ENGINEERING_PROJECTS.map((project) => ({
+        id: project.id,
+        label: project.title,
+        href: `/?${WORK_QUERY_PARAM}=${project.id}`,
+        workId: project.id,
+      })),
       {
         id: "3d-elem",
         label: "3D Elem",
-        // TODO: href: "/elements" (or "/work/elements") when 3D Elem library & live components showcase ships
       },
     ],
   },
@@ -67,7 +104,6 @@ export const NAV_ITEMS: ReadonlyArray<NavItem> = [
     label: "CONTACT",
     variant: "accent",
     href: `mailto:${CONTACT_EMAIL}`,
-    // TODO: Switch to "/#contact" if a dedicated contact section is added.
   },
 ];
 
@@ -81,8 +117,11 @@ export const MOBILE_NAV_CONTENT: MobileNavContent = {
     href: "/",
     ariaLabel: `${BRAND_NAME}, home`,
   },
-  items: NAV_ITEMS.filter((item) => item.variant !== "accent").map(
-    (item): MobileNavItem =>
+  items: NAV_ITEMS.filter((item) => item.variant !== "accent")
+    .sort((a, b) =>
+      a.id === "components" ? 1 : b.id === "components" ? -1 : 0
+    )
+    .map((item): MobileNavItem =>
       item.children?.length
         ? {
             id: item.id,
@@ -101,7 +140,7 @@ export const MOBILE_NAV_CONTENT: MobileNavContent = {
             label: item.label,
             href: item.href,
           }
-  ),
+    ),
   primaryAction: mobileContactItem
     ? {
         label: "Get in Touch",

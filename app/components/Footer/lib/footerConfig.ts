@@ -38,9 +38,14 @@ export const FOOTER_EXPLORE_LINKS: ReadonlyArray<FooterNavLink> = [
     href: "/#engineering",
   },
   {
-    id: "showcase",
-    label: "Showcase",
-    href: "/#showcase",
+    id: "components",
+    label: "Components",
+    href: "/components",
+  },
+  {
+    id: "journal",
+    label: "Journal",
+    // TODO: href: "/journal" when Journal page ships
   },
 ];
 

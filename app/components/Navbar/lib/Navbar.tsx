@@ -13,6 +13,7 @@ import { PaperTexture } from "@/app/components/ui/PaperTexture";
 import { useSmoothScroll } from "@/app/components/ui/SmoothScroll";
 import { usePixelFill } from "@/app/components/Button";
 import {
+  ABOUT_NAV_ITEMS,
   BRAND_NAME,
   HERO_STATUS_LABEL,
   MOBILE_NAV_CONTENT,
@@ -192,7 +193,11 @@ export function Navbar() {
 
           <nav
             aria-label="Primary"
-            className="relative z-10 grid grid-cols-2 md:grid-cols-[minmax(14rem,2.4fr)_repeat(4,minmax(6.75rem,1fr))]"
+            className={`relative z-10 grid grid-cols-2 ${
+              isAboutRoute
+                ? "md:grid-cols-[minmax(14rem,2.4fr)_repeat(4,minmax(6.75rem,1fr))]"
+                : "md:grid-cols-[minmax(14rem,2.4fr)_repeat(5,minmax(6.75rem,1fr))]"
+            }`}
           >
             {isAboutRoute && (
               <Link
@@ -282,7 +287,7 @@ export function Navbar() {
 
             {/* Desktop navigation cells */}
             <ul className="contents max-md:hidden">
-              {NAV_ITEMS.map((item) => {
+              {(isAboutRoute ? ABOUT_NAV_ITEMS : NAV_ITEMS).map((item) => {
                 const isOpen = openDropdownId === item.id;
                 const panelId = `${baseId}-panel-${item.id}`;
 
