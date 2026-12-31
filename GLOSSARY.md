@@ -32,6 +32,10 @@ _Avoid_: Bio page, profile page, CV route
 The dedicated `/component` route framed in a `DraftingFrame` presenting interactive UI and 3D component showcases.
 _Avoid_: Components page, UI gallery route
 
+**RegistryComponent**:
+A publishable, standalone interactive component housed under `registry/<slug>/` (with optional static assets under `public/registry/<slug>/`), physically separated from the Portfolio's own site components under `app/components/` and showcased via `ComponentPage`.
+_Avoid_: Portfolio component, widget, vendor component
+
 **DraftingFrame**:
 The shared centered blueprint rail frame, horizontal rule bands, hatched dividers, light-mode paper grain, and aligned Shade toggle shared by `AboutPage` and `ComponentPage`.
 _Avoid_: About layout, page shell, grid wrapper

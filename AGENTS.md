@@ -31,6 +31,8 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 Components are deep modules: see [app/components/README.md](./app/components/README.md) before adding or importing one.
 
+Registry showcase components are isolated deep modules: see [registry/README.md](./registry/README.md) before adding or importing one.
+
 Also follow [.agents/rules/AGENTS.md](./.agents/rules/AGENTS.md) — read only the sibling rule file matching your current task (always read [.agents/rules/git.md](./.agents/rules/git.md) before any git/GitHub action).
 
 <!-- BEGIN:nextjs-agent-upgrade -->

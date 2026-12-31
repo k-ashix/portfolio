@@ -1,74 +1,64 @@
 // @ts-check
 // Deep-module enforcement for dependency-cruiser.
 //
-// Each package under the packages root is a DEEP MODULE: a lot of behaviour
-// behind a small interface. A package's PUBLIC SURFACE is its ENTRY POINTS:
-// the files at the package root. Implementation lives in SUBFOLDERS and is
-// private (by convention `lib/` for implementation and `tests/` for tests,
-// though any subfolder is private). A package may expose several small entry
-// points (index.ts, client.ts, server.ts, …); prefer that over one giant
-// barrel index.
+// Enforces deep-module boundaries across both package roots:
+//   - `app/components` (site components powering the Portfolio itself)
+//   - `registry`       (publishable showcase components for `/component`)
 //
-// The only thing you should ever need to edit here is PACKAGES_ROOT.
+// Each immediate child directory is a flat DEEP MODULE: root files are its
+// public entry points, and every subfolder (`lib/`, `tests/`, etc.) is private.
 
-/** Where packages live. One immediate child dir per package (flat, no nesting). */
-const PACKAGES_ROOT = "app/components";
+const PACKAGE_ROOTS = ["app/components", "registry"];
 
-// --- derived patterns (no need to edit) -------------------------------------
-const R = PACKAGES_ROOT;
-/**
- * A package's private internals: anything nested inside a package subfolder.
- * The package's root files are its entry points and are NOT matched here:
- * they stay importable from outside.
- */
-const PACKAGE_INTERNALS = `^${R}/[^/]+/[^/]+/`;
+function buildPackageRules(root) {
+  const internals = `^${root}/[^/]+/[^/]+/`;
+  const slug = root.replace(/\//g, "-");
+
+  return [
+    {
+      name: `entrypoint-boundary-from-app-${slug}`,
+      comment: `App/root code may import a ${root} package's entry points (root files), never anything inside its subfolders.`,
+      severity: "error",
+      from: { pathNot: `^${root}/` },
+      to: { path: internals },
+    },
+    {
+      name: `entrypoint-boundary-across-packages-${slug}`,
+      comment: `Files inside a ${root} package import each other freely, but reach OTHER packages only through their root entry points.`,
+      severity: "error",
+      from: { path: `^${root}/([^/]+)/`, pathNot: `^${root}/[^/]+/tests/` },
+      to: {
+        path: internals,
+        pathNot: `^${root}/$1/`,
+      },
+    },
+    {
+      name: `tests-through-entrypoints-${slug}`,
+      comment: `Tests inside ${root}/<pkg>/tests/ may import entry points and their own tests/ fixtures, never package internals.`,
+      severity: "error",
+      from: { path: `^${root}/([^/]+)/tests/` },
+      to: {
+        path: internals,
+        pathNot: `^${root}/$1/tests/`,
+      },
+    },
+    {
+      name: `tests-folder-is-private-${slug}`,
+      comment: `A ${root} package's tests/ folder is reachable only from tests.`,
+      severity: "error",
+      from: { path: `^${root}/[^/]+/tests/` },
+      to: { path: `^${root}/[^/]+/tests/` },
+    },
+  ];
+}
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
-    {
-      name: "entrypoint-boundary-from-app",
-      comment:
-        "App/root code may import a package's entry points (its root files), but nothing inside its subfolders.",
-      severity: "error",
-      from: { pathNot: `^${R}/` }, // importer is NOT inside any package
-      to: { path: PACKAGE_INTERNALS },
-    },
-    {
-      name: "entrypoint-boundary-across-packages",
-      comment:
-        "A package's own files import each other freely, but may reach OTHER packages only through their entry points, never their internals.",
-      severity: "error",
-      // importer is inside a package ($1), but is not a test file
-      from: { path: `^${R}/([^/]+)/`, pathNot: `^${R}/[^/]+/tests/` },
-      to: {
-        path: PACKAGE_INTERNALS,
-        pathNot: `^${R}/$1/`, // same package → intra-package freedom
-      },
-    },
-    {
-      name: "tests-through-entrypoints",
-      comment:
-        "A package's tests exercise it through its entry points like everyone else: they may import any package's entry points and their own tests/ fixtures, but never any package's internals, not even their own.",
-      severity: "error",
-      from: { path: `^${R}/([^/]+)/tests/` }, // a test file, in package $1
-      to: {
-        path: PACKAGE_INTERNALS,
-        pathNot: `^${R}/$1/tests/`, // own tests/ fixtures → allowed
-      },
-    },
-    {
-      name: "tests-folder-is-private",
-      comment:
-        "A package's tests/ folder is reachable only from tests: nothing else may import fixtures.",
-      severity: "error",
-      from: { pathNot: `^${R}/[^/]+/tests/` }, // importer is not itself a test
-      to: { path: `^${R}/[^/]+/tests/` },
-    },
+    ...PACKAGE_ROOTS.flatMap(buildPackageRules),
     {
       name: "no-circular",
-      comment:
-        "No dependency cycles. Scope to `^${R}/` if you want to allow cycles outside packages.",
+      comment: "No dependency cycles across app/ or registry/.",
       severity: "error",
       from: {},
       to: { circular: true },

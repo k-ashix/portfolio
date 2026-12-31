@@ -16,7 +16,7 @@
     "start": "npm run build && next start",
     "test": "node --test app/components/*/tests/*",
     "lint": "eslint",
-    "lint:boundaries": "npx --no-install depcruise app",
+    "lint:boundaries": "npx --no-install depcruise app registry",
     "lint:flags": "node scripts/check-feature-flags.mjs",
     "lint:scrollbar": "node scripts/check-no-scrollbar.mjs",
     "perf:aio": "node scripts/aio-check.mjs",

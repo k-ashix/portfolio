@@ -1,0 +1,48 @@
+export { Axolotl, FolderMascot3D, default } from "./Axolotl";
+export {
+  AxolotlAnimation,
+  pickRandomBehavior,
+  pickNextIdleMicroTrigger,
+  computeMascotKinematics,
+  evaluateSwimRevealPose,
+  resolveMascotLifecycleState,
+  evaluateAxolotlIdlePose,
+  createCheekBlushTexture,
+  createPlushBodyMaterial,
+  createPlushGillMaterial,
+  detectSoftwareGl,
+  createTeardropGillGeometry,
+  createAxolotlFinTailGeometry,
+} from "./AxolotlAnimation";
+export { axolotlStyles, AxolotlStyleSheet } from "./Axolotl.styles";
+export {
+  AXOLOTL_PALETTE,
+  PLAYFUL_BEHAVIORS,
+  IDLE_MICRO_TRIGGERS,
+  SWIM_REVEAL_DURATION_SEC,
+  DEFAULT_AXOLOTL_IDLE_TIMEOUT_MS,
+  type AxolotlBehavior,
+  type IdleMicroTriggerType,
+  type MascotKinematics,
+  type MascotLifecycleState,
+  type SwimRevealPose,
+  type EvaluatedIdlePose,
+  type AxolotlProps,
+  type AxolotlAnimationProps,
+  type AxolotlAnimationRenderState,
+} from "./Axolotl.types";
+export {
+  AxolotlCursorTracking,
+  DEFAULT_CURSOR_TRACKING_CONFIG,
+  createInitialCursorTrackingState,
+  isTouchDevice,
+  computeCursorTrackingTarget,
+  stepCursorTrackingPose,
+  type AxolotlCursorTrackingProps,
+  type CursorTrackingConfig,
+  type CursorTrackingDeviceEnv,
+  type CursorTrackingInput,
+  type CursorTrackingPose,
+  type CursorTrackingState,
+  type CursorTrackingTarget,
+} from "./AxolotlCursorTracking";
