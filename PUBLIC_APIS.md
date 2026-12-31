@@ -20,7 +20,7 @@
 
 ## `@/app/components/AboutPage` (`app/components/AboutPage/index.ts`)
 
-- `AboutPage`: Server-rendered dedicated `/about` page built around a centered `780px` drafting rail inside `PaperTexture`, mounting internal sections (`ProfileHeaderSection` with live IST clock, rotating tagline, circular portrait, social strip, and live GitHub contributions; `TimeGreeting` intro bullets; numbered `CapabilitiesGrid` with monochrome icons and dashed divider; `How I Work` principles; collapsible `EducationRow`; `Experience`; collapsible `ProjectRow` with full-width expanded body, highlights, inline mod links, and chip links; and `ColophonSection`), paired with `<Footer showSlots={false} showBackToHome />` and a route-scoped flat solid `Navbar` with reused `ShadeToggleButton`.
+- `AboutPage`: Server-rendered dedicated `/about` page built inside `DraftingFrame` with `DraftingShadeToggle` and `DraftingHatchBand` (mounting `ProfileHeaderSection`, `TimeGreeting`, `CapabilitiesGrid`, `How I Work`, collapsible `EducationRow`, `Experience`, collapsible `ProjectRow`, and `ColophonSection`), paired with `<Footer showSlots={false} showBackToHome />` and the shared drafting-rail `Navbar`.
 - `ABOUT_PAGE_DATA`: Default typed content data derived from `SITE_SEO` and `SITE_PROJECTS` (with optional `highlights` and `inlineLinks` on `AboutProjectEntry`; placeholder `principles` and greeting intro marked with `TODO`).
 - Public types: `AboutPageProps`, `AboutPageData`, `AboutInlineLink`, `AboutPrinciple`, `AboutEducationDetail`, `AboutEducationEntry`, `AboutExperienceEntry`, `AboutProjectEntry` (optional `highlights`, `inlineLinks`).
 
@@ -34,6 +34,17 @@
 - `PixelButton`: Bordered pixel-fill CTA button with directional reveal animation.
 - `usePixelFill`: Hook driving pointer-tracked pixel-fill sweep on any interactive host element.
 - Public types: `PixelButtonProps`.
+
+## `@/app/components/ComponentPage` (`app/components/ComponentPage/index.ts`)
+
+- `ComponentPage`: Dedicated `/component` route framed inside `DraftingFrame` with `DraftingShadeToggle`, light-mode-only `PaperTexture`, blueprint rails, hatched dividers, and `<Footer showSlots={false} showBackToHome />`.
+
+## `@/app/components/DraftingFrame` (`app/components/DraftingFrame/index.ts`)
+
+- `DraftingFrame`: Shared blueprint route frame rendering light-mode-only `PaperTexture`, sheet-enter motion, and `--drafting-rail-*` layout tokens across `/about` and `/component`.
+- `DraftingShadeToggle`: Shared route-aligned `ShadeToggleButton` synced with the centered drafting-rail `Navbar`.
+- `DraftingRail`, `DraftingBand`, `DraftingHeadingBand`, `DraftingHatchBand`: Shared vertical rail, full-bleed horizontal rule band, heading divider band, and diagonal hatched separator primitives.
+- Public types: `DraftingFrameProps`, `DraftingRailProps`, `DraftingBandProps`, `DraftingHeadingBandProps`, `DraftingHatchBandProps`.
 
 ## `@/app/components/CoverSheet` (`app/components/CoverSheet/index.ts`)
 

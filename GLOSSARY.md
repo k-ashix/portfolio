@@ -25,8 +25,16 @@ The section immediately below the Hero ("Person Behind The Work") presenting Ash
 _Avoid_: Bio, story, intro section
 
 **AboutPage**:
-The dedicated `/about` route framed in a centered drafting rail presenting Ashish Kumar's profile header, live activity, capabilities, working principles, education, experience, selected projects, and colophon.
+The dedicated `/about` route framed in a `DraftingFrame` presenting Ashish Kumar's profile header, live activity, capabilities, working principles, education, experience, selected projects, and colophon.
 _Avoid_: Bio page, profile page, CV route
+
+**ComponentPage**:
+The dedicated `/component` route framed in a `DraftingFrame` presenting interactive UI and 3D component showcases.
+_Avoid_: Components page, UI gallery route
+
+**DraftingFrame**:
+The shared centered blueprint rail frame, horizontal rule bands, hatched dividers, light-mode paper grain, and aligned Shade toggle shared by `AboutPage` and `ComponentPage`.
+_Avoid_: About layout, page shell, grid wrapper
 
 **ContributionsStrip**:
 The 8-slot hairline grid inside `About` displaying active projects (`Edu Babu`, `Blend X`, `Be Note`, `Open-Source`), three intentionally blank upcoming slots that briefly reveal `"Soon"` on interaction, and the self-referencing `Portfolio` slot.
