@@ -83,10 +83,6 @@ export const ABOUT_NAV_ITEMS: ReadonlyArray<NavItem> = [
         href: `/?${WORK_QUERY_PARAM}=${project.id}`,
         workId: project.id,
       })),
-      {
-        id: "3d-elem",
-        label: "3D Elem",
-      },
     ],
   },
   {
