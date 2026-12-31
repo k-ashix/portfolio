@@ -2,6 +2,8 @@
 
 Consult when adding comments or completing any task.
 
+**Prerequisite**: Check [build-and-servers.md](./build-and-servers.md) before running `build` or verifying on a local server.
+
 ## Comments
 
 - Use single-line centered section markers with balanced dashes (3–10 per side, ~50–65 chars total):

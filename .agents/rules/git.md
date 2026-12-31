@@ -2,6 +2,13 @@
 
 Read this file **before** any git or GitHub action (`add`, `stage`, `commit`, `branch`, `merge`, `rebase`, `PR`, `push`).
 
+**Prerequisite**: Complete [verification.md](./verification.md) first (and [build-and-servers.md](./build-and-servers.md) before any build or server check).
+
+## Human Confirmation Gate
+
+- **Read-only inspection allowed**: `git status`, `git diff`, `git log`, `git show`, and `git branch --list` may run without asking.
+- **Mutations require explicit human confirmation**: Ask before every state-changing git or GitHub action (`add`, `stage`, `commit`, `branch` create/rename/delete, `merge`, `rebase`, `reset`, `stash`, `checkout`, `push`, `PR`).
+
 ## Branch Naming
 
 - Format: `<type>/<short-slug>` in lowercase kebab-case (e.g., `feat/pixel-mask-reveal`, `fix/shade-switch-flicker`, `chore/clean-production-build-cache`).

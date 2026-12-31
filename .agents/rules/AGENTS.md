@@ -12,15 +12,20 @@ Always-loaded entry point for `Portfolio`. Load **only** the sibling rule file m
 
 ## Context Router
 
-| Trigger                                                                                                        | Must Read                                      |
-| :------------------------------------------------------------------------------------------------------------- | :--------------------------------------------- |
-| **Must read** before any git / GitHub action (`add`, `stage`, `commit`, `branch`, `merge`, `PR`, `push`)       | [git.md](./git.md)                             |
-| **Must read** when adding, editing, or importing `app/components/*`, RSC boundaries, hooks, or public APIs     | [architecture.md](./architecture.md)           |
-| **Must read** when editing CSS, design tokens, layout, typography, focus states, textures, a11y, or scrollbars | [ui-design.md](./ui-design.md)                 |
-| **Must read** when adding or tuning animations, `GSAP`, `Lenis`, `motion/react`, or WebGL render loops         | [motion.md](./motion.md)                       |
-| **Must read** before starting, stopping, restarting dev/prod servers, ports, or production builds              | [build-and-servers.md](./build-and-servers.md) |
-| **Must read** before optimizing load speed, fonts, WebGL, textures, CLS, TBT, or Lighthouse                    | [performance.md](./performance.md)             |
-| **Must read** when formatting comments or verifying before completion (`check`, `build`, docs sync)            | [verification.md](./verification.md)           |
+| Trigger                                                                          | Must Read                                      |
+| :------------------------------------------------------------------------------- | :--------------------------------------------- |
+| Git / GitHub actions (`add`, `stage`, `commit`, `branch`, `merge`, `PR`, `push`) | [git.md](./git.md)                             |
+| `app/components/*`, RSC boundaries, hooks, or public APIs                        | [architecture.md](./architecture.md)           |
+| CSS, tokens, layout, typography, focus states, textures, a11y, or scrollbars     | [ui-design.md](./ui-design.md)                 |
+| Animations, `GSAP`, `Lenis`, `motion/react`, or WebGL render loops               | [motion.md](./motion.md)                       |
+| Dev/prod servers, ports, or production builds                                    | [build-and-servers.md](./build-and-servers.md) |
+| Load speed, fonts, WebGL, textures, CLS, TBT, or Lighthouse                      | [performance.md](./performance.md)             |
+| Comments or pre-completion checks (`check`, `build`, docs sync)                  | [verification.md](./verification.md)           |
+
+## Rule Dependencies
+
+- **Gate chain** (strict order): [build-and-servers.md](./build-and-servers.md) → [verification.md](./verification.md) → [git.md](./git.md). Run `build-and-servers.md` before verification builds or server checks; pass `verification.md` and get explicit human confirmation before any mutating git action (read-only git inspection is always allowed).
+- **Build loop** (load only touched rungs, loop back when an edit shifts an earlier layer): [architecture.md](./architecture.md) → [ui-design.md](./ui-design.md) → [motion.md](./motion.md) → [performance.md](./performance.md).
 
 ## Communication & Decision Gate
 
