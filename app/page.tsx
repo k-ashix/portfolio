@@ -5,6 +5,7 @@ import { About } from "@/app/components/About";
 import { Engineering } from "@/app/components/Engineering";
 import { SphereShowcase } from "@/app/components/SphereShowcase/section";
 import { Footer } from "@/app/components/Footer";
+import { FOOTER_PROJECTS } from "@/app/lib/footer-projects";
 import { PostFooter } from "@/app/components/PostFooter";
 import { buildStructuredData } from "@/app/lib/site-seo";
 
@@ -27,7 +28,7 @@ export default function Home() {
         <Engineering />
         <SphereShowcase />
       </main>
-      <Footer />
+      <Footer projects={FOOTER_PROJECTS} showProjectTitles />
       <PostFooter />
     </>
   );

@@ -45,8 +45,16 @@ test("3. Scrubbing transition, focus indicators, and reduced-motion rules", () =
   const cssPath = path.join(FOOTER_DIR, "lib", "Footer.css");
   const content = fs.readFileSync(cssPath, "utf-8");
   assert.ok(
-    content.includes("--duration-hover: 450ms"),
-    "Hover scrub duration must be 450ms"
+    content.includes("--duration-footer-fade: 1000ms"),
+    "Auto-rotation dissolve duration must be 1000ms"
+  );
+  assert.ok(
+    content.includes("--duration-hover: 120ms"),
+    "Hover scrub duration must be 120ms"
+  );
+  assert.ok(
+    content.includes("--ease-dissolve: cubic-bezier(0.45, 0, 0.55, 1)"),
+    "Must use symmetrical sine-like dissolve easing"
   );
   assert.ok(content.includes("--ease-cinematic"), "Must use cinematic easing");
   assert.ok(
@@ -161,5 +169,124 @@ test("7. Footer config wires contact, Explore, Connect, and mobile 2s auto-rotat
   assert.ok(
     coreContent.includes("useSmoothScroll"),
     "Scroll-to-top and Home must use SmoothScroll"
+  );
+});
+
+test("8. Slot links support internal routes and home page wires non-SVG raster images", () => {
+  const corePath = path.join(FOOTER_DIR, "lib", "footer-core.tsx");
+  const coreContent = fs.readFileSync(corePath, "utf-8");
+  assert.ok(
+    coreContent.includes('project.url.startsWith("/")'),
+    "Must detect internal slot routes starting with /"
+  );
+  assert.ok(
+    coreContent.includes("interceptAboutExitClick(e, project.url, router)"),
+    "Internal slot links must reuse About exit transition handling"
+  );
+
+  const projectsPath = path.resolve(FOOTER_DIR, "../../lib/footer-projects.ts");
+  const projectsContent = fs.readFileSync(projectsPath, "utf-8");
+  assert.ok(
+    projectsContent.includes("export const FOOTER_PROJECTS: FooterProject[]"),
+    "Must export FOOTER_PROJECTS config array"
+  );
+  assert.ok(
+    !projectsContent.toLowerCase().includes(".svg"),
+    "FOOTER_PROJECTS must exclude SVG icon assets"
+  );
+
+  const pagePath = path.resolve(FOOTER_DIR, "../../page.tsx");
+  const pageContent = fs.readFileSync(pagePath, "utf-8");
+  assert.ok(
+    pageContent.includes(
+      "<Footer projects={FOOTER_PROJECTS} showProjectTitles />"
+    ),
+    "Home page must pass FOOTER_PROJECTS and showProjectTitles to Footer"
+  );
+});
+
+test("9. Responsive slot grid shows 1 on mobile and 4 vertical slots on tablet/desktop with smooth dissolve", () => {
+  const coreContent = fs.readFileSync(
+    path.join(FOOTER_DIR, "lib", "footer-core.tsx"),
+    "utf-8"
+  );
+  assert.ok(
+    coreContent.includes("grid-cols-1") &&
+      coreContent.includes("md:grid-cols-4"),
+    "Slot grid must use 1 col on mobile and 4 cols on tablet/desktop"
+  );
+  assert.ok(
+    coreContent.includes("key={`slot-${index}`}"),
+    "Slot keys must stay stable so opacity transitions never jump or flash on remount"
+  );
+  assert.ok(
+    coreContent.includes("object-cover"),
+    "Slot images and videos must use object-cover inside clipped frames"
+  );
+
+  const cssContent = fs.readFileSync(
+    path.join(FOOTER_DIR, "lib", "Footer.css"),
+    "utf-8"
+  );
+  assert.ok(
+    cssContent.includes("@media (max-width: 767px)") &&
+      cssContent.includes(".footer-cells__cell:nth-child(n + 2)"),
+    "Footer.css must define 1-column mobile breakpoint hiding slots 2 through 4"
+  );
+  assert.ok(
+    cssContent.includes("touch-action: manipulation"),
+    "Slot cells must avoid mobile tap delay"
+  );
+  assert.ok(
+    cssContent.includes("var(--duration-footer-fade) var(--ease-dissolve)"),
+    "Slot transitions must use smooth pure-opacity dissolve"
+  );
+});
+
+test("10. Single-active-slot spotlight pre-decodes incoming media and rests 1s on mobile", () => {
+  const stateContent = fs.readFileSync(
+    path.join(FOOTER_DIR, "lib", "state.ts"),
+    "utf-8"
+  );
+  assert.ok(
+    stateContent.includes("if (i !== lastSlotRef.current) candidates.push(i)"),
+    "Multi-slot auto-rotation must exclude the last active slot"
+  );
+  assert.ok(
+    stateContent.includes("img.decode()"),
+    "Must pre-decode incoming image before fading in to avoid flashing"
+  );
+  assert.ok(
+    stateContent.includes("window.setTimeout(showNextRandom, 2000)"),
+    "Single-slot mobile view must fade out 1000ms + rest 1000ms on pure black"
+  );
+  assert.ok(
+    stateContent.includes("visibleIndex: hoveredIndex ?? activeSlot"),
+    "Only one slot may be active/visible at a time"
+  );
+});
+
+test("11. Slot metadata titles are monochrome and visible on desktop only (hidden below 1024px)", () => {
+  const cssContent = fs.readFileSync(
+    path.join(FOOTER_DIR, "lib", "Footer.css"),
+    "utf-8"
+  );
+  assert.ok(
+    cssContent.includes(".footer-cells__cell.is-visible .footer-cells__title"),
+    "Title must appear for the active auto-rotating slot as well as hover"
+  );
+  assert.ok(
+    cssContent.includes("@media (max-width: 1023px)") &&
+      cssContent.includes(".footer-cells__title") &&
+      cssContent.includes("display: none;"),
+    "Metadata titles must be hidden on mobile and tablet (<1024px)"
+  );
+  const navConfig = fs.readFileSync(
+    path.resolve(FOOTER_DIR, "../Navbar/lib/navConfig.ts"),
+    "utf-8"
+  );
+  assert.ok(
+    navConfig.includes('href: "/#contact"'),
+    "Desktop primary CONTACT link must scroll to /#contact"
   );
 });

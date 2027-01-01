@@ -117,34 +117,41 @@ export function useSlotsRotation(
     [projects, slotOverrides]
   );
 
-  // Reveal strictly on mouse hover / keyboard focus (no idle auto-reveal)
-  const [visibleIndex, setVisibleIndex] = useState<number | null>(null);
+  // Single-active-slot spotlight: only 1 slot shows media at a time across every breakpoint.
+  const [visibleSlotCount, setVisibleSlotCount] = useState(4);
+  const [activeSlot, setActiveSlot] = useState<number | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
-  const [mobileIndex, setMobileIndex] = useState(0);
   const hoveredIndexRef = useRef<number | null>(null);
-  const visibleIndexRef = useRef<number | null>(null);
+  const activeSlotRef = useRef<number | null>(null);
+  const lastSlotRef = useRef<number | null>(null);
   const slotsRef = useRef(slots);
   const playTick = useAudioTick();
 
   useEffect(() => {
     hoveredIndexRef.current = hoveredIndex;
-    visibleIndexRef.current = visibleIndex;
+    activeSlotRef.current = activeSlot;
     slotsRef.current = slots;
-  }, [hoveredIndex, visibleIndex, slots]);
+  }, [hoveredIndex, activeSlot, slots]);
 
+  // Track visible slot count: 1 on mobile (<768px), 4 on tablet & desktop (matches teabels.mp4)
   useEffect(() => {
-    if (typeof window === "undefined" || projects.length === 0) return;
-    const mq = window.matchMedia("(max-width: 767px)");
-    const sync = () => setIsMobile(mq.matches);
-    if (mq.matches) sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, [projects.length]);
+    if (typeof window === "undefined") return;
+    const mobileMq = window.matchMedia("(max-width: 767px)");
+    const sync = () => {
+      setVisibleSlotCount(mobileMq.matches ? 1 : 4);
+    };
+    sync();
+    mobileMq.addEventListener("change", sync);
+    return () => {
+      mobileMq.removeEventListener("change", sync);
+    };
+  }, []);
 
-  // On touch/smaller viewports (< 768px), auto-rotate the single visible slot every 2s
+  // Auto-rotate: 1 random slot + 1 random decoded image (never repeating last slot or last image).
+  // Pre-decodes the incoming image before fading in so it never flashes or jumps mid-dissolve.
+  // On mobile (1 slot), fades out to a 1s pure-black rest between images.
   useEffect(() => {
-    if (!isMobile || projects.length <= 1) return;
+    if (projects.length === 0 || hoveredIndex !== null) return;
     if (
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -152,22 +159,94 @@ export function useSlotsRotation(
       return;
     }
 
-    const intervalId = window.setInterval(() => {
-      setMobileIndex((prev) => (prev + 1) % projects.length);
-    }, 2000);
+    let timerId: number | null = null;
+    let rafId: number | null = null;
+    let cancelled = false;
 
-    return () => window.clearInterval(intervalId);
-  }, [isMobile, projects.length]);
+    const preloadImage = (src?: string): Promise<void> => {
+      if (!src || typeof window === "undefined") return Promise.resolve();
+      const img = new Image();
+      img.src = src;
+      if (typeof img.decode === "function") {
+        return img.decode().catch(() => {});
+      }
+      if (img.complete) return Promise.resolve();
+      return new Promise((resolve) => {
+        img.onload = () => resolve();
+        img.onerror = () => resolve();
+      });
+    };
 
-  // Preload media whenever real projects are passed
+    const showNextRandom = () => {
+      if (cancelled) return;
+      let nextSlot = 0;
+      if (visibleSlotCount > 1) {
+        const candidates: number[] = [];
+        for (let i = 0; i < visibleSlotCount; i++) {
+          if (i !== lastSlotRef.current) candidates.push(i);
+        }
+        nextSlot = candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
+      const freshProject = pickRandomProject(
+        lastProjectIdRef.current ?? undefined
+      );
+
+      const commitSlot = () => {
+        if (cancelled) return;
+        if (freshProject) {
+          setSlotOverrides((prev) => ({
+            ...prev,
+            [nextSlot]: freshProject,
+          }));
+        }
+
+        // Wait one frame after swapping src so opacity transitions smoothly from 0 -> 1
+        rafId = window.requestAnimationFrame(() => {
+          if (cancelled) return;
+          lastSlotRef.current = nextSlot;
+          activeSlotRef.current = nextSlot;
+          setActiveSlot(nextSlot);
+
+          if (visibleSlotCount === 1) {
+            // Mobile (1 slot): 1000ms fade-in + 800ms hold (1800ms), 1000ms fade-out + 1000ms black rest (2000ms)
+            timerId = window.setTimeout(() => {
+              if (cancelled) return;
+              activeSlotRef.current = null;
+              setActiveSlot(null);
+              timerId = window.setTimeout(showNextRandom, 2000);
+            }, 1800);
+          } else {
+            // Tablet & Desktop (4 cols): simultaneous 1000ms dissolve every 1800ms (~800ms hold)
+            timerId = window.setTimeout(showNextRandom, 1800);
+          }
+        });
+      };
+
+      void preloadImage(freshProject?.image).then(commitSlot);
+    };
+
+    // Show first slot as soon as its image is decoded (no blank flash on mount)
+    timerId = window.setTimeout(showNextRandom, 0);
+
+    return () => {
+      cancelled = true;
+      if (timerId !== null) window.clearTimeout(timerId);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [projects.length, hoveredIndex, visibleSlotCount, pickRandomProject]);
+
+  // Preload a small random batch of slides up front instead of all 60
   useEffect(() => {
     if (typeof window === "undefined" || projects.length === 0) return;
-    projects.forEach((p) => {
-      if (p.image) {
+    const count = Math.min(6, projects.length);
+    for (let i = 0; i < count; i++) {
+      const p = projects[i];
+      if (p?.image) {
         const img = new Image();
         img.src = p.image;
       }
-    });
+    }
   }, [projects]);
 
   const onSlotEnter = useCallback(
@@ -176,15 +255,15 @@ export function useSlotsRotation(
 
       if (
         enableAudio &&
-        visibleIndexRef.current !== index &&
+        activeSlotRef.current !== index &&
         projects.length > 0
       ) {
         playTick();
       }
 
       const currentActive =
-        visibleIndexRef.current !== null
-          ? slotsRef.current[visibleIndexRef.current]
+        activeSlotRef.current !== null
+          ? slotsRef.current[activeSlotRef.current]
           : undefined;
       const freshProject = pickRandomProject(currentActive?.id);
 
@@ -196,28 +275,26 @@ export function useSlotsRotation(
       }
 
       hoveredIndexRef.current = index;
-      visibleIndexRef.current = index;
+      lastSlotRef.current = index;
+      activeSlotRef.current = index;
       setHoveredIndex(index);
-      setVisibleIndex(index);
+      setActiveSlot(index);
     },
     [projects.length, enableAudio, playTick, pickRandomProject]
   );
 
   const onSlotsLeave = useCallback(() => {
     hoveredIndexRef.current = null;
-    visibleIndexRef.current = null;
+    activeSlotRef.current = null;
     setHoveredIndex(null);
-    setVisibleIndex(null);
+    setActiveSlot(null);
   }, []);
 
   return {
     slots,
-    visibleIndex,
+    visibleIndex: hoveredIndex ?? activeSlot,
     hoveredIndex,
     isPointer: hoveredIndex !== null,
-    isMobile,
-    mobileProject:
-      projects.length > 0 ? projects[mobileIndex % projects.length] : null,
     onSlotEnter,
     onSlotsLeave,
   };

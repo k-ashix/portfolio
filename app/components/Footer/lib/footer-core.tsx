@@ -107,8 +107,6 @@ export function FooterCore({
     visibleIndex,
     hoveredIndex,
     isPointer,
-    isMobile,
-    mobileProject,
     onSlotEnter,
     onSlotsLeave,
   } = useSlotsRotation(projects, enableAudioFeedback);
@@ -144,12 +142,12 @@ export function FooterCore({
       id="contact"
       className={`the-footer relative flex w-full flex-col justify-end bg-black pt-4 pb-6 text-white md:pt-6 md:pb-8 ${className}`}
     >
-      {/* Interactive Slots / Cursor Reveal Section (4-col hover on desktop; 1-slot 2s loop on mobile) */}
+      {/* Interactive Slots: 1 col mobile (1s black rest); 4 vertical cols tablet & desktop (teabels.mp4) */}
       {showSlots && (
         <div
-          className={`footer-cells the-footer__slots group relative grid h-[16.25rem] w-full grid-cols-4 gap-[0.3125rem] max-[767px]:h-48 max-[767px]:grid-cols-1 ${
-            isPointer ? "is-pointer" : ""
-          }`}
+          className={`footer-cells the-footer__slots group relative grid h-48 w-full grid-cols-1 gap-[0.3125rem] md:h-[16.25rem] md:grid-cols-4 ${
+            showProjectTitles ? "lg:mt-7" : ""
+          } ${isPointer ? "is-pointer" : ""}`}
           onMouseLeave={onSlotsLeave}
           onBlurCapture={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
@@ -157,16 +155,10 @@ export function FooterCore({
             }
           }}
         >
-          {slots.map((slotProject, index) => {
-            const isMobileActiveSlot = isMobile && index === 0;
-            const project = isMobileActiveSlot ? mobileProject : slotProject;
-            const isVisible = isMobileActiveSlot
-              ? Boolean(project)
-              : index === visibleIndex;
-            const isHovered = !isMobile && index === hoveredIndex;
-            const cellClassName = `footer-cells__cell relative block h-full select-none outline-none ${
-              index > 0 ? "max-[767px]:hidden" : ""
-            } ${isMobileActiveSlot ? "is-mobile-active" : ""} ${
+          {slots.map((project, index) => {
+            const isVisible = index === visibleIndex;
+            const isHovered = index === hoveredIndex;
+            const cellClassName = `footer-cells__cell relative block h-full min-w-0 select-none outline-none ${
               isVisible ? "is-visible" : ""
             } ${isHovered ? "is-hovered" : ""}`;
 
@@ -178,36 +170,25 @@ export function FooterCore({
                   loop
                   muted
                   playsInline
-                  className="footer-cells__video absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.45,0,0.55,1)] group-[.is-pointer]:duration-[120ms]"
+                  className="footer-cells__video absolute inset-0 h-full w-full object-cover"
                 />
               ) : targetProject.image ? (
                 <img
                   src={targetProject.image}
                   alt={targetProject.name}
-                  loading="lazy"
-                  className="footer-cells__image absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.45,0,0.55,1)] group-[.is-pointer]:duration-[120ms]"
+                  decoding="async"
+                  className="footer-cells__image absolute inset-0 h-full w-full object-cover"
                 />
               ) : null;
 
             const cellBody = (
               <>
                 {showProjectTitles && project?.name && (
-                  <span className="footer-cells__title pointer-events-none absolute bottom-[calc(100%+0.625rem)] left-[0.0625rem] whitespace-nowrap text-[0.75rem] font-medium text-white opacity-0 transition-opacity duration-1000 ease-[cubic-bezier(0.45,0,0.55,1)] group-[.is-pointer]:duration-[120ms]">
-                    {project.name}
-                  </span>
+                  <span className="footer-cells__title">{project.name}</span>
                 )}
 
                 <span className="footer-cells__frame relative block h-full w-full overflow-hidden bg-black">
-                  {isMobileActiveSlot && project ? (
-                    <span
-                      key={project.id}
-                      className="footer-mobile-fade absolute inset-0 block h-full w-full"
-                    >
-                      {renderMedia(project)}
-                    </span>
-                  ) : project ? (
-                    renderMedia(project)
-                  ) : null}
+                  {project ? renderMedia(project) : null}
                 </span>
               </>
             );
@@ -225,9 +206,33 @@ export function FooterCore({
               );
             }
 
+            const isInternalUrl = project.url.startsWith("/");
+            if (isInternalUrl) {
+              return (
+                <Link
+                  key={`slot-${index}`}
+                  href={project.url}
+                  aria-label={!showProjectTitles ? project.name : undefined}
+                  onClick={(e) => {
+                    if (onProjectClick) {
+                      e.preventDefault();
+                      onProjectClick(project, index);
+                      return;
+                    }
+                    interceptAboutExitClick(e, project.url, router);
+                  }}
+                  onMouseEnter={() => onSlotEnter(index)}
+                  onFocus={() => onSlotEnter(index)}
+                  className={cellClassName}
+                >
+                  {cellBody}
+                </Link>
+              );
+            }
+
             return (
               <a
-                key={`${project.id}-${index}`}
+                key={`slot-${index}`}
                 href={project.url}
                 target="_blank"
                 rel="noopener noreferrer"
