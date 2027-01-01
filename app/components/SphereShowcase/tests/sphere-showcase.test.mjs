@@ -249,3 +249,48 @@ test("4. createSphereEngine degrades cleanly without throwing when WebGL/DOM are
     globalThis.window = prevWindow;
   }
 });
+
+test("5. Sphere panel click window maps exactly to scroll 58%-67% with clicks blocked outside", () => {
+  const mathSource = fs.readFileSync(
+    path.join(ROOT, "app/components/SphereShowcase/lib/sphere-math.ts"),
+    "utf-8"
+  );
+  assert.ok(
+    mathSource.includes("export const CUTSCENE_FORWARD_TARGET = 0.58;"),
+    "CUTSCENE_FORWARD_TARGET must be 0.58"
+  );
+  assert.ok(
+    mathSource.includes(
+      "export const SPHERE_CLICK_SCROLL_START = CUTSCENE_FORWARD_TARGET;"
+    ),
+    "SPHERE_CLICK_SCROLL_START must derive from CUTSCENE_FORWARD_TARGET"
+  );
+  assert.ok(
+    mathSource.includes("export const SPHERE_CLICK_SCROLL_END = 0.67;"),
+    "SPHERE_CLICK_SCROLL_END must be 0.67"
+  );
+  assert.ok(
+    mathSource.includes(
+      "export const SPHERE_CLICK_ENGINE_START = mapScrollToEngineProgress("
+    ) &&
+      mathSource.includes(
+        "export const SPHERE_CLICK_ENGINE_END = mapScrollToEngineProgress("
+      ),
+    "Engine raycast bounds must derive from mapScrollToEngineProgress"
+  );
+
+  const engineSource = fs.readFileSync(
+    path.join(ROOT, "app/components/SphereShowcase/lib/sphere-engine.ts"),
+    "utf-8"
+  );
+  assert.ok(
+    engineSource.includes("currentProgress < SPHERE_CLICK_ENGINE_START") &&
+      engineSource.includes("currentProgress > SPHERE_CLICK_ENGINE_END"),
+    "sphere-engine.ts must gate raycasting with shared click bounds"
+  );
+  assert.ok(
+    !engineSource.includes("currentProgress < 0.435") &&
+      !engineSource.includes("currentProgress > 0.51"),
+    "sphere-engine.ts must not retain stale hardcoded click bounds"
+  );
+});

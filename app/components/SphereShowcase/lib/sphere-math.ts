@@ -43,6 +43,17 @@ export function mapScrollToEngineProgress(scrollProgress: number): number {
   );
 }
 
+// Forward cutscene landing & active sphere panel click window (scroll [0.58..0.67])
+export const CUTSCENE_FORWARD_TARGET = 0.58;
+export const SPHERE_CLICK_SCROLL_START = CUTSCENE_FORWARD_TARGET;
+export const SPHERE_CLICK_SCROLL_END = 0.67;
+export const SPHERE_CLICK_ENGINE_START = mapScrollToEngineProgress(
+  SPHERE_CLICK_SCROLL_START
+);
+export const SPHERE_CLICK_ENGINE_END = mapScrollToEngineProgress(
+  SPHERE_CLICK_SCROLL_END
+);
+
 export function rangeProgress(
   progress: number,
   start: number,

@@ -36,6 +36,7 @@ const LazySphareShowcaseCard = lazy(() =>
 import {
   buildSphereTrackClasses,
   buildSphereTrackStyle,
+  CUTSCENE_FORWARD_TARGET,
   easeOutQuad,
   mapScrollToEngineProgress,
   mergeSphereConfig,
@@ -64,7 +65,6 @@ export interface SphereShowcaseRuntimeProps extends SphereShowcaseProps {
 // - CUTSCENE_FORWARD_TRIGGER (0.28) launches the autoplay visor dive once all three intro words have read.
 // - CUTSCENE_REVERSE_TRIGGER (0.555) triggers as you scroll back up from CUTSCENE_FORWARD_TARGET (0.58) and lands at CUTSCENE_REVERSE_TARGET (0.24).
 const CUTSCENE_FORWARD_TRIGGER = 0.28;
-const CUTSCENE_FORWARD_TARGET = 0.58;
 const CUTSCENE_REVERSE_TRIGGER = 0.555;
 const CUTSCENE_REVERSE_TARGET = 0.24;
 const INTRO_EXIT_START = 0.245;
@@ -1311,7 +1311,12 @@ export function SphereShowcaseRuntime({
                 engine.setProgress(mappedP, Boolean(activeLenis));
                 applyDomChoreography(p, mappedP);
 
+                const isProgrammaticJump =
+                  document.documentElement.dataset.programmaticScroll ===
+                  "true";
+
                 if (
+                  !isProgrammaticJump &&
                   !reducedMotionRef.current &&
                   performance.now() >= cutsceneCooldownUntil
                 ) {

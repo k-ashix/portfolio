@@ -29,6 +29,8 @@ import {
   quadBezierTuple3,
   rangeProgress,
   resolveSlideTextures,
+  SPHERE_CLICK_ENGINE_END,
+  SPHERE_CLICK_ENGINE_START,
 } from "./sphere-math";
 import type {
   SphereEngineHandle,
@@ -797,8 +799,8 @@ export function createSphereEngine(
       !sphereGroup?.visible ||
       !camera ||
       !isInCoreViewport ||
-      currentProgress < 0.435 ||
-      currentProgress > 0.51 ||
+      currentProgress < SPHERE_CLICK_ENGINE_START ||
+      currentProgress > SPHERE_CLICK_ENGINE_END ||
       panelMeshes.length === 0
     ) {
       return null;
