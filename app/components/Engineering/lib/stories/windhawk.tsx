@@ -12,32 +12,38 @@ import {
   StoryBulletList,
   StoryClosingFooter,
   StoryHeader,
-  StoryMediaSplitChapter,
   StoryParagraph,
   StorySubheading,
   StoryTwoColumnChapter,
 } from "./StoryLayout";
 import { StorySectionJump } from "./StorySectionJump";
+import { WindhawkStoryFirstChapter } from "./windhawk.layout";
+
+// --- LAYOUT APPROVAL GUARD ---
+// Mobile (< md) and tablet (md, 768px-1023px) layouts in WINDHAWK_SECTIONS are
+// approved and locked as-is.
+//
+// Desktop (lg: / xl: / 2xl:) adjustments may refine spacing, alignment, and
+// visual organization without altering mobile or tablet rendering.
+//
+// Rule: Before making ANY change that could affect mobile or tablet layout,
+// stop and ask the user clearly in plain English:
+// "This will also change the layout on mobile and tablet — are you sure you
+// want to proceed?"
+// --- LAYOUT APPROVAL GUARD (END) ---
 
 const WINDHAWK_RAW_BASE =
   "https://raw.githubusercontent.com/k-ashix/ashix-windhawk-mods/main";
 
-/**
- * Automatic alternating rhythm (`right` -> `left` -> `right`) computed solely
- * across image-bearing case studies so text-only cases never disrupt pairing.
- */
-const IMAGE_ALIGN_CYCLE = ["right", "left"] as const;
-let imageSlot = 0;
-function nextImageSide(): "left" | "right" {
-  const side = IMAGE_ALIGN_CYCLE[imageSlot % IMAGE_ALIGN_CYCLE.length];
-  imageSlot += 1;
-  return side;
-}
-
-const AUTO_CLEAN_SIDE = nextImageSide();
-const TASKBAR_QUICK_PIN_SIDE = nextImageSide();
-const NOT_NET_SIDE = nextImageSide();
-const VISION_SIDE = nextImageSide();
+// Desktop 6/6 vertical axis stays locked across every case (`right -> left`).
+const CASE_ALIGN = {
+  autoClean: "right",
+  enhancedAltF4: "left",
+  enhancedSnipping: "right",
+  taskbarQuickPin: "left",
+  notNet: "right",
+  vision: "left",
+} as const;
 
 export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
   {
@@ -135,23 +141,20 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
     kind: "prose",
     navLabel: "AutoClean",
     body: (
-      <StoryMediaSplitChapter
+      <WindhawkStoryFirstChapter
         eyebrow="Case 01"
         heading="AutoClean"
         status="Merged Upstream · 300+ Users · Trending"
-        lead="Maintenance that should not need me."
+        lead="Maintenance that should not need your attention."
         leadVariant="bold"
-        tabletSplitAboveImage
-        tabletSplitBelowImage
-        tabletCenterLead
+        align={CASE_ALIGN.autoClean}
         imageSrc={`${WINDHAWK_RAW_BASE}/Auto_Clean/Auto_Clean.png`}
         imageAlt="AutoClean background cleaner preview"
-        align={AUTO_CLEAN_SIDE}
         links={WINDHAWK_CASE_LINKS["auto-clean"]}
         details={{
           left: (
             <>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-1 lg:col-span-6 lg:row-start-2">
                 <StorySubheading>What I noticed</StorySubheading>
                 <StoryParagraph>
                   {
@@ -159,7 +162,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                   }
                 </StoryParagraph>
               </div>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-1 lg:col-span-6 lg:row-start-3">
                 <StorySubheading>Root cause</StorySubheading>
                 <StoryParagraph>
                   {
@@ -171,11 +174,11 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
           ),
           right: (
             <>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 lg:col-start-1 lg:col-span-6 lg:row-start-4">
                 <StorySubheading>
                   The fix — silent background cleaner
                 </StorySubheading>
-                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-12 xl:gap-16">
+                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-1 lg:gap-2.5">
                   <StoryBulletList
                     items={[
                       "Triggers: login, timer, limit & low-disk",
@@ -190,7 +193,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                   />
                 </div>
               </div>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:col-start-1 lg:col-span-6 lg:row-start-5 lg:border-t lg:border-[light-dark(#dcdbd6,#242422)] lg:pt-6">
                 <StorySubheading>Problem I Faced</StorySubheading>
                 <StoryParagraph>
                   {
@@ -198,9 +201,9 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                   }
                 </StoryParagraph>
               </div>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:col-start-7 lg:col-span-6 lg:row-start-5 lg:border-t lg:border-[light-dark(#dcdbd6,#242422)] lg:pt-6">
                 <StorySubheading>Guardrails</StorySubheading>
-                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-12 xl:gap-16">
+                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-6 xl:gap-10">
                   <StoryBulletList
                     items={[
                       "Strict **%TEMP%** allowlist & age grace",
@@ -226,76 +229,77 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
     kind: "prose",
     navLabel: "Enhanced Alt+F4",
     body: (
-      <StoryMediaSplitChapter
+      <WindhawkStoryFirstChapter
         eyebrow="Case 02"
         heading="Enhanced Alt+F4"
         status="Pre-Release"
         lead="Shutting down shouldn't need a ritual."
         leadVariant="bold"
-        tabletCenterLead
+        align={CASE_ALIGN.enhancedAltF4}
         imageAlt="Enhanced Alt+F4 preview"
         links={WINDHAWK_CASE_LINKS["enhanced-alt-f4"]}
-      >
-        <div className="flex flex-col gap-6 sm:gap-7">
-          <div className="grid grid-cols-1 items-start gap-6 sm:gap-8 md:grid-cols-2 md:gap-10 lg:gap-12 xl:gap-16">
-            <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
-              <StorySubheading>What I noticed</StorySubheading>
-              <StoryParagraph>
-                {
-                  'In a rush, shutting down meant closing apps **one by one**, answering save prompts, then facing **"shut down anyway?"** because something was blocking it.'
-                }
-              </StoryParagraph>
-            </div>
-            <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
-              <StorySubheading>Root cause</StorySubheading>
-              <StoryParagraph>
-                {
-                  "The real problem isn't the **Shut Down** button. It's closing many apps manually before it."
-                }
-              </StoryParagraph>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 items-start gap-6 sm:gap-8 md:grid-cols-2 md:gap-10 lg:gap-12 xl:gap-16">
-            <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
-              <StorySubheading>The fix — ***Hold Alt+F4***</StorySubheading>
-              <StoryBulletList
-                items={[
-                  "Single ***Alt+F4*** taps stay completely native",
-                  "Closes user apps, opens Shut Down dialog box — ***never*** auto-shuts",
-                ]}
-              />
-            </div>
-            <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
-              <StorySubheading>Triggers</StorySubheading>
-              <StoryBulletList
-                items={[
-                  "**Hold Alt+F4** (1500 ms, ON) — release to cancel",
-                  "**Multi-Tap Alt+F4** (3 taps, optional)",
-                ]}
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-4 sm:gap-5">
-            <StorySubheading>Guardrails</StorySubheading>
-            <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 md:grid-cols-2 md:gap-10 lg:gap-12 xl:gap-16">
-              <StoryBulletList
-                items={[
-                  "Respects Windows Update & msiexec installers",
-                  "Remote Desktop / VM & capture guards",
-                ]}
-              />
-              <StoryBulletList
-                items={[
-                  "Optional Unsaved Work & Safe Force-Kill",
-                  "Core OS, explorer.exe & Antivirus untouched",
-                ]}
-              />
-            </div>
-          </div>
-        </div>
-      </StoryMediaSplitChapter>
+        details={{
+          left: (
+            <>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-7 lg:col-span-6 lg:row-start-2">
+                <StorySubheading>What I noticed</StorySubheading>
+                <StoryParagraph>
+                  {
+                    'In a rush, shutting down meant closing apps **one by one**, answering save prompts, then facing **"shut down anyway?"** because something was blocking it.'
+                  }
+                </StoryParagraph>
+              </div>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-7 lg:col-span-6 lg:row-start-3">
+                <StorySubheading>Root cause</StorySubheading>
+                <StoryParagraph>
+                  {
+                    "The real problem isn't the **Shut Down** button. It's closing many apps manually before it."
+                  }
+                </StoryParagraph>
+              </div>
+            </>
+          ),
+          right: (
+            <>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 lg:col-start-7 lg:col-span-6 lg:row-start-4">
+                <StorySubheading>The fix — ***Hold Alt+F4***</StorySubheading>
+                <StoryBulletList
+                  items={[
+                    "Single ***Alt+F4*** taps stay completely native",
+                    "Closes user apps, opens Shut Down dialog box — ***never*** auto-shuts",
+                  ]}
+                />
+              </div>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-1 lg:col-span-6 lg:row-start-5 lg:border-t lg:border-[light-dark(#dcdbd6,#242422)] lg:pt-6">
+                <StorySubheading>Triggers</StorySubheading>
+                <StoryBulletList
+                  items={[
+                    "**Hold Alt+F4** (1500 ms, ON) — release to cancel",
+                    "**Multi-Tap Alt+F4** (3 taps, optional)",
+                  ]}
+                />
+              </div>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-7 lg:col-span-6 lg:row-start-5 lg:border-t lg:border-[light-dark(#dcdbd6,#242422)] lg:pt-6">
+                <StorySubheading>Guardrails</StorySubheading>
+                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-6 xl:gap-10">
+                  <StoryBulletList
+                    items={[
+                      "Respects Windows Update & msiexec installers",
+                      "Remote Desktop / VM & capture guards",
+                    ]}
+                  />
+                  <StoryBulletList
+                    items={[
+                      "Optional Unsaved Work & Safe Force-Kill",
+                      "Core OS, explorer.exe & Antivirus untouched",
+                    ]}
+                  />
+                </div>
+              </div>
+            </>
+          ),
+        }}
+      />
     ),
   },
   {
@@ -303,15 +307,87 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
     kind: "prose",
     navLabel: "Enhanced Snipping",
     body: (
-      <StoryMediaSplitChapter
+      <WindhawkStoryFirstChapter
         eyebrow="Case 03"
         heading="Enhanced Snipping"
         status="Ready to Release"
         lead="One key instead of three shortcuts and four extra apps."
         leadVariant="bold"
-        tabletCenterLead
+        align={CASE_ALIGN.enhancedSnipping}
         imageAlt="Enhanced Snipping preview"
         links={WINDHAWK_CASE_LINKS["printscreen-quick-actions"]}
+        details={{
+          left: (
+            <>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-1 lg:col-span-6 lg:row-start-2">
+                <StorySubheading>What I noticed</StorySubheading>
+                <StoryParagraph>
+                  {
+                    "Windows separates screenshots, OCR, and recording across **Win+Shift+S**, **Win+Shift+T**, and **Win+Shift+R** — and still pushes you to external apps to sketch, blur secrets, pin a reference, or pick a color."
+                  }
+                </StoryParagraph>
+              </div>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-1 lg:col-span-6 lg:row-start-3">
+                <StorySubheading>Root cause</StorySubheading>
+                <StoryParagraph>
+                  {
+                    "The cost isn't the action. It's **memorizing the key** and **breaking flow** to switch apps."
+                  }
+                </StoryParagraph>
+              </div>
+            </>
+          ),
+          right: (
+            <>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 lg:col-start-1 lg:col-span-6 lg:row-start-4">
+                <StorySubheading>Key capabilities</StorySubheading>
+                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-1 lg:gap-2.5">
+                  <StoryBulletList
+                    items={[
+                      "***Excalidraw-style*** sketchy shapes & elements",
+                      "Arrows, lines, laser, highlighter, text, pen & eraser",
+                      "Scroll to control stroke width & opacity",
+                      "Annotate with step callouts (1, 2, 3...)",
+                    ]}
+                  />
+                  <StoryBulletList
+                    items={[
+                      "Blur sensitive content using **B**",
+                      "Record screen with live laser & auto cleanup",
+                      "**Ctrl+C** copy · **Ctrl+Shift+C** beautified copy",
+                      "Extract text via dark/light WinRT OCR",
+                    ]}
+                  />
+                </div>
+              </div>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-1 lg:col-span-6 lg:row-start-5 lg:border-t lg:border-[light-dark(#dcdbd6,#242422)] lg:pt-6">
+                <StorySubheading>Problem I Faced</StorySubheading>
+                <StoryParagraph>
+                  {
+                    "Drawing and resizing shapes on top of live screenshots caused heavy lag, making smooth real-time annotation much harder than expected."
+                  }
+                </StoryParagraph>
+              </div>
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-7 lg:col-span-6 lg:row-start-5 lg:border-t lg:border-[light-dark(#dcdbd6,#242422)] lg:pt-6">
+                <StorySubheading>Launch gestures</StorySubheading>
+                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-6 xl:gap-10">
+                  <StoryBulletList
+                    items={[
+                      "**PrtSc x 1** — Capture & Sketch",
+                      "**PrtSc x 2** — Extract Text",
+                    ]}
+                  />
+                  <StoryBulletList
+                    items={[
+                      "**Hold PrtSc** — Record Screen",
+                      "**C + PrtSc** — Pick Color",
+                    ]}
+                  />
+                </div>
+              </div>
+            </>
+          ),
+        }}
         note={
           <div className="flex flex-col gap-2 text-center">
             <StoryParagraph>
@@ -362,77 +438,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
             </p>
           </div>
         }
-      >
-        <div className="flex flex-col gap-6 sm:gap-7">
-          <div className="grid grid-cols-1 items-start gap-6 sm:gap-8 md:grid-cols-2 md:gap-10 lg:gap-12 xl:gap-16">
-            <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
-              <StorySubheading>What I noticed</StorySubheading>
-              <StoryParagraph>
-                {
-                  "Windows separates screenshots, OCR, and recording across **Win+Shift+S**, **Win+Shift+T**, and **Win+Shift+R** — and still pushes you to external apps to sketch, blur secrets, pin a reference, or pick a color."
-                }
-              </StoryParagraph>
-            </div>
-            <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
-              <StorySubheading>Root cause</StorySubheading>
-              <StoryParagraph>
-                {
-                  "The cost isn't the action. It's **memorizing the key** and **breaking flow** to switch apps."
-                }
-              </StoryParagraph>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-4 sm:gap-5">
-            <StorySubheading>Key capabilities</StorySubheading>
-            <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 md:grid-cols-2 md:gap-10 lg:gap-12 xl:gap-16">
-              <StoryBulletList
-                items={[
-                  "***Excalidraw-style*** sketchy shapes & elements",
-                  "Arrows, lines, laser, highlighter, text, pen & eraser",
-                  "Scroll to control stroke width & opacity",
-                  "Annotate with step callouts (1, 2, 3...)",
-                ]}
-              />
-              <StoryBulletList
-                items={[
-                  "Blur sensitive content using **B**",
-                  "Record screen with live laser & auto cleanup",
-                  "**Ctrl+C** copy · **Ctrl+Shift+C** beautified copy",
-                  "Extract text via dark/light WinRT OCR",
-                ]}
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3.5 sm:gap-4">
-            <StorySubheading>Problem I Faced</StorySubheading>
-            <StoryParagraph>
-              {
-                "Drawing and resizing shapes on top of live screenshots caused heavy lag, making smooth real-time annotation much harder than expected."
-              }
-            </StoryParagraph>
-          </div>
-
-          <div className="flex flex-col gap-4 sm:gap-5">
-            <StorySubheading>Launch gestures</StorySubheading>
-            <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 md:grid-cols-2 md:gap-10 lg:gap-12 xl:gap-16">
-              <StoryBulletList
-                items={[
-                  "**PrtSc x 1** — Capture & Sketch",
-                  "**PrtSc x 2** — Extract Text",
-                ]}
-              />
-              <StoryBulletList
-                items={[
-                  "**Hold PrtSc** — Record Screen",
-                  "**C + PrtSc** — Pick Color",
-                ]}
-              />
-            </div>
-          </div>
-        </div>
-      </StoryMediaSplitChapter>
+      />
     ),
   },
   {
@@ -440,25 +446,22 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
     kind: "prose",
     navLabel: "Taskbar Quick Pin",
     body: (
-      <StoryMediaSplitChapter
+      <WindhawkStoryFirstChapter
         eyebrow="Case 04"
         heading="Taskbar Quick Pin"
         status="Merged Upstream · 50+ Users"
         lead="Keep pinned apps and workspaces one click away."
         leadVariant="bold"
-        tabletSplitAboveImage
-        tabletSplitBelowImage
-        tabletCenterLead
+        align={CASE_ALIGN.taskbarQuickPin}
         imageSrc={`${WINDHAWK_RAW_BASE}/Taskbar_Quick_Pin/Edge-Pill.png`}
         imageAlt="Edge Pill workspace dock preview"
         secondaryImageSrc={`${WINDHAWK_RAW_BASE}/Taskbar_Quick_Pin/Taskbar-quick-pin.png`}
         secondaryImageAlt="Left Taskbar Quick Pin dock preview"
-        align={TASKBAR_QUICK_PIN_SIDE}
         links={WINDHAWK_CASE_LINKS["taskbar-quick-pin"]}
         details={{
           left: (
             <>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-7 lg:col-span-6 lg:row-start-2">
                 <StorySubheading>What I noticed</StorySubheading>
                 <StoryParagraph>
                   {
@@ -466,7 +469,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                   }
                 </StoryParagraph>
               </div>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-7 lg:col-span-6 lg:row-start-3">
                 <StorySubheading>Root cause</StorySubheading>
                 <StoryParagraph>
                   {
@@ -478,9 +481,9 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
           ),
           right: (
             <>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 lg:col-start-7 lg:col-span-6 lg:row-start-4">
                 <StorySubheading>Quick gestures</StorySubheading>
-                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-12 xl:gap-16">
+                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-1 lg:gap-2.5">
                   <StoryBulletList
                     items={[
                       "**Drag / Ctrl+Drag** — Pin active tab or group window",
@@ -495,7 +498,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                   />
                 </div>
               </div>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:col-start-1 lg:col-span-6 lg:row-start-5 lg:border-t lg:border-[light-dark(#dcdbd6,#242422)] lg:pt-6">
                 <StorySubheading>Problem I Faced</StorySubheading>
                 <StoryParagraph>
                   {
@@ -503,9 +506,9 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                   }
                 </StoryParagraph>
               </div>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:col-start-7 lg:col-span-6 lg:row-start-5 lg:border-t lg:border-[light-dark(#dcdbd6,#242422)] lg:pt-6">
                 <StorySubheading>Key capabilities</StorySubheading>
-                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-12 xl:gap-16">
+                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-6 xl:gap-10">
                   <StoryBulletList
                     items={[
                       "Native yellow single folders · 30-color groups never merge",
@@ -544,7 +547,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
          * keep `fit="natural"` + `position="trim-top"` preset in `MediaFrame`
          * so corners remain 0px and the top border looks crisp.
          */
-        <StoryMediaSplitChapter
+        <WindhawkStoryFirstChapter
           eyebrow="Case 05"
           heading="!Net (Not-Net)"
           status="Merged Upstream · 75+ Users"
@@ -552,16 +555,13 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
           leadVariant="bold"
           imageSrc={`${WINDHAWK_RAW_BASE}/Not_Net/%21Net.png`}
           imageAlt="!Net floating pill and per-app firewall control preview"
-          align={NOT_NET_SIDE}
+          align={CASE_ALIGN.notNet}
           mediaPosition="trim-top"
-          tabletSplitAboveImage
-          tabletSplitBelowImage
-          tabletCenterLead
           links={WINDHAWK_CASE_LINKS["not-net"]}
           details={{
             left: (
               <>
-                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4">
+                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-1 lg:col-span-6 lg:row-start-2">
                   <StorySubheading>What I noticed</StorySubheading>
                   <StoryParagraph>
                     {
@@ -569,7 +569,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                     }
                   </StoryParagraph>
                 </div>
-                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4">
+                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-1 lg:col-span-6 lg:row-start-3">
                   <StorySubheading>What I tried</StorySubheading>
                   <StoryBulletList
                     items={[
@@ -578,9 +578,9 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                     ]}
                   />
                 </div>
-                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-1 lg:pt-0">
+                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-1 lg:col-start-1 lg:col-span-6 lg:row-start-4 lg:pt-0">
                   <StorySubheading>Shortcuts</StorySubheading>
-                  <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-12 xl:gap-16">
+                  <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-1 lg:gap-2.5">
                     <StoryBulletList
                       items={[
                         "**Ctrl+Alt+Shift+1** — Blocked | Allowed",
@@ -599,23 +599,13 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
             ),
             right: (
               <>
-                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4">
-                  <StorySubheading>Root cause</StorySubheading>
+                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-1 lg:col-span-6 lg:row-start-5 lg:border-t lg:border-[light-dark(#dcdbd6,#242422)] lg:pt-6">
+                  <StorySubheading>Root cause &amp; the fix</StorySubheading>
                   <StoryParagraph>
                     {
-                      "No AI while thinking, internet while checking output — depends on **focus**, not a timer."
+                      "No AI while thinking, internet while checking output — depends on **focus**, not a timer. Block only while focused. Switch away to reconnect; switch back and it blocks again."
                     }
                   </StoryParagraph>
-                </div>
-                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4">
-                  <StorySubheading>The fix</StorySubheading>
-                  <StoryParagraph>
-                    {
-                      "Block only while focused. Switch away to reconnect; switch back and it blocks again."
-                    }
-                  </StoryParagraph>
-                </div>
-                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
                   <StorySubheading>Problem I Faced</StorySubheading>
                   <StoryParagraph>
                     {
@@ -623,9 +613,9 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                     }
                   </StoryParagraph>
                 </div>
-                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
+                <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:col-start-7 lg:col-span-6 lg:row-start-5 lg:border-t lg:border-[light-dark(#dcdbd6,#242422)] lg:pt-6">
                   <StorySubheading>Key capabilities</StorySubheading>
-                  <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-12 xl:gap-16">
+                  <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-6 xl:gap-10">
                     <StoryBulletList
                       items={[
                         "**WFP dynamic** session-only & auto-removed rules",
@@ -652,15 +642,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
               </StoryParagraph>
             </div>
           }
-        >
-          <div className="md:text-center">
-            <StoryParagraph>
-              {
-                "That was my rule for learning to code. It almost worked. A firewall that understands focus."
-              }
-            </StoryParagraph>
-          </div>
-        </StoryMediaSplitChapter>
+        />
       ),
   },
   {
@@ -668,7 +650,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
     kind: "prose",
     navLabel: "Vision",
     body: (
-      <StoryMediaSplitChapter
+      <WindhawkStoryFirstChapter
         eyebrow="Case 06"
         heading="Vision"
         status="Merged Upstream · 75+ Users"
@@ -676,16 +658,13 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
         leadVariant="bold"
         imageSrc={`${WINDHAWK_RAW_BASE}/Vision/Vision.png`}
         imageAlt="Vision per-window dim overlay and title-bar controls preview"
-        align={VISION_SIDE}
+        align={CASE_ALIGN.vision}
         mediaPosition="center"
-        tabletSplitAboveImage
-        tabletSplitBelowImage
-        tabletCenterLead
         links={WINDHAWK_CASE_LINKS["vision"]}
         details={{
           left: (
             <>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-7 lg:col-span-6 lg:row-start-2">
                 <StorySubheading>What I noticed</StorySubheading>
                 <StoryParagraph>
                   {
@@ -693,7 +672,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                   }
                 </StoryParagraph>
               </div>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 lg:col-start-7 lg:col-span-6 lg:row-start-3">
                 <StorySubheading>Root cause</StorySubheading>
                 <StoryParagraph>
                   {
@@ -705,9 +684,9 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
           ),
           right: (
             <>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 lg:col-start-7 lg:col-span-6 lg:row-start-4">
                 <StorySubheading>Title-bar gestures</StorySubheading>
-                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-12 xl:gap-16">
+                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-1 lg:gap-2.5">
                   <StoryBulletList
                     items={[
                       "**Ctrl + Scroll** — Adjust dim (never 100% black)",
@@ -724,7 +703,7 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                   />
                 </div>
               </div>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:col-start-1 lg:col-span-6 lg:row-start-5 lg:border-t lg:border-[light-dark(#dcdbd6,#242422)] lg:pt-6">
                 <StorySubheading>Problem I Faced</StorySubheading>
                 <StoryParagraph>
                   {
@@ -732,9 +711,9 @@ export const WINDHAWK_SECTIONS: readonly CoverSheetSection[] = [
                   }
                 </StoryParagraph>
               </div>
-              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:pt-0">
+              <div className="flex min-w-0 flex-col gap-3.5 sm:gap-4 md:col-span-2 md:pt-2 lg:col-start-7 lg:col-span-6 lg:row-start-5 lg:border-t lg:border-[light-dark(#dcdbd6,#242422)] lg:pt-6">
                 <StorySubheading>Thoughtful details</StorySubheading>
-                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-12 xl:gap-16">
+                <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 md:grid-cols-2 md:gap-8 lg:gap-6 xl:gap-10">
                   <StoryBulletList
                     items={[
                       "Respects hardware brightness (no DDC/CI, WMI, gamma)",

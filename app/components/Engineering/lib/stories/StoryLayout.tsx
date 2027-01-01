@@ -825,7 +825,7 @@ export interface StoryActionLink {
  * Highlights only numeric metric tokens (e.g. `150+`, `80+`, `70+`, `50+`) in
  * status metadata so numbers pop without emphasizing the whole sentence.
  */
-function renderStatusWithMetrics(status: string): ReactNode {
+export function renderStatusWithMetrics(status: string): ReactNode {
   const parts = status.split(/(\d[\d,]*\+?)/g);
 
   return parts.map((part, index) => {
