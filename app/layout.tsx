@@ -9,6 +9,7 @@ import {
 } from "@/app/fonts";
 import { ThemeProvider, ThemeScript } from "@/app/context";
 import { LoaderScript } from "@/app/lib/loader-script";
+import { ConsoleCredit } from "@/app/lib/ConsoleCredit";
 import { PageLoader } from "@/app/components/PageLoader";
 import { Navbar } from "@/app/components/Navbar";
 import { SmoothScroll } from "@/app/components/ui/SmoothScroll";
@@ -95,6 +96,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="min-h-full flex flex-col">
+        <ConsoleCredit />
         <ThemeProvider defaultTheme="dark">
           <PageLoader>
             <SmoothScroll>
