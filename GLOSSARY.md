@@ -97,7 +97,7 @@ The sharp-cornered (`0px` radius) media container used across `About`, `Engineer
 _Avoid_: ImageBox, PhotoFrame
 
 **MediaSeam**:
-The load-gated, rising-curtain reveal inside `MediaFrame` that sweeps a monochrome luminous edge upward once media is decoded and inside the focal band, currently scoped to `Engineering` and `CoverSheet` ("Read More").
+The scroll-linked unfold reveal inside `MediaFrame` that tilts and scales media (`scale(0.8) rotateX(40deg)` → `scale(1) rotateX(0deg)` over `420px` of scroll) as it enters view, currently scoped to `CoverSheet` and story chapters ("Read More").
 _Avoid_: Loader, CurtainReveal, WipeEffect
 
 **HoverField**:

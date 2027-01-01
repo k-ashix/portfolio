@@ -36,116 +36,72 @@ registerHooks?.({
   },
 });
 
-const {
-  DEFAULT_LOOKAHEAD_COUNT,
-  SEAM_SETTLE_EASE,
-  computeSeamTimings,
-  createInitialMediaSeamState,
-  formatCubicBezier,
-  isFrameInRevealZone,
-  resolveSeamPalette,
-  selectLookaheadIndices,
-  transitionMediaSeam,
-} = (await import(
-  new URL("../engine.ts", import.meta.url).href
-)) as typeof import("../engine");
+const { REVEAL_MOTION, clampProgress, getRevealPose, getRevealTransform } =
+  (await import(
+    new URL("../engine.ts", import.meta.url).href
+  )) as typeof import("../engine");
 
-test("lifecycle: gates reveal until BOTH viewport entered and media ready", () => {
-  let state = createInitialMediaSeamState({ mediaReady: false });
-  assert.equal(state.phase, "veiled");
+test("constants: match measured unfold range, scale, and tilt", () => {
+  assert.equal(REVEAL_MOTION.range, 420);
+  assert.equal(REVEAL_MOTION.fromScale, 0.8);
+  assert.equal(REVEAL_MOTION.toScale, 1);
+  assert.equal(REVEAL_MOTION.fromTiltDeg, 40);
+  assert.equal(REVEAL_MOTION.toTiltDeg, 0);
+});
 
-  state = transitionMediaSeam(state, { type: "VIEWPORT_ENTER" });
-  assert.equal(state.phase, "veiled");
-  assert.equal(state.viewportEntered, true);
-  assert.equal(state.mediaReady, false);
+test("clampProgress: clamps outside [0, 1] and guards non-finite input", () => {
+  assert.equal(clampProgress(-0.5), 0);
+  assert.equal(clampProgress(0), 0);
+  assert.equal(clampProgress(0.42), 0.42);
+  assert.equal(clampProgress(1), 1);
+  assert.equal(clampProgress(2.5), 1);
+  assert.equal(clampProgress(Number.NaN), 0);
+  assert.equal(clampProgress(Number.POSITIVE_INFINITY), 0);
+});
 
-  state = transitionMediaSeam(state, { type: "MEDIA_READY" });
-  assert.equal(state.phase, "revealing");
+test("getRevealPose: unfolds linearly from entry edge to flat across range", () => {
+  const start = getRevealPose(900, 900);
+  assert.equal(start.progress, 0);
+  assert.equal(start.scale, 0.8);
+  assert.equal(start.tilt, 40);
 
-  state = transitionMediaSeam(state, { type: "ANIMATION_COMPLETE" });
-  assert.equal(state.phase, "revealed");
+  const below = getRevealPose(1100, 900);
+  assert.equal(below.progress, 0);
+  assert.equal(below.scale, 0.8);
+  assert.equal(below.tilt, 40);
 
-  assert.equal(
-    transitionMediaSeam(state, { type: "VIEWPORT_ENTER" }).phase,
-    "revealed"
+  const mid = getRevealPose(900 - 210, 900);
+  assert.ok(Math.abs(mid.progress - 0.5) < 1e-9);
+  assert.ok(Math.abs(mid.scale - 0.9) < 1e-9);
+  assert.ok(Math.abs(mid.tilt - 20) < 1e-9);
+
+  const settled = getRevealPose(900 - 420, 900);
+  assert.equal(settled.progress, 1);
+  assert.equal(settled.scale, 1);
+  assert.equal(settled.tilt, 0);
+
+  const past = getRevealPose(0, 900);
+  assert.equal(past.progress, 1);
+  assert.equal(past.scale, 1);
+  assert.equal(past.tilt, 0);
+});
+
+test("getRevealPose: falls back to default range when travel is invalid", () => {
+  assert.deepEqual(getRevealPose(690, 900, 0), getRevealPose(690, 900, 420));
+  assert.deepEqual(getRevealPose(690, 900, -10), getRevealPose(690, 900, 420));
+  assert.deepEqual(
+    getRevealPose(690, 900, Number.NaN),
+    getRevealPose(690, 900, 420)
   );
 });
 
-test("lifecycle: cached media ready before scroll waits until viewport enters", () => {
-  let state = createInitialMediaSeamState({ mediaReady: true });
-  assert.equal(state.phase, "veiled");
-
-  state = transitionMediaSeam(state, { type: "VIEWPORT_ENTER" });
-  assert.equal(state.phase, "revealing");
-});
-
-test("lifecycle: above-fold and reduced-motion resolve straight to revealed", () => {
-  const reduced = createInitialMediaSeamState({
-    mediaReady: true,
-    reducedMotion: true,
-  });
-  assert.equal(reduced.phase, "revealed");
-  assert.equal(reduced.immediate, true);
-
-  let reloaded = createInitialMediaSeamState({ mediaReady: false });
-  reloaded = transitionMediaSeam(reloaded, {
-    type: "VIEWPORT_ENTER",
-    aboveFold: true,
-  });
-  assert.equal(reloaded.phase, "veiled");
-  assert.equal(reloaded.immediate, true);
-
-  reloaded = transitionMediaSeam(reloaded, { type: "MEDIA_READY" });
-  assert.equal(reloaded.phase, "revealed");
-});
-
-test("kinematics: matches timing math and asymmetric S-curve easing", () => {
-  const timings = computeSeamTimings();
-  assert.ok(Math.abs(timings.clipDuration - 0.9 / 0.55) < 1e-6);
-  assert.ok(Math.abs(timings.seamFadeDelay - (0.9 * 0.74) / 0.55) < 1e-6);
-  assert.ok(Math.abs(timings.seamFadeDuration - 0.35 / 0.55) < 1e-6);
-  assert.ok(Math.abs(timings.pullDuration - 1.3 / 0.55) < 1e-6);
-  assert.ok(Math.abs(timings.biasDelay - 0.2 / 0.55) < 1e-6);
-  assert.ok(Math.abs(timings.biasDuration - 1.1 / 0.55) < 1e-6);
-  assert.ok(Math.abs(timings.totalSettleDuration - 1.3 / 0.55) < 1e-6);
-
+test("getRevealTransform: serializes exact CSS transform format", () => {
   assert.equal(
-    formatCubicBezier(SEAM_SETTLE_EASE),
-    "cubic-bezier(0.3, 0, 0.15, 1)"
-  );
-  assert.equal(DEFAULT_LOOKAHEAD_COUNT, 2);
-});
-
-test("viewport sync: prevents premature reveal while frame is peeking below fold", () => {
-  const vh = 900;
-  const h = 680;
-
-  assert.equal(
-    isFrameInRevealZone({ top: 750, bottom: 750 + h, height: h }, vh)
-      .shouldReveal,
-    false
+    getRevealTransform({ progress: 0, scale: 0.8, tilt: 40 }),
+    "scale(0.8000) rotateX(40.000deg)"
   );
   assert.equal(
-    isFrameInRevealZone({ top: 600, bottom: 600 + h, height: h }, vh)
-      .shouldReveal,
-    false
+    getRevealTransform({ progress: 1, scale: 1, tilt: 0 }),
+    "scale(1.0000) rotateX(0.000deg)"
   );
-
-  const ready = isFrameInRevealZone({ top: 440, bottom: 440 + h, height: h }, vh);
-  assert.equal(ready.shouldReveal, true);
-  assert.equal(ready.aboveFold, false);
-});
-
-test("lookahead: rolling +2 window selects next two indices", () => {
-  assert.deepEqual(selectLookaheadIndices(6, 0), [1, 2]);
-  assert.deepEqual(selectLookaheadIndices(6, 2), [3, 4]);
-  assert.deepEqual(selectLookaheadIndices(6, 4), [5]);
-  assert.deepEqual(selectLookaheadIndices(6, 5), []);
-});
-
-test("palette: resolves theme-adaptive accent light-dark tokens", () => {
-  const accent = resolveSeamPalette();
-  assert.equal(accent.edgeColor, "light-dark(#C92A00, #FA3600)");
-  assert.ok(accent.glowShadow.includes("light-dark("));
-  assert.ok(accent.tailGradient.includes("light-dark("));
 });

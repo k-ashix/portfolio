@@ -1,376 +1,253 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { onElementProximityOrIntent } from "@/app/lib/idle-preload";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import {
-  DEFAULT_DECODE_CONCURRENCY,
-  DEFAULT_LOOKAHEAD_COUNT,
-  DEFAULT_RADIUS,
-  selectLookaheadIndices,
+  getRevealPose,
+  getRevealTransform,
+  REVEAL_MOTION,
 } from "./mediaSeam.engine";
 
-// --- SCROLL-SCRUBBED UPWARD REVEAL CONSTANTS ---
+// --- SHARED SCROLL COORDINATOR ---
 
-const REVEAL_START = "top 96%";
-const REVEAL_END = "top 46%";
-const REVEAL_FROM_CLIP = "inset(24% 0% 0% 0%)";
-const REVEAL_TO_CLIP = "inset(0% 0% 0% 0%)";
-const REVEAL_FROM_OPACITY = 0.48;
-const REVEAL_FROM_SCALE = 1.045;
-const REVEAL_FROM_Y = 18;
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-// --- CONCURRENCY-THROTTLED OFF-SCREEN GPU DECODE QUEUE ---
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-interface DecodeTask {
-  readonly url: string;
-  readonly resolve: (ok: boolean) => void;
+interface SeamInstance {
+  readonly host: HTMLElement;
+  readonly frame: HTMLElement;
+  readonly range: number;
+  clips: HTMLElement[];
+  lastTransform: string;
 }
 
-const decodedUrlCache = new Set<string>();
-const inflightPrewarmMap = new Map<string, Promise<boolean>>();
-const decodeQueue: DecodeTask[] = [];
-let activeDecodes = 0;
+const activeInstances = new Set<SeamInstance>();
+let reducedMotionQuery: MediaQueryList | null = null;
+let listenersBound = false;
+let resizeRaf = 0;
 
-function drainDecodeQueue(maxConcurrency: number = DEFAULT_DECODE_CONCURRENCY) {
-  if (typeof window === "undefined") {
-    return;
-  }
+/** Finds ancestor elements that clip and scroll a media frame. */
+function collectScrollClips(root: HTMLElement): HTMLElement[] {
+  const clips: HTMLElement[] = [];
+  let node = root.parentElement;
 
-  while (activeDecodes < maxConcurrency && decodeQueue.length > 0) {
-    const task = decodeQueue.shift()!;
-    activeDecodes += 1;
-
-    const img = new window.Image();
-    img.referrerPolicy = "no-referrer";
-    img.decoding = "async";
-
-    const finish = (ok: boolean) => {
-      if (ok) {
-        decodedUrlCache.add(task.url);
-      }
-      inflightPrewarmMap.delete(task.url);
-      activeDecodes = Math.max(0, activeDecodes - 1);
-      task.resolve(ok);
-      drainDecodeQueue(maxConcurrency);
-    };
-
-    img.onload = () => {
-      if (typeof img.decode === "function") {
-        img
-          .decode()
-          .then(() => finish(true))
-          .catch(() => finish(img.naturalWidth > 0));
-      } else {
-        finish(img.naturalWidth > 0);
-      }
-    };
-
-    img.onerror = () => finish(false);
-    img.src = task.url;
-  }
-}
-
-function prewarmSingleImage(
-  url: string,
-  maxConcurrency: number = DEFAULT_DECODE_CONCURRENCY
-): Promise<boolean> {
-  if (decodedUrlCache.has(url)) {
-    return Promise.resolve(true);
-  }
-
-  const existing = inflightPrewarmMap.get(url);
-  if (existing) {
-    return existing;
-  }
-
-  const promise = new Promise<boolean>((resolve) => {
-    decodeQueue.push({ url, resolve });
-    drainDecodeQueue(maxConcurrency);
-  });
-
-  inflightPrewarmMap.set(url, promise);
-  return promise;
-}
-
-// --- DOM-ORDERED ROLLING LOOK-AHEAD REGISTRY ---
-
-interface SeamRegistryEntry {
-  readonly element: HTMLElement;
-  readonly warm: () => void;
-}
-
-const mountedSeams = new Set<SeamRegistryEntry>();
-
-function compareDomOrder(a: SeamRegistryEntry, b: SeamRegistryEntry): number {
-  if (a.element === b.element) {
-    return 0;
-  }
-  const relation = a.element.compareDocumentPosition(b.element);
-  if (relation & Node.DOCUMENT_POSITION_FOLLOWING) {
-    return -1;
-  }
-  if (relation & Node.DOCUMENT_POSITION_PRECEDING) {
-    return 1;
-  }
-  return 0;
-}
-
-function scheduleLookaheadWarm(
-  activeElement: HTMLElement,
-  lookahead: number
-): void {
-  if (typeof window === "undefined" || lookahead <= 0) {
-    return;
-  }
-
-  queueMicrotask(() => {
-    const ordered = Array.from(mountedSeams).sort(compareDomOrder);
-    const activeIndex = ordered.findIndex(
-      (entry) => entry.element === activeElement
-    );
-    if (activeIndex === -1) {
-      return;
-    }
-
-    const upcoming = selectLookaheadIndices(
-      ordered.length,
-      activeIndex,
-      lookahead
-    );
-    for (const idx of upcoming) {
-      ordered[idx]?.warm();
-    }
-  });
-}
-
-function findNearestScrollRoot(element: HTMLElement): HTMLElement | null {
-  let parent = element.parentElement;
-  while (
-    parent &&
-    parent !== document.documentElement &&
-    parent !== document.body
-  ) {
-    const overflowY = window.getComputedStyle(parent).overflowY;
+  while (node && node !== document.body && node !== document.documentElement) {
+    const overflowY = window.getComputedStyle(node).overflowY;
     if (
-      overflowY === "auto" ||
-      overflowY === "scroll" ||
-      overflowY === "overlay"
+      (overflowY === "auto" ||
+        overflowY === "scroll" ||
+        overflowY === "overlay") &&
+      node.scrollHeight > node.clientHeight
     ) {
-      return parent;
+      clips.push(node);
     }
-    parent = parent.parentElement;
+    node = node.parentElement;
   }
-  return null;
+
+  return clips;
 }
+
+/**
+ * Single two-phase pass across every mounted `MediaSeam`:
+ *   1. Read all layout rects first (no interleaved writes / layout thrashing)
+ *   2. Write GPU-promoted transforms together in the same frame as scroll
+ */
+function flushAll(): void {
+  if (activeInstances.size === 0 || reducedMotionQuery?.matches) return;
+
+  const viewportBottom = window.innerHeight;
+  const clipBottomCache = new Map<HTMLElement, number>();
+  const pendingWrites: Array<{ instance: SeamInstance; transform: string }> =
+    [];
+
+  // Phase 1: read all geometry.
+  for (const instance of activeInstances) {
+    let visibleBottom = viewportBottom;
+
+    for (const clip of instance.clips) {
+      if (!clip.isConnected) continue;
+      let clipBottom = clipBottomCache.get(clip);
+      if (clipBottom === undefined) {
+        clipBottom = clip.getBoundingClientRect().bottom;
+        clipBottomCache.set(clip, clipBottom);
+      }
+      visibleBottom = Math.min(visibleBottom, clipBottom);
+    }
+
+    const top =
+      instance.host.getBoundingClientRect().top + instance.frame.offsetTop;
+    const pose = getRevealPose(top, visibleBottom, instance.range);
+    const nextTransform = `${getRevealTransform(pose)} translateZ(0)`;
+
+    if (instance.lastTransform !== nextTransform) {
+      pendingWrites.push({ instance, transform: nextTransform });
+    }
+  }
+
+  // Phase 2: write all changed transforms.
+  for (const write of pendingWrites) {
+    write.instance.lastTransform = write.transform;
+    write.instance.frame.style.transform = write.transform;
+  }
+}
+
+function refreshAllClipsAndFlush(): void {
+  resizeRaf = 0;
+  for (const instance of activeInstances) {
+    instance.clips = collectScrollClips(instance.host);
+  }
+  flushAll();
+}
+
+function handleResize(): void {
+  if (resizeRaf) return;
+  resizeRaf = window.requestAnimationFrame(refreshAllClipsAndFlush);
+}
+
+function handleReducedMotionChange(): void {
+  const reduced = Boolean(reducedMotionQuery?.matches);
+
+  for (const instance of activeInstances) {
+    if (reduced) {
+      instance.host.dataset.revealArmed = "false";
+      instance.frame.style.transform = "";
+      instance.frame.style.willChange = "auto";
+      instance.lastTransform = "";
+    } else {
+      instance.host.dataset.revealArmed = "true";
+      instance.frame.style.willChange = "transform";
+    }
+  }
+
+  if (!reduced) {
+    flushAll();
+  }
+}
+
+function bindSharedListeners(): void {
+  if (listenersBound) return;
+  listenersBound = true;
+  reducedMotionQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+
+  // Capture catches scroll events from both window and `.cover-sheet-scroll`.
+  // Running `flushAll` directly avoids a 1-frame lag behind Lenis.
+  window.addEventListener("scroll", flushAll, {
+    capture: true,
+    passive: true,
+  });
+  window.addEventListener("resize", handleResize);
+  reducedMotionQuery.addEventListener("change", handleReducedMotionChange);
+}
+
+function unbindSharedListenersIfEmpty(): void {
+  if (activeInstances.size > 0 || !listenersBound) return;
+  listenersBound = false;
+
+  if (resizeRaf) {
+    window.cancelAnimationFrame(resizeRaf);
+    resizeRaf = 0;
+  }
+
+  window.removeEventListener("scroll", flushAll, { capture: true });
+  window.removeEventListener("resize", handleResize);
+  reducedMotionQuery?.removeEventListener("change", handleReducedMotionChange);
+  reducedMotionQuery = null;
+}
+
+// --- SHARED SCROLL COORDINATOR (END) ---
 
 // --- MEDIA SEAM COMPONENT ---
 
 export interface MediaSeamProps {
   /** Media slot (`<Image>` from `next/image`). */
   readonly children: ReactNode;
-  /** Image URL used by the `+2` rolling lookahead pre-warm. */
-  readonly prewarmSrc?: string;
+  /** Scroll distance, in pixels, over which the image unfolds. Defaults to `420`. */
+  readonly range?: number;
   /** Fill parent height (`h-full w-full`) for `next/image` `fill` layouts. */
   readonly fill?: boolean;
 }
 
 /**
- * Scroll-scrubbed upward (`clipPath` bottom -> top) media reveal powered by
- * `GSAP ScrollTrigger` synced directly to `Lenis` (`scrub: true`, no double
- * smoothing, GPU `force3D`). Starts partially visible (`opacity: 0.48`) to
- * avoid blank flashes during fast scroll, and settles immediately under
+ * Scroll-linked unfold reveal: media starts scaled down and tilted back
+ * (`scale(0.8) rotateX(40deg)`) and unfolds linearly to flat as its top edge
+ * travels into view. Remains flat without JavaScript and under
  * `prefers-reduced-motion: reduce`.
  */
 export function MediaSeam({
   children,
-  prewarmSrc,
+  range = REVEAL_MOTION.range,
   fill = false,
 }: MediaSeamProps) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
-  const mediaSlotRef = useRef<HTMLDivElement | null>(null);
 
-  // Register in DOM-ordered rolling +2 lookahead registry.
-  useEffect(() => {
-    const element = frameRef.current;
-    if (!element) {
-      return;
-    }
-
-    const entry: SeamRegistryEntry = {
-      element,
-      warm: () => {
-        if (prewarmSrc) {
-          void prewarmSingleImage(prewarmSrc);
-        }
-      },
-    };
-    mountedSeams.add(entry);
-
-    return () => {
-      mountedSeams.delete(entry);
-    };
-  }, [prewarmSrc]);
-
-  // Bind scroll-scrubbed upward reveal via GSAP ScrollTrigger.
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
+    const host = hostRef.current;
     const frame = frameRef.current;
-    const slot = mediaSlotRef.current;
-    if (!frame || !slot || typeof window === "undefined") {
-      return;
-    }
+    if (!host || !frame) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      scheduleLookaheadWarm(frame, DEFAULT_LOOKAHEAD_COUNT);
-      return;
-    }
+    bindSharedListeners();
 
-    let disposed = false;
-    let ctx: gsap.Context | null = null;
-    let refreshHandler: (() => void) | null = null;
-    let rafId: number | null = null;
-    let portalObserver: IntersectionObserver | null = null;
-    const nestedImg = slot.querySelector("img");
-
-    const attachSeam = (knownScroller?: HTMLElement | null) => {
-      Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
-        ([gsapModule, scrollTriggerModule]) => {
-          if (disposed) {
-            return;
-          }
-
-          const gsapLib = gsapModule.default;
-          const { ScrollTrigger } = scrollTriggerModule;
-          gsapLib.registerPlugin(ScrollTrigger);
-
-          const scroller =
-            knownScroller !== undefined
-              ? knownScroller
-              : findNearestScrollRoot(frame);
-
-          ctx = gsapLib.context(() => {
-            gsapLib.fromTo(
-              slot,
-              {
-                clipPath: REVEAL_FROM_CLIP,
-                opacity: REVEAL_FROM_OPACITY,
-                scale: REVEAL_FROM_SCALE,
-                y: REVEAL_FROM_Y,
-                force3D: true,
-              },
-              {
-                clipPath: REVEAL_TO_CLIP,
-                opacity: 1,
-                scale: 1,
-                y: 0,
-                ease: "none",
-                force3D: true,
-                scrollTrigger: {
-                  trigger: frame,
-                  scroller: scroller ?? undefined,
-                  start: REVEAL_START,
-                  end: REVEAL_END,
-                  scrub: true,
-                  invalidateOnRefresh: true,
-                  onEnter: () => {
-                    scheduleLookaheadWarm(frame, DEFAULT_LOOKAHEAD_COUNT);
-                  },
-                },
-              }
-            );
-          }, frame);
-
-          // Natural-aspect images change height once loaded; refresh trigger geometry.
-          if (nestedImg && !nestedImg.complete) {
-            refreshHandler = () => {
-              if (!disposed) {
-                ScrollTrigger.refresh();
-              }
-            };
-            nestedImg.addEventListener("load", refreshHandler, { once: true });
-          }
-        }
-      );
+    const instance: SeamInstance = {
+      host,
+      frame,
+      range,
+      clips: collectScrollClips(host),
+      lastTransform: "",
     };
 
-    const isInsideCoverSheet = Boolean(
-      frame.closest("[data-cover-sheet-portal]")
-    );
-    let cancelProximity: (() => void) | null = null;
-    if (isInsideCoverSheet) {
-      // Yield past CoverSheet's opening paint and only bind ScrollTrigger for
-      // story media visible/near `.cover-sheet-scroll`'s viewport.
-      rafId = window.requestAnimationFrame(() => {
-        rafId = null;
-        if (disposed) return;
+    activeInstances.add(instance);
 
-        const portalScroller =
-          frame.closest<HTMLElement>(".cover-sheet-scroll") ??
-          findNearestScrollRoot(frame);
-
-        if (typeof IntersectionObserver === "undefined") {
-          attachSeam(portalScroller);
-          return;
-        }
-
-        portalObserver = new IntersectionObserver(
-          (entries) => {
-            if (entries[0]?.isIntersecting) {
-              portalObserver?.disconnect();
-              portalObserver = null;
-              attachSeam(portalScroller);
-            }
-          },
-          { root: portalScroller, rootMargin: "350px 0px" }
-        );
-        portalObserver.observe(frame);
-      });
+    if (reducedMotionQuery?.matches) {
+      host.dataset.revealArmed = "false";
+      frame.style.willChange = "auto";
     } else {
-      cancelProximity = onElementProximityOrIntent(
-        frame,
-        "200px 0px",
-        () => attachSeam(),
-        { mode: "proximity" }
-      );
+      host.dataset.revealArmed = "true";
+      frame.style.willChange = "transform";
+      flushAll();
+    }
+
+    // Recompute scroll clip heights once natural-aspect images finish decoding.
+    const nestedImg = frame.querySelector("img");
+    const onImgLoad = () => handleResize();
+    if (nestedImg && !nestedImg.complete) {
+      nestedImg.addEventListener("load", onImgLoad, { once: true });
     }
 
     return () => {
-      disposed = true;
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
+      if (nestedImg) {
+        nestedImg.removeEventListener("load", onImgLoad);
       }
-      portalObserver?.disconnect();
-      cancelProximity?.();
-      if (nestedImg && refreshHandler) {
-        nestedImg.removeEventListener("load", refreshHandler);
-      }
-      ctx?.revert();
+      activeInstances.delete(instance);
+      delete host.dataset.revealArmed;
+      frame.style.transform = "";
+      frame.style.willChange = "auto";
+      unbindSharedListenersIfEmpty();
     };
-  }, []);
-
-  const containerStyle: CSSProperties = {
-    borderRadius: DEFAULT_RADIUS,
-    contain: "layout paint style",
-  };
+  }, [range]);
 
   const fillSizeClass = fill ? "h-full w-full" : "w-full";
 
   return (
     <div
-      ref={frameRef}
-      data-media-seam=""
-      style={containerStyle}
-      className={`relative overflow-hidden bg-transparent ${fillSizeClass}`}
+      ref={hostRef}
+      style={{ contain: "layout style" }}
+      className={`relative ${fillSizeClass}`}
     >
       <div
-        ref={mediaSlotRef}
+        ref={frameRef}
+        data-media-seam=""
         style={{
-          transformOrigin: "50% 100%",
-          willChange: "transform, opacity, clip-path",
+          transformOrigin: "50% 50%",
+          backfaceVisibility: "hidden",
         }}
-        className={`relative ${fillSizeClass}`}
+        className={`relative overflow-hidden bg-transparent ${fillSizeClass}`}
       >
         {children}
       </div>
     </div>
   );
 }
+
+// --- MEDIA SEAM COMPONENT (END) ---

@@ -41,9 +41,8 @@ export interface MediaFrameProps {
   /** Optional fallback node rendered when `src` is omitted. */
   fallback?: ReactNode;
   /**
-   * Opt-in rising-curtain `MediaSeam` reveal.
-   * Currently scoped to `Engineering` and `CoverSheet` ("Read More") only;
-   * may expand in future, never `Hero` or `SphereShowcase`.
+   * Opt-in scroll-linked unfold `MediaSeam` reveal.
+   * Currently scoped to `CoverSheet` and story chapters ("Read More").
    */
   seam?: boolean;
   className?: string;
@@ -91,11 +90,7 @@ export function MediaFrame({
           style={style}
           className={`media-frame-surface relative w-full overflow-hidden ${className ?? ""}`}
         >
-          {seam ? (
-            <MediaSeam prewarmSrc={src}>{imageNode}</MediaSeam>
-          ) : (
-            imageNode
-          )}
+          {seam ? <MediaSeam>{imageNode}</MediaSeam> : imageNode}
         </div>
       );
     }
@@ -110,13 +105,7 @@ export function MediaFrame({
         data-media-corners={corners}
         className={`media-frame-surface relative w-full overflow-hidden ${aspectClassName} ${className ?? ""}`}
       >
-        {seam ? (
-          <MediaSeam prewarmSrc={src} fill>
-            {coverImageNode}
-          </MediaSeam>
-        ) : (
-          coverImageNode
-        )}
+        {seam ? <MediaSeam fill>{coverImageNode}</MediaSeam> : coverImageNode}
       </div>
     );
   }
