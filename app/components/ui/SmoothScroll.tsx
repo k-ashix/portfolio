@@ -108,9 +108,32 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     };
   }, []);
 
+  const programmaticTimerRef = useRef<number | null>(null);
+
+  const setProgrammaticScroll = useCallback((durationMs: number) => {
+    if (typeof document === "undefined") return;
+    document.documentElement.dataset.programmaticScroll = "true";
+    if (programmaticTimerRef.current !== null) {
+      window.clearTimeout(programmaticTimerRef.current);
+    }
+    programmaticTimerRef.current = window.setTimeout(
+      () => {
+        delete document.documentElement.dataset.programmaticScroll;
+        programmaticTimerRef.current = null;
+      },
+      Math.max(250, durationMs + 150)
+    );
+  }, []);
+
   useEffect(() => {
     return () => {
       clearPreInitLock();
+      if (programmaticTimerRef.current !== null) {
+        window.clearTimeout(programmaticTimerRef.current);
+      }
+      if (typeof document !== "undefined") {
+        delete document.documentElement.dataset.programmaticScroll;
+      }
     };
   }, [clearPreInitLock]);
 
@@ -224,7 +247,15 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
             smoothWheel: true,
           });
 
-          lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+          const hash = window.location.hash;
+          const hashTarget =
+            hash && hash.length > 1 ? document.querySelector(hash) : null;
+          if (hashTarget instanceof HTMLElement) {
+            setProgrammaticScroll(400);
+            lenis.scrollTo(hashTarget, { immediate: true, force: true });
+          } else {
+            lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+          }
           lenisRef.current = lenis;
           if (isStoppedRef.current) {
             lenis.stop();
@@ -303,7 +334,7 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       removeTriggers();
       teardownLenis?.();
     };
-  }, [isAboutRoute, clearPreInitLock]);
+  }, [isAboutRoute, clearPreInitLock, setProgrammaticScroll]);
 
   const stop = useCallback(() => {
     isStoppedRef.current = true;
@@ -322,6 +353,9 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
 
   const scrollTo = useCallback<SmoothScrollController["scrollTo"]>(
     (target, options) => {
+      const durationS = options?.immediate ? 0 : (options?.duration ?? 0.85);
+      setProgrammaticScroll(durationS * 1000);
+
       const lenis = lenisRef.current;
       if (lenis) {
         lenis.scrollTo(target, {
@@ -359,7 +393,7 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
         target.scrollIntoView({ behavior: "auto" });
       }
     },
-    []
+    [setProgrammaticScroll]
   );
 
   const controller = useMemo(

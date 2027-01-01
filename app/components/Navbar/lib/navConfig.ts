@@ -71,8 +71,7 @@ export const NAV_ITEMS: ReadonlyArray<NavItem> = [
     id: "contact",
     label: "CONTACT",
     variant: "accent",
-    href: `mailto:${CONTACT_EMAIL}`,
-    // TODO: Switch to "/#contact" if a dedicated contact section is added.
+    href: "/#contact",
   },
 ];
 
