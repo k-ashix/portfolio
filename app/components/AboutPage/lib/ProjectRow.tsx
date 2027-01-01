@@ -6,6 +6,7 @@ import {
   ChevronsUpDownIcon,
   FolderGit2Icon,
 } from "lucide-react";
+import beNoteIcon from "@/public/assets/projects/be-note.webp";
 import eduBabuIcon from "@/public/assets/projects/edu-babu.webp";
 import windhawkIcon from "@/public/assets/projects/windhawk.png";
 import type { AboutInlineLink, AboutProjectEntry } from "./aboutPageData";
@@ -52,12 +53,15 @@ interface ProjectRowProps {
 export function ProjectRow({ project }: ProjectRowProps) {
   const [expanded, setExpanded] = useState(false);
   const isPortfolio = project.id === "portfolio";
+  const isBeNote = project.id === "be-note";
   const maskUrl =
     project.id === "edu-babu"
       ? eduBabuIcon.src
-      : project.id === "windhawk"
-        ? windhawkIcon.src
-        : null;
+      : isBeNote
+        ? beNoteIcon.src
+        : project.id === "windhawk"
+          ? windhawkIcon.src
+          : null;
   const hasHighlights = Boolean(
     project.highlights && project.highlights.length > 0
   );
@@ -84,7 +88,11 @@ export function ProjectRow({ project }: ProjectRowProps) {
               </span>
             ) : maskUrl ? (
               <span
-                className="about-icon-mask inline-block h-7 w-7"
+                className={
+                  isBeNote
+                    ? "about-icon-mask-alpha inline-block h-10 w-10 scale-125"
+                    : "about-icon-mask inline-block h-7 w-7"
+                }
                 style={{
                   maskImage: `url(${maskUrl})`,
                   WebkitMaskImage: `url(${maskUrl})`,

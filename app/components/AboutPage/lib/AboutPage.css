@@ -520,6 +520,19 @@
   mask-position: center;
 }
 
+/* Alpha mask for transparent-background marks (e.g. Be Note) so shaded fills stay crisp */
+.about-icon-mask-alpha {
+  background-color: var(--theme-fg);
+  -webkit-mask-mode: alpha;
+  mask-mode: alpha;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
 .about-infinity {
   font-size: 1.25em;
   line-height: 1;
