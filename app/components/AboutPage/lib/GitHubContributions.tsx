@@ -73,13 +73,16 @@ function formatContributionLabel(day: ContributionDay): string {
   return `${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}`;
 }
 
-interface ActiveTooltipState {
-  date: string;
+interface TooltipAnchor {
   label: string;
   left: number;
   top: number;
   width: number;
   height: number;
+}
+
+interface ActiveTooltipState extends TooltipAnchor {
+  date: string;
 }
 
 function ContributionsLegend() {
@@ -205,9 +208,10 @@ export function GitHubContributions({
     pointerType: string;
   } | null>(null);
   const lastHoverDateRef = useRef<string | null>(null);
+  const hideTimerRef = useRef<number | null>(null);
 
   const [active, setActive] = useState<ActiveTooltipState | null>(null);
-  const [lastLabel, setLastLabel] = useState<string>("");
+  const [lastAnchor, setLastAnchor] = useState<TooltipAnchor | null>(null);
   const [rovingDate, setRovingDate] = useState<string | null>(null);
 
   const { columns, rangeLabel, dayByDate, orderedDates, lastDate } =
@@ -269,10 +273,31 @@ export function GitHubContributions({
 
   const colCount = columns ? columns.length : FALLBACK_COLS;
 
+  const cancelHideTimer = useCallback(() => {
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
+  }, []);
+
   const clearActive = useCallback(() => {
+    cancelHideTimer();
     lastHoverDateRef.current = null;
     setActive((prev) => (prev === null ? prev : null));
+  }, [cancelHideTimer]);
+
+  const scheduleHide = useCallback(() => {
+    if (hideTimerRef.current !== null) return;
+    hideTimerRef.current = window.setTimeout(() => {
+      hideTimerRef.current = null;
+      lastHoverDateRef.current = null;
+      setActive((prev) => (prev === null ? prev : null));
+    }, 80);
   }, []);
+
+  useEffect(() => {
+    return () => cancelHideTimer();
+  }, [cancelHideTimer]);
 
   const showTooltipForElement = useCallback(
     (cell: HTMLElement) => {
@@ -281,25 +306,25 @@ export function GitHubContributions({
       if (!stage || !date) return;
       const day = dayByDate.get(date);
       if (!day || day.count < 1) {
-        clearActive();
+        scheduleHide();
         return;
       }
 
+      cancelHideTimer();
       const stageRect = stage.getBoundingClientRect();
       const cellRect = cell.getBoundingClientRect();
-      const label = formatContributionLabel(day);
-
-      setLastLabel(label);
-      setActive({
-        date,
-        label,
+      const anchor: TooltipAnchor = {
+        label: formatContributionLabel(day),
         left: cellRect.left - stageRect.left,
         top: cellRect.top - stageRect.top,
         width: cellRect.width,
         height: cellRect.height,
-      });
+      };
+
+      setLastAnchor(anchor);
+      setActive({ date, ...anchor });
     },
-    [clearActive, dayByDate]
+    [cancelHideTimer, dayByDate, scheduleHide]
   );
 
   useEffect(() => {
@@ -387,12 +412,12 @@ export function GitHubContributions({
       lastHoverDateRef.current = date;
       const day = dayByDate.get(date);
       if (!day || day.count < 1) {
-        setActive((prev) => (prev === null ? prev : null));
+        scheduleHide();
         return;
       }
       showTooltipForElement(cell);
     },
-    [dayByDate, showTooltipForElement]
+    [dayByDate, scheduleHide, showTooltipForElement]
   );
 
   const handleGridPointerLeave = useCallback(
@@ -657,7 +682,7 @@ export function GitHubContributions({
                       return (
                         <span
                           key={day.date}
-                          role={hasContributions ? "button" : undefined}
+                          role={hasContributions ? "button" : "img"}
                           tabIndex={isRoving ? 0 : -1}
                           data-contrib-date={day.date}
                           data-contrib-col={col}
@@ -686,20 +711,18 @@ export function GitHubContributions({
           </div>
         </div>
 
-        {/* Single shared Tooltip outside the overflow container so bubbles never clip */}
+        {/* Single shared Tooltip parked at last cell so it glides smoothly and never snaps to (0,0) */}
         <div
-          className="pointer-events-none absolute"
+          className="about-heatmap-tooltip-anchor pointer-events-none absolute top-0 left-0"
+          data-open={active ? "true" : undefined}
           style={
-            active
+            (active ?? lastAnchor)
               ? {
-                  left: `${active.left}px`,
-                  top: `${active.top}px`,
-                  width: `${active.width}px`,
-                  height: `${active.height}px`,
+                  transform: `translate3d(${(active ?? lastAnchor)!.left}px, ${(active ?? lastAnchor)!.top}px, 0)`,
+                  width: `${(active ?? lastAnchor)!.width}px`,
+                  height: `${(active ?? lastAnchor)!.height}px`,
                 }
               : {
-                  left: 0,
-                  top: 0,
                   width: 0,
                   height: 0,
                 }
@@ -707,7 +730,7 @@ export function GitHubContributions({
           aria-hidden="true"
         >
           <Tooltip
-            label={active ? active.label : lastLabel}
+            label={active ? active.label : (lastAnchor?.label ?? "")}
             open={active !== null}
             placement="top"
             align="center"

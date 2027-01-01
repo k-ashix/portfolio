@@ -111,13 +111,35 @@
   background-color: var(--theme-fg);
 }
 
-/* Keep the shared Tooltip bubble non-blocking while gliding between stacked heatmap rows */
+/* Keep the shared Tooltip bubble non-blocking and gliding smoothly via GPU transform */
+.about-heatmap-tooltip-anchor[data-open="true"] {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
 .about-heatmap-tooltip > span {
   pointer-events: none;
+  transition:
+    opacity 180ms cubic-bezier(0.4, 0, 1, 1),
+    transform 180ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+.about-heatmap-tooltip-anchor[data-open="true"] .about-heatmap-tooltip > span {
+  transition:
+    opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .about-heatmap-cell {
+    transition: none;
+  }
+
+  .about-heatmap-tooltip-anchor[data-open="true"],
+  .about-heatmap-tooltip > span,
+  .about-heatmap-tooltip-anchor[data-open="true"]
+    .about-heatmap-tooltip
+    > span {
     transition: none;
   }
 }
